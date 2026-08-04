@@ -12,7 +12,17 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-SUPPORTED_AGENTS = ("agent", "claude", "codex", "cursor", "lingma", "trae")
+SUPPORTED_AGENTS = ("agent", "claude", "codegenie", "codex", "cursor", "lingma", "trae")
+DEFAULT_AGENTS = tuple(agent for agent in SUPPORTED_AGENTS if agent != "codegenie")
+HARMONY_SKILL_NAMES = frozenset(
+    {
+        "deveco-cli",
+        "harmonyos-design",
+        "harmonyos-dev",
+        "harmonyos-review",
+        "review-harmonyos-design",
+    }
+)
 SKILLS_DIR_NAME = "skills"
 CODEX_AGENT_CONFIGS_DIR = "agents/codex"
 ALL_OPTION = "All"
@@ -67,7 +77,8 @@ def parse_args() -> argparse.Namespace:
         "--agents",
         help=(
             "Comma-separated agents to link, e.g. codex,cursor. "
-            "Use 'all' for every supported agent. Omit for interactive multi-select."
+            "Use 'all' for default agents (excludes codegenie). "
+            "Omit for interactive multi-select."
         ),
     )
     parser.add_argument(
@@ -78,8 +89,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--skills",
         help=(
-            "Comma-separated skills to link, e.g. figma,code-up-by-wilder. "
-            "Use 'all' for every skill. Omit for interactive multi-select."
+            "Comma-separated local skills to link, e.g. multi-agent-collaboration,error-handling-patterns. "
+            "Use 'all' for every skill available to the selected agents. "
+            "HarmonyOS skills require codegenie. Omit for interactive multi-select."
         ),
     )
     parser.add_argument(
@@ -163,29 +175,43 @@ def resolve_action(
 def resolve_agents(raw_agents: str | None, title: str = "Step 2/3 - Select target agents") -> list[str]:
     if raw_agents:
         selected = [agent.strip().lower() for agent in raw_agents.split(",") if agent.strip()]
-        if selected == ["all"]:
-            return list(SUPPORTED_AGENTS)
-        return validate_agents(selected)
+        return resolve_agent_selection(selected)
 
     if is_interactive_terminal():
+        codegenie_index = 1 + SUPPORTED_AGENTS.index("codegenie")
         selected_agents = prompt_with_selector(
             title=title,
             options=[ALL_OPTION, *SUPPORTED_AGENTS],
             empty_message="Select at least one model tool.",
             all_index=0,
+            all_excluded_indexes={codegenie_index},
         )
-        if ALL_OPTION in selected_agents:
-            return list(SUPPORTED_AGENTS)
-        return selected_agents
+        return resolve_agent_selection(selected_agents)
 
     selected_agents = prompt_values_with_text_input(
         title="Select target agents",
         options=list(SUPPORTED_AGENTS),
         allow_all_option=True,
     )
-    if selected_agents == [ALL_OPTION]:
-        return list(SUPPORTED_AGENTS)
-    return selected_agents
+    return resolve_agent_selection(selected_agents)
+
+
+def resolve_agent_selection(selected_agents: list[str]) -> list[str]:
+    include_defaults = any(agent.lower() == "all" for agent in selected_agents)
+    explicit_agents = [
+        agent.lower()
+        for agent in selected_agents
+        if agent.lower() != "all"
+    ]
+    if include_defaults:
+        return validate_agents([*DEFAULT_AGENTS, *explicit_agents])
+    return validate_agents(explicit_agents)
+
+
+def filter_skills_for_agents(skills: list[Path], agents: list[str]) -> list[Path]:
+    if "codegenie" in agents:
+        return skills
+    return [skill for skill in skills if skill.name not in HARMONY_SKILL_NAMES]
 
 
 def resolve_skills(raw_skills: str | None, skills: list[Path], title: str = "Step 3/3 - Select skills") -> list[Path]:
@@ -194,13 +220,19 @@ def resolve_skills(raw_skills: str | None, skills: list[Path], title: str = "Ste
 
     if raw_skills:
         selected_names = [skill.strip() for skill in raw_skills.split(",") if skill.strip()]
-        if [name.lower() for name in selected_names] == ["all"]:
-            return skills
-        unknown_skills = [name for name in selected_names if name not in skill_by_name]
+        include_all = any(name.lower() == "all" for name in selected_names)
+        explicit_names = [
+            name
+            for name in selected_names
+            if name.lower() != "all"
+        ]
+        unknown_skills = [name for name in explicit_names if name not in skill_by_name]
         if unknown_skills:
             available = ", ".join(skill_names)
             raise ValueError(f"unsupported skills: {', '.join(unknown_skills)}. Available skills: {available}")
-        return [skill_by_name[name] for name in selected_names]
+        if include_all:
+            return skills
+        return [skill_by_name[name] for name in explicit_names]
 
     if is_interactive_terminal():
         selected_names = prompt_with_selector(
@@ -218,7 +250,7 @@ def resolve_skills(raw_skills: str | None, skills: list[Path], title: str = "Ste
         options=skill_names,
         allow_all_option=True,
     )
-    if selected_names == [ALL_OPTION]:
+    if ALL_OPTION in selected_names:
         return skills
     return [skill_by_name[name] for name in selected_names]
 
@@ -260,8 +292,14 @@ def resolve_codex_agent_configs(raw_codex_agents: str | None, configs: list[Path
     return selected_configs
 
 
-def should_auto_link_codex_agents(selected_skills: list[Path]) -> bool:
-    return any(skill.name == "multi-agent-collaboration" for skill in selected_skills)
+def should_auto_link_codex_agents(
+    selected_skills: list[Path],
+    agents: list[str],
+) -> bool:
+    return "codex" in agents and any(
+        skill.name == "multi-agent-collaboration"
+        for skill in selected_skills
+    )
 
 
 def validate_agents(agents: list[str]) -> list[str]:
@@ -289,12 +327,14 @@ class TerminalSelector:
         options: list[str],
         empty_message: str,
         all_index: int | None = None,
+        all_excluded_indexes: set[int] | None = None,
         single_select: bool = False,
     ):
         self.title = title
         self.options = options
         self.empty_message = empty_message
         self.all_index = all_index
+        self.all_excluded_indexes = frozenset(all_excluded_indexes or ())
         self.single_select = single_select
         self.cursor = 0
         self.selected: set[int] = {0} if single_select and options else set()
@@ -349,11 +389,13 @@ class TerminalSelector:
         self.sync_all_option()
 
     def toggle_all(self) -> None:
-        selectable_indexes = self.selectable_indexes()
+        selectable_indexes = set(self.selectable_indexes())
         if all(index in self.selected for index in selectable_indexes):
-            self.selected.clear()
+            self.selected.difference_update(selectable_indexes)
+            if self.all_index is not None:
+                self.selected.discard(self.all_index)
         else:
-            self.selected = set(selectable_indexes)
+            self.selected.update(selectable_indexes)
             if self.all_index is not None:
                 self.selected.add(self.all_index)
 
@@ -367,7 +409,11 @@ class TerminalSelector:
             self.selected.discard(self.all_index)
 
     def selectable_indexes(self) -> list[int]:
-        return [index for index in range(len(self.options)) if index != self.all_index]
+        return [
+            index
+            for index in range(len(self.options))
+            if index != self.all_index and index not in self.all_excluded_indexes
+        ]
 
     def render(self) -> None:
         lines = self.render_lines()
@@ -404,12 +450,14 @@ def prompt_with_selector(
     options: list[str],
     empty_message: str,
     all_index: int | None = None,
+    all_excluded_indexes: set[int] | None = None,
 ) -> list[str]:
     return TerminalSelector(
         title=title,
         options=options,
         empty_message=empty_message,
         all_index=all_index,
+        all_excluded_indexes=all_excluded_indexes,
     ).select()
 
 
@@ -491,15 +539,23 @@ def prompt_values_with_text_input(title: str, options: list[str], allow_all_opti
                 raise ValueError(f"selection index out of range: {item}")
             selected.append(display_options[position - 1])
         else:
-            selected.append(item)
+            selected.append(
+                ALL_OPTION
+                if allow_all_option and item.lower() == "all"
+                else item
+            )
 
-    if allow_all_option and ALL_OPTION in selected:
-        return [ALL_OPTION]
-
-    invalid_options = [option for option in selected if option not in options]
+    invalid_options = [
+        option
+        for option in selected
+        if option != ALL_OPTION and option not in options
+    ]
     if invalid_options:
         available = ", ".join(display_options)
         raise ValueError(f"unsupported selections: {', '.join(invalid_options)}. Available options: {available}")
+
+    if allow_all_option and ALL_OPTION in selected:
+        return list(dict.fromkeys(selected))
 
     if not selected:
         raise ValueError("no selections selected")
@@ -771,12 +827,13 @@ def main() -> int:
         action = resolve_action(args.reset, args.agents, args.skills, args.codex_agents)
         should_handle_skills = args.codex_agents is None or args.agents is not None or args.skills is not None
         agents = resolve_agents(args.agents) if should_handle_skills else []
-        selected_skills = resolve_skills(args.skills, skills) if should_handle_skills else []
+        available_skills = filter_skills_for_agents(skills, agents)
+        selected_skills = resolve_skills(args.skills, available_skills) if should_handle_skills else []
         if args.codex_agents is not None:
             selected_codex_agent_configs = resolve_codex_agent_configs(args.codex_agents, codex_agent_configs)
         elif args.no_codex_agents:
             selected_codex_agent_configs = []
-        elif should_auto_link_codex_agents(selected_skills):
+        elif should_auto_link_codex_agents(selected_skills, agents):
             selected_codex_agent_configs = codex_agent_configs
         else:
             selected_codex_agent_configs = []
@@ -817,7 +874,9 @@ def main() -> int:
                     )
                 )
             if conflicts:
-                if not confirm_overwrite(conflicts):
+                if args.dry_run:
+                    print_conflicts(conflicts)
+                elif not confirm_overwrite(conflicts):
                     return 130
             if selected_skills:
                 results.extend(

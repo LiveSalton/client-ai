@@ -34,15 +34,14 @@ client-ai/
     ├── improve-animations/
     ├── review-animations/
     ├── error-handling-patterns/
-    ├── systematic-debugging/
-    ├── code-review-excellence/
-    ├── verification-before-completion/
+    ├── harmonyos-dev/
+    ├── harmonyos-review/
+    ├── harmonyos-design/
+    ├── review-harmonyos-design/
+    ├── deveco-cli/
     ├── android_ui_verification/
     ├── android-reverse-engineering/
     ├── app-store-optimization/
-    ├── code-up-by-wilder/
-    ├── code-cleanup-by-wilder/
-    ├── code-reviewer-by-wilder/
     ├── code-rewrite-similarity/
     ├── coding-standards-by-wilder/
     ├── design-md/
@@ -53,10 +52,9 @@ client-ai/
     ├── page-route-book/
     ├── google-play-aso-stack/
     ├── project-release/
-    ├── refactor-cleaner-by-wilder/
     ├── reverse-doc-skill/
-    ├── social-gateway-api-sync/
     ├── solution-architecture-by-wilder/
+    ├── skill-writer/
     ├── stitch-design-taste/
     ├── stitch-ui-design/
     ├── touch-release/
@@ -81,6 +79,7 @@ client-ai/
 - `claude` → `.claude/skills`
 - `codex` → `.codex/skills`
 - `agent` → `.agent/skills`
+- `codegenie` → `.codegenie/skills`
 - `cursor` → `.cursor/skills`
 - `lingma` → `.lingma/skills`
 - `trae` → `.trae/skills`
@@ -120,12 +119,21 @@ link-client-skills
 # 在 client-ai 仓库内直接调用脚本
 python3 skills/link-client-skills
 
-# 链接全部 skill 到 Codex
+# 链接全部通用 Skill 到 Codex；未选择 CodeGenie 时自动排除 HarmonyOS Skill
 link-client-skills --agents codex --skills all
+
+# 将全部共享 Skill 链接到已确认的 HarmonyOS 项目，
+# 同时显式安装四个 Codex custom agents
+link-client-skills \
+  --project-root /Users/salton/codeGit/optimizer_ohos \
+  --agents codex,agent,codegenie \
+  --skills all \
+  --codex-agents all \
+  --dry-run
 
 # 链接多 Agent 协作能力；选中 multi-agent-collaboration 时会自动链接 Codex custom agents
 link-client-skills --agents all \
-  --skills multi-agent-collaboration,before-you-build,design-system-patterns,interaction-design,taste-quality-gate,error-handling-patterns,systematic-debugging,code-review-excellence,verification-before-completion
+  --skills multi-agent-collaboration,before-you-build,design-system-patterns,interaction-design,taste-quality-gate,error-handling-patterns
 
 # 仅链接 Codex custom agents
 link-client-skills --codex-agents all
@@ -134,7 +142,7 @@ link-client-skills --codex-agents all
 link-client-skills --agents all --skills multi-agent-collaboration --no-codex-agents
 
 # 链接指定 skill 到多个工具
-link-client-skills --agents codex,cursor --skills code-up-by-wilder,code-cleanup-by-wilder
+link-client-skills --agents codex,cursor --skills coding-standards-by-wilder,code-rewrite-similarity
 
 # 重置已安装的 skill 软链接
 link-client-skills --reset
@@ -143,7 +151,11 @@ link-client-skills --reset
 link-client-skills --agents all --skills all --dry-run
 ```
 
-脚本会在目标位置已存在普通文件、目录，或指向其他来源的符号链接时提示冲突路径；用户取消则停止，用户确认后才覆盖目标。
+CodeGenie 只读取 `.codegenie/skills`；Codex custom agent TOML 只安装到 `.codex/agents`。工具选择中的 `All` 和命令行 `--agents all` 默认不包含 CodeGenie。只有显式选择 `codegenie` 后，下一步才会显示 `harmonyos-dev`、`harmonyos-review`、`harmonyos-design`、`review-harmonyos-design` 和 `deveco-cli`；否则交互列表和 `--skills all` 都会自动排除这五项。
+
+上面的三端安装命令显式包含 `codegenie`，只适用于 `optimizer_ohos` 等已确认的 HarmonyOS 项目。非 HarmonyOS 项目可以直接使用 `All`，无需手动避开鸿蒙 Skill。
+
+脚本会在目标位置已存在普通文件、目录，或指向其他来源的符号链接时提示冲突路径。`--dry-run` 只报告冲突和计划操作，不询问也不写入；正式执行时用户取消则停止，确认后才覆盖目标。
 
 ### 3. Codex 插件市场
 
@@ -170,7 +182,7 @@ codex plugin add architecture-visualization@client-ai
 codex plugin add design-review@client-ai
 ```
 
-安装后，多角色流程通过 `multi-agent-collaboration` 直接调用这些插件的原生 skill，例如：
+安装后，Superpowers 工作流在决定创建独立角色时，通过对应 Agent TOML 调用这些插件的原生 Skill，例如：
 
 - `architecture-visualization:system-modeler`
 - `architecture-visualization:dependency-impact-analyzer`
@@ -179,7 +191,7 @@ codex plugin add design-review@client-ai
 - `design-review:ui-alignment-review`
 - `design-review:accessibility-review`
 
-原则：插件能力保持插件形态；`client-ai/skills/multi-agent-collaboration` 只定义 Product、Designer、Coder、Reviewer 在什么场景下调用哪个原生 plugin skill。
+原则：插件能力保持插件形态；`client-ai/skills/multi-agent-collaboration` 只负责按 Superpowers 的委派决定选择角色，精确 Skill 所有权由对应 Agent TOML 维护。
 
 角色对应插件：
 
@@ -188,7 +200,7 @@ codex plugin add design-review@client-ai
 | Product | `architecture-visualization` | 用于业务流、数据流、范围影响和验收标准判断；不主导设计评审插件 |
 | Designer | `design-review`, `architecture-visualization` | `design-review` 是主责插件；`architecture-visualization` 只用于页面流、状态流和架构约束表达 |
 | Coder | `architecture-visualization`, `design-review` | `architecture-visualization` 是实现前/实现中的架构理解插件；`design-review` 只用于按设计评审结果修 UI |
-| Reviewer | `architecture-visualization`, `design-review` | 两个插件都用于最终证据审核：架构风险/健康与设计 QA/视觉/a11y/设计债 |
+| Reviewer | `architecture-visualization`, `design-review` | 被独立审查流程创建时，检查架构风险/健康与设计 QA/视觉/a11y/设计债 |
 
 插件主责：
 
@@ -197,24 +209,61 @@ codex plugin add design-review@client-ai
 | `architecture-visualization` | Coder, Reviewer | Product, Designer |
 | `design-review` | Designer, Reviewer | Coder |
 
-### 4. AI 动态任务编排
+### 4. Superpowers 主导的按需多角色编排
 
-`skills/multi-agent-collaboration/SKILL.md` 是唯一编排来源，不再增加配置文件、登记表或解析代码。
+`superpowers:using-superpowers` 是默认工作流入口，负责选择 brainstorming、debugging、planning、TDD、delegation、review 和 verification 等流程。Main 默认内联执行。
 
-每个任务由 AI 直接执行下面的流程：
+只有当前 Superpowers Skill 已决定需要独立 Product、Designer、Coder 或 Reviewer 时，才加载 `multi-agent-collaboration`。该 Skill 只做角色适配，不再负责复杂度分类、跨阶段角色实例管理或完整交付状态机。
 
 ```text
-理解用户目标和项目规则
-  -> 判断 SIMPLE / STANDARD / COMPLEX / HIGH_RISK
-  -> 按风险读取最少必要上下文
-  -> 选择 Product / Designer / Coder / Reviewer
-  -> 从对应角色 allowlist 选择精确 Skill
-  -> 实现、独立审查、必要时 Product 验收
+用户任务
+  -> superpowers:using-superpowers
+  -> 选择最小适用 Superpowers Skill
+  -> Main 默认内联执行
+  -> 需要独立角色时加载 multi-agent-collaboration
+  -> 临时角色实例读取自己的 Agent TOML 和允许 Skill
+  -> 结果返回原 Superpowers Skill
 ```
 
-AI 会在发现新事实时重新判断复杂度并扩大上下文，而不是预先读取整个仓库或全部 Skill。触发到某个 Skill 时，必须交给拥有该 Skill 的角色审查和跟进，不能跨角色代跑。
+Product 和 Designer 仅解决 `superpowers:brainstorming` 暴露的未决决策；Coder 仅在并行、SDD 或其他明确委派点创建；Reviewer 仅在 `superpowers:requesting-code-review`、SDD、用户明确审查要求或大型/高风险任务确需独立判断时创建。`superpowers:verification-before-completion` 由当前执行者使用，本身不创建 Reviewer。
+
+HarmonyOS 专项能力同样只在角色已被创建后按任务选择：
+
+| 角色 | Skill | 使用条件 |
+| --- | --- | --- |
+| Designer | `harmonyos-design` | 已创建 Designer 且存在 HarmonyOS 设计决策 |
+| Coder | `harmonyos-dev` | 已委派 HarmonyOS 实现 |
+| Coder | `harmonyos-design` | 把已确认设计映射为 ArkUI |
+| Coder | `deveco-cli` | 工具存在且具体命令获项目授权 |
+| Reviewer | `harmonyos-review` | 调用项目已经启用独立 HarmonyOS 审查 |
+| Reviewer | `review-harmonyos-design` | 审查范围包含 HarmonyOS UI、交互、适配、无障碍或动效 |
+
+五个 HarmonyOS Skill 位于共享仓库，但不是非 HarmonyOS 项目的默认安装或默认选择。只有目标工具包含 `codegenie` 时它们才进入 Skill 候选；未选择 CodeGenie 时，交互列表和 `--skills all` 会自动过滤它们。即使平台 Skill 已由旧版本脚本安装，Android、Flutter、iOS、Web 和服务端任务仍禁止调用。
+
+固定版本、导入范围和完整性规则见 [HarmonyOS Skill 来源记录](docs/harmonyos-skills-provenance.md)，分发许可证见 [第三方通知](THIRD_PARTY_NOTICES.md)。项目专属的 `harmonyos-development` 和 `optimizer-parity` 不属于共享资产。
 
 Android 设备和性能验证仍直接使用已存在的外部能力 `test-android-apps:android-emulator-qa` 与 `test-android-apps:android-performance`，两者归 Reviewer；不复制进本仓库，也不通过额外登记文件间接发现。
+
+代码质量同样使用外部原生能力，不复制到 `skills/`：
+
+| 角色 | 精确 Skill ID | 上游 |
+| --- | --- | --- |
+| Coder | `refactor` | [github/awesome-copilot](https://github.com/github/awesome-copilot/tree/main/skills/refactor) |
+| Coder | `superpowers:systematic-debugging` | [obra/superpowers](https://github.com/obra/superpowers/tree/main/skills/systematic-debugging) |
+| Reviewer | `code-review-and-quality` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/main/skills/code-review-and-quality) |
+| Reviewer | `superpowers:verification-before-completion` | [obra/superpowers](https://github.com/obra/superpowers/tree/main/skills/verification-before-completion) |
+
+其中 `refactor` 和 `code-review-and-quality` 作为 Codex 用户级 Skill 独立安装；`superpowers:*` 由原生插件提供。对应 Agent TOML 只引用精确 ID，并限制角色、触发条件和副作用，不包装或修改上游正文。本机首次采用的两个用户级 Skill 分别对应上游提交 `bb146c059f3c9818cbaa79fe366d013fe487bede` 和 `e270415226899ad9c6947e5474a16f28bb0a2f55`。
+
+首次安装两个用户级 Skill：
+
+```bash
+INSTALLER="${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py"
+python3 "$INSTALLER" --repo github/awesome-copilot --ref bb146c059f3c9818cbaa79fe366d013fe487bede --path skills/refactor
+python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e5474a16f28bb0a2f55 --path skills/code-review-and-quality
+```
+
+`superpowers:systematic-debugging` 和 `superpowers:verification-before-completion` 必须由 Codex 的 Superpowers 插件提供；缺失时对应角色返回 `BLOCKED`，不得临时复制或自创替代 Skill。
 
 ## 已收录 Skills
 
@@ -223,10 +272,13 @@ Android 设备和性能验证仍直接使用已存在的外部能力 `test-andro
 | Skill | 用途 |
 | --- | --- |
 | `agent-harness` | 为项目生成 `AGENTS.md` 入口和 `doc/` 协作文档体系。 |
-| `multi-agent-collaboration` | 由 AI 判断任务复杂度、按需读取上下文，并编排 Product、Designer、Coder、Reviewer。 |
+| `multi-agent-collaboration` | Superpowers 决定委派后使用的轻量角色适配器，负责选择 Product、Designer、Coder 或 Reviewer 并传递有界上下文。 |
 | `before-you-build` | 在新产品、MVP、Agent 工作流或重大功能开工前做产品风险预检。 |
 | `page-route-book` | 扫描页面、生成页面路书，并维护页面中文定位注释。 |
 | `reverse-doc-skill` | 从现有代码反向生成产品文档和技术文档。 |
+| `skill-writer` | 创建、更新或排查 Agent Skill 的 `SKILL.md`、frontmatter 和目录结构。 |
+
+`skill-writer` 来自 [PyTorch 上游 Skill](https://github.com/pytorch/pytorch/tree/main/.claude/skills/skill-writer)，按 BSD-3-Clause 许可保留原始 `SKILL.md`；本项目仅负责分发和角色路由。
 
 ### 多 Agent 角色方法
 
@@ -236,19 +288,12 @@ Android 设备和性能验证仍直接使用已存在的外部能力 `test-andro
 | `interaction-design` | 定义交互流、状态表、反馈、取消、重试和恢复行为。 |
 | `taste-quality-gate` | 对新视觉、重设计、首屏、订阅页等做最终视觉质量检查。 |
 | `error-handling-patterns` | 处理网络、文件、权限、系统 API、计费、广告、并发和生命周期等失败路径。 |
-| `systematic-debugging` | 在 bug、崩溃、构建失败或异常行为修复前做根因调查。 |
-| `code-review-excellence` | 对代码、配置、资源、构建、迁移或脚本变更做独立审查。 |
-| `verification-before-completion` | 在声明完成、通过、可提交或可交付前收集新鲜验证证据。 |
 
 ### 编码规范与质量治理
 
 | Skill | 用途 |
 | --- | --- |
-| `code-up-by-wilder` | 编码、重构、修复、审查前的技能调度入口，用于判断应启用哪些质量工作流。 |
 | `coding-standards-by-wilder` | 跨项目通用编码规范，覆盖命名、状态、错误处理、测试和结构组织。 |
-| `code-cleanup-by-wilder` | 在保持功能不变的前提下清理最近改动代码，提升清晰度、一致性和可维护性。 |
-| `refactor-cleaner-by-wilder` | 用于保守清理死代码、重复代码、未使用导出或依赖。 |
-| `code-reviewer-by-wilder` | 面向合并前审查，重点检查回归、安全风险、可维护性风险和缺失测试。 |
 | `code-rewrite-similarity` | 按功能重写项目并检查新旧代码相似度。 |
 
 ### 规划、架构与流程
@@ -294,19 +339,13 @@ Android 设备和性能验证仍直接使用已存在的外部能力 `test-andro
 | `project-release` | 按项目事实编排版本检查、构建、发布和发布后验证。 |
 | `touch-release` | 移动端发布流水线、Fastlane、签名、CI 和 beta 分发。 |
 
-### 项目特定专项
-
-| Skill | 用途 |
-| --- | --- |
-| `social-gateway-api-sync` | 面向 `noviplay_cli` Android 客户端补齐 Social Gateway 接口调用链。 |
-
 ## 使用建议
 
 1. 将本仓库作为中心仓库维护，通过 `install-link-client-skills` 安装全局命令。
 2. 进入目标项目根目录后执行 `link-client-skills`，脚本会把当前工作目录作为目标项目目录。
 3. 使用 `--dry-run` 预览链接结果，确认不会与已有 skill 冲突。
 4. 将需要共享的 skill 链接到对应工具目录，例如 `.codex/skills`、`.cursor/skills`。
-5. 在具体项目的 `AGENTS.md` 或工具规则中声明必须启用的入口 skill，例如 `code-up-by-wilder`。
+5. 在具体项目启用 Superpowers 作为默认工作流，并让 `multi-agent-collaboration` 作为按需角色适配器可用；不要把它声明为默认入口。
 
 ## 当前状态与后续补充
 
@@ -314,22 +353,22 @@ Android 设备和性能验证仍直接使用已存在的外部能力 `test-andro
 
 | Agent | 用途 |
 | --- | --- |
-| `product` | 需求目标、范围、用户流程、数据源、验收标准和最终产品验收。 |
-| `designer` | 设计源转译、组件映射、状态、token、资源、交互和动效约束。 |
-| `coder` | 在 Product/Designer 已确认范围内实现，不扩大范围，不绕过项目规则。 |
-| `reviewer` | 独立检查实际 diff、文档同步、验证证据、回归风险和交付结论。 |
+| `product` | `superpowers:brainstorming` 按需创建的临时只读角色，解决没有唯一事实答案的产品决策。 |
+| `designer` | `superpowers:brainstorming` 按需创建的临时只读角色，解决没有唯一事实答案的设计决策。 |
+| `coder` | Superpowers 委派点为一个有界实施或调查任务创建的临时可写角色；Main 可以直接实现普通任务。 |
+| `reviewer` | `superpowers:requesting-code-review`、SDD、明确审查要求或风险判断创建的临时独立只读角色。 |
 
 ### 角色 Skill 分配
 
-`multi-agent-collaboration` 是唯一完整路由源。README 只保留职责摘要，不重复维护精确 Skill ID；当前只启用 Product、Designer、Coder、Reviewer 四个核心角色。
+精确 Skill 所有权由各 Agent TOML 维护；README 只保留职责摘要。`multi-agent-collaboration` 不再是完整工作流，只在 Superpowers 已决定委派后选择 Product、Designer、Coder 或 Reviewer。
 
 | 角色 | 动态职责 |
 | --- | --- |
-| Main Agent | 判断复杂度、选择上下文/角色/Skill，并汇总最终交付。 |
-| Product | 定义或确认目标、范围、流程和验收标准，并在需要时做最终验收。 |
-| Designer | 处理 UI、交互、资源、状态、响应式和可访问性约束。 |
-| Coder | 在批准范围内修改代码、配置、资源、规格或脚本。 |
-| Reviewer | 独立检查真实产物、验证证据、回归风险和角色边界。 |
+| Main Agent | 通过 `superpowers:using-superpowers` 选择最小适用流程，默认内联工作并汇总最终交付。 |
+| Product | 只解决会改变实现结果、且仓库事实没有唯一答案的产品决策。 |
+| Designer | 只解决会改变实现结果、且设计事实没有唯一答案的 UI/交互/视觉决策。 |
+| Coder | 在明确委派点执行一个有界实施或调查任务。 |
+| Reviewer | 在需要独立判断时检查真实 diff、证据、回归风险和角色边界。 |
 
 当前已具备：
 
