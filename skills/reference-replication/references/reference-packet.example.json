@@ -1,0 +1,371 @@
+{
+  "schema_version": 3,
+  "contract": {
+    "scope_id": "phone-auth-environment-selection",
+    "mode": "architecture-adapted",
+    "reference_kind": "flutter",
+    "in_scope": [
+      "environment_build_runtime",
+      "states_branches",
+      "data_api_storage",
+      "errors_empty_loading_retry",
+      "runtime_acceptance"
+    ],
+    "out_of_scope": [
+      "visual redesign",
+      "unrelated authentication methods"
+    ],
+    "allowed_differences": [
+      "Use the target platform configuration facade while preserving environment outcomes"
+    ],
+    "authority_by_dimension": {
+      "environment_build_runtime": "reference source trace and runtime log",
+      "states_branches": "reference source trace",
+      "runtime_acceptance": "reference runtime log"
+    },
+    "acceptance_owner": "user",
+    "evidence_mode": "runtime_opt_in",
+    "user_confirmed": true
+  },
+  "reference": {
+    "kind": "flutter",
+    "root": "/absolute/path/to/reference",
+    "revision": "replace-with-commit-or-snapshot",
+    "entry_points": [
+      "PhoneLoginPage -> submitPhone"
+    ],
+    "runtime_context": {
+      "platform": "android",
+      "build_variant": "devDebug",
+      "environment": "development",
+      "device_or_viewport": "Pixel reference device / 1080x2400 / density 3",
+      "locale": "zh-CN",
+      "theme": "light",
+      "account_role": "signed-out",
+      "data_prerequisites": "valid test phone number",
+      "captured_at": "2026-08-04T10:00:00+08:00"
+    }
+  },
+  "dimensions": [
+    {
+      "id": "structure_layout",
+      "critical": false,
+      "status": "not_applicable",
+      "reason": "No layout change is in scope",
+      "evidence_ids": [],
+      "confidence": 1,
+      "next_action": "none"
+    },
+    {
+      "id": "visual_styling",
+      "critical": false,
+      "status": "not_applicable",
+      "reason": "No visual change is in scope",
+      "evidence_ids": [],
+      "confidence": 1,
+      "next_action": "none"
+    },
+    {
+      "id": "content_i18n",
+      "critical": false,
+      "status": "not_applicable",
+      "reason": "Existing copy remains unchanged",
+      "evidence_ids": [],
+      "confidence": 1,
+      "next_action": "none"
+    },
+    {
+      "id": "assets_fonts_icons",
+      "critical": false,
+      "status": "not_applicable",
+      "reason": "No asset change is in scope",
+      "evidence_ids": [],
+      "confidence": 1,
+      "next_action": "none"
+    },
+    {
+      "id": "states_branches",
+      "critical": true,
+      "status": "verified",
+      "reason": "Source trace covers configured and unavailable branches",
+      "evidence_ids": ["ev-source-trace"],
+      "confidence": 0.95,
+      "next_action": "map both branches to target"
+    },
+    {
+      "id": "interactions_accessibility",
+      "critical": true,
+      "status": "verified",
+      "reason": "The submit action and its two result branches are traced",
+      "evidence_ids": ["ev-source-trace", "ev-runtime-log"],
+      "confidence": 0.95,
+      "next_action": "execute both target submission scenarios"
+    },
+    {
+      "id": "navigation_routes",
+      "critical": false,
+      "status": "not_applicable",
+      "reason": "No route result changes are in scope",
+      "evidence_ids": [],
+      "confidence": 1,
+      "next_action": "none"
+    },
+    {
+      "id": "data_api_storage",
+      "critical": true,
+      "status": "verified",
+      "reason": "Request construction and repository boundary are traced",
+      "evidence_ids": ["ev-source-trace", "ev-runtime-log"],
+      "confidence": 0.95,
+      "next_action": "preserve the selected endpoint at repository creation"
+    },
+    {
+      "id": "environment_build_runtime",
+      "critical": true,
+      "status": "verified",
+      "reason": "The reference environment source and selection point are known",
+      "evidence_ids": ["ev-config-source", "ev-runtime-log"],
+      "confidence": 0.98,
+      "next_action": "map environment selection to target facade"
+    },
+    {
+      "id": "system_ui_keyboard_permissions",
+      "critical": false,
+      "status": "not_applicable",
+      "reason": "System UI, keyboard, and permissions are unchanged",
+      "evidence_ids": [],
+      "confidence": 1,
+      "next_action": "none"
+    },
+    {
+      "id": "lifecycle_concurrency_cleanup",
+      "critical": false,
+      "status": "not_applicable",
+      "reason": "No lifecycle ownership change is in scope",
+      "evidence_ids": [],
+      "confidence": 1,
+      "next_action": "none"
+    },
+    {
+      "id": "animation_timing",
+      "critical": false,
+      "status": "not_applicable",
+      "reason": "No animation is in scope",
+      "evidence_ids": [],
+      "confidence": 1,
+      "next_action": "none"
+    },
+    {
+      "id": "errors_empty_loading_retry",
+      "critical": true,
+      "status": "verified",
+      "reason": "Unavailable is only expected when configuration is genuinely absent",
+      "evidence_ids": ["ev-source-trace", "ev-runtime-log"],
+      "confidence": 0.95,
+      "next_action": "verify unavailable and request-start outcomes independently"
+    },
+    {
+      "id": "platform_differences",
+      "critical": false,
+      "status": "not_applicable",
+      "reason": "This packet covers Android only",
+      "evidence_ids": [],
+      "confidence": 1,
+      "next_action": "create a separate iOS packet when requested"
+    },
+    {
+      "id": "runtime_acceptance",
+      "critical": true,
+      "status": "verified",
+      "reason": "Reference request-start behavior is captured",
+      "evidence_ids": ["ev-runtime-log"],
+      "confidence": 0.9,
+      "next_action": "capture the same target runtime trace"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-source-trace",
+      "kind": "source",
+      "locator": "/absolute/path/to/reference/lib/auth/phone_login.dart:120",
+      "captured_at": "2026-08-04T09:40:00+08:00"
+    },
+    {
+      "id": "ev-config-source",
+      "kind": "source",
+      "locator": "/absolute/path/to/reference/lib/config/runtime_env.dart:20",
+      "captured_at": "2026-08-04T09:45:00+08:00"
+    },
+    {
+      "id": "ev-runtime-log",
+      "kind": "runtime_log",
+      "locator": "/absolute/path/to/evidence/reference-auth-development.log",
+      "captured_at": "2026-08-04T10:00:00+08:00"
+    }
+  ],
+  "integration_contracts": {
+    "network": [
+      {
+        "reference_config_owner": "reference runtime environment selector",
+        "target_config_owner": "target configuration facade",
+        "reference_base_url": "https://reference-api.example.com/",
+        "target_base_url": "https://target-api.example.com/",
+        "endpoint_path": "account/login_by_captcha",
+        "resolved_reference_url": "https://reference-api.example.com/account/login_by_captcha",
+        "resolved_target_url": "https://target-api.example.com/account/login_by_captcha",
+        "evidence_ids": ["ev-config-source", "ev-runtime-log"]
+      }
+    ],
+    "animation": [],
+    "asset_sources": []
+  },
+  "runtime_observations": [],
+  "surfaces": [
+    {
+      "id": "sf-auth-phone",
+      "surface_type": "page",
+      "critical": true,
+      "status": "verified",
+      "reason": "The phone authentication page is the root surface for this packet",
+      "parent_surface_id": null,
+      "entry_scenario_id": null,
+      "evidence_ids": ["ev-source-trace"]
+    },
+    {
+      "id": "sf-auth-request-progress",
+      "surface_type": "loading_state",
+      "critical": true,
+      "status": "verified",
+      "reason": "A configured submission enters the request-in-progress state",
+      "parent_surface_id": "sf-auth-phone",
+      "entry_scenario_id": "sc-development-submit",
+      "evidence_ids": ["ev-runtime-log"]
+    },
+    {
+      "id": "sf-auth-unavailable-feedback",
+      "surface_type": "error_feedback",
+      "critical": true,
+      "status": "verified",
+      "reason": "Missing configuration renders the unavailable feedback state",
+      "parent_surface_id": "sf-auth-phone",
+      "entry_scenario_id": "sc-missing-config-submit",
+      "evidence_ids": ["ev-source-trace"]
+    }
+  ],
+  "reference_items": [
+    {
+      "id": "ri-env-selection",
+      "item_type": "configuration_rule",
+      "scenario_ids": ["sc-development-submit"],
+      "dimension_id": "environment_build_runtime",
+      "critical": true,
+      "status": "verified",
+      "reason": "Reference reads the active environment before constructing the repository",
+      "reference_value": "Active development endpoint reaches repository construction",
+      "evidence_ids": ["ev-config-source", "ev-source-trace"],
+      "target_owner": "AuthComposition",
+      "target_value": "Repository is built from the selected runtime environment",
+      "verification_method": "Target source trace plus request URL log"
+    },
+    {
+      "id": "ri-unavailable-branch",
+      "item_type": "state_branch",
+      "scenario_ids": ["sc-missing-config-submit"],
+      "dimension_id": "errors_empty_loading_retry",
+      "critical": true,
+      "status": "verified",
+      "reason": "Unavailable is a configuration failure, not a generic request result",
+      "reference_value": "Show unavailable only when repository creation has no valid configuration",
+      "evidence_ids": ["ev-source-trace"],
+      "target_owner": "PhoneLoginViewModel",
+      "target_value": "Configured environments submit; missing configuration reports unavailable",
+      "verification_method": "Run configured and deliberately missing-config scenarios"
+    },
+    {
+      "id": "ri-submit-action",
+      "item_type": "interaction",
+      "scenario_ids": ["sc-development-submit", "sc-missing-config-submit"],
+      "dimension_id": "interactions_accessibility",
+      "critical": true,
+      "status": "verified",
+      "reason": "The continue action owns both configured and unavailable submission results",
+      "reference_value": "Tap continue after valid input and route the result by configuration availability",
+      "evidence_ids": ["ev-source-trace", "ev-runtime-log"],
+      "target_owner": "PhoneLoginPage continue action",
+      "target_value": "Submit once and expose the matching progress or unavailable surface",
+      "verification_method": "Execute both submission scenarios and capture the result surface"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "sc-development-submit",
+      "critical": true,
+      "status": "verified",
+      "reason": "Reference runtime evidence exists",
+      "preconditions": "Development environment selected and valid phone entered",
+      "action": "Tap continue",
+      "reference_expected": "A request starts against the development endpoint",
+      "target_expected": "A request starts against the same logical development endpoint",
+      "target_owner": "PhoneLoginPage and PhoneLoginViewModel",
+      "verification_method": "Capture target request URL and response state",
+      "evidence_ids": ["ev-runtime-log"],
+      "entry_surface_id": "sf-auth-phone",
+      "reference_item_ids": ["ri-env-selection", "ri-submit-action"],
+      "result_surface_ids": ["sf-auth-request-progress"],
+      "cleanup_result": "Request completion leaves loading and renders the existing success or error state"
+    },
+    {
+      "id": "sc-missing-config-submit",
+      "critical": true,
+      "status": "verified",
+      "reason": "The missing-configuration branch is explicit in source",
+      "preconditions": "No valid runtime endpoint configuration and valid phone entered",
+      "action": "Tap continue",
+      "reference_expected": "The request does not start and unavailable feedback is shown",
+      "target_expected": "The request does not start and the same unavailable feedback is shown",
+      "target_owner": "PhoneLoginPage and PhoneLoginViewModel",
+      "verification_method": "Run with deliberately missing configuration and capture feedback",
+      "evidence_ids": ["ev-source-trace"],
+      "entry_surface_id": "sf-auth-phone",
+      "reference_item_ids": ["ri-unavailable-branch", "ri-submit-action"],
+      "result_surface_ids": ["sf-auth-unavailable-feedback"],
+      "cleanup_result": "Dismiss or correct configuration and remain on the phone authentication page"
+    }
+  ],
+  "deviations": [],
+  "target_inventory": [
+    {
+      "id": "ti-auth-composition-env",
+      "owner": "AuthComposition",
+      "reference_item_id": "ri-env-selection"
+    },
+    {
+      "id": "ti-phone-login-unavailable",
+      "owner": "PhoneLoginViewModel",
+      "reference_item_id": "ri-unavailable-branch"
+    },
+    {
+      "id": "ti-phone-login-submit",
+      "owner": "PhoneLoginPage continue action",
+      "reference_item_id": "ri-submit-action"
+    },
+    {
+      "id": "ti-auth-phone-surface",
+      "owner": "PhoneLoginPage",
+      "reference_surface_id": "sf-auth-phone"
+    },
+    {
+      "id": "ti-auth-progress-surface",
+      "owner": "PhoneLoginState loading branch",
+      "reference_surface_id": "sf-auth-request-progress"
+    },
+    {
+      "id": "ti-auth-unavailable-surface",
+      "owner": "PhoneLoginState unavailable branch",
+      "reference_surface_id": "sf-auth-unavailable-feedback"
+    }
+  ],
+  "gate": {
+    "implementation_allowed": true
+  }
+}

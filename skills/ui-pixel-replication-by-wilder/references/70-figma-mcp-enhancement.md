@@ -35,9 +35,9 @@
 | 原流程位置 | 增强接入方式 | 产物去向 |
 | --- | --- | --- |
 | `10-input-cache.md` 输入收集 | 通过项目 Figma MCP 生成 `DesignPacket`，并整块缓存原始响应 | 当前 OpenSpec change 的输入源、缓存路径、冲突表 |
-| `20-visual-analysis.md` 视觉分析 | 用 MCP 的结构化节点、tokens、截图引用校准元素表、bounds、style 和 source | 元素表、区域表、图标候选、低置信度项 |
-| `25-ascii-confidence.md` 门禁 | 用 MCP 几何和截图对 ASCII 1:1、ASCII 层级线稿做二次校验 | 置信度表、blocked 项、下一轮修复动作 |
-| `40-subagent-splitting.md` 实现分片 | 将 MCP 数据解析、组件映射、资产处理、视觉校验作为独立分片输入，而不是改写原分片结构 | 子 agent 任务输入、所有权边界 |
+| `20-visual-analysis.md` 视觉分析 | 用 MCP 的结构化节点、tokens、截图引用校准 UI Blueprint 的 bounds、layout、style 和 source | UI Blueprint、图标候选、低置信度项 |
+| `25-ascii-confidence.md` 门禁 | 用 MCP 几何和截图对由 Blueprint 派生的 ASCII 1:1、ASCII 层级线稿做二次校验 | 置信度表、blocked 项、下一轮修复动作 |
+| Main 实现 | 依据 UI Blueprint 完成组件映射、资产处理和视觉校验 | 最小修改清单、UI -> Code 映射 |
 | `50-assets-icons.md` 资产处理 | 优先使用项目 MCP 暴露的资产引用；失败时走原有 placeholder / deferred / failed 状态 | 资产候选表、资源路径与失败原因 |
 | `60-implementation-review.md` 主审查 | 在原审查清单上追加 MCP 对照：结构化节点、截图 overlay、tokens、组件复用 | 复用点、最小修改、风险、未验证项 |
 
@@ -47,7 +47,7 @@
 | --- | --- | --- | --- | --- |
 | 状态管理 | opsx / OpenSpec change 作为唯一状态源 | MCP 只提供输入事实 | 高 | MCP 产物必须回写 change，不单独成体系 |
 | 视觉证据 | ASCII 1:1、层级线稿、置信度表 | 截图、节点树、tokens、assets | 高 | MCP 数据用于提高证据密度，不替代 ASCII |
-| 实现组织 | 子 agent 分片 + 主 agent 严审 | 可拆成设计数据、组件映射、资产、校验分片 | 高 | 作为分片输入，不扩大 agent 数量上限 |
+| 实现组织 | Main 独立实现与审查 | MCP 提供设计数据、组件映射、资产和校验事实 | 高 | 作为 UI Blueprint 输入，不引入多 agent 流程 |
 | 样式体系 | 项目既有代码、组件、资源优先复用 | Figma tokens 与设计事实 | 中高 | 先映射项目 tokens；冲突处记录并按优先级判定 |
 | 资产来源 | 候选清单、命名 fallback、placeholder | MCP 资产引用 | 高 | 只接入当前实现需要的资产，禁止批量导入 |
 | 代码风格 | 项目约定与最小修改 | MCP 可能输出示例代码 | 中 | 不直接粘贴示例代码，只提取设计约束 |
@@ -69,14 +69,14 @@
 | ASCII 证据 | 必须输出 ASCII 1:1 与层级线稿 | MCP 可提供层级和几何参考 | ASCII 是门禁必需产物 | MCP 只用于提高 ASCII 准确度 |
 | 资产处理 | 候选、下载、placeholder、failed | MCP 可提供资产引用 | 只使用确认范围内必需资产 | 接入候选表，不绕过原状态记录 |
 | 组件复用 | 实现前扫描复用点 | Figma workflow 强调设计系统复用 | 项目已有组件优先，视觉偏差超阈值则记录冲突 | 保留最小修改原则 |
-| 最终校验 | 主 agent 对照 ASCII / 置信度审查 | screenshot overlay 可量化比较 | 原审查不可省略，overlay 是增强证据 | 追加量化指标，不替换主审 |
+| 最终校验 | Main 对照 UI Blueprint / ASCII / 置信度审查 | screenshot overlay 可量化比较 | 原审查不可省略，overlay 是增强证据 | 追加量化指标，不替换 Main 审查 |
 
 ### 优先级规则
 
 从高到低执行：
 
 1. 用户已确认的 OpenSpec proposal / design / tasks / spec。
-2. 当前 skill 的硬门禁：proposal 先行、ASCII 证据、置信度阈值、用户确认、子 agent 所有权。
+2. 当前 skill 的硬门禁：proposal 先行、UI Blueprint、ASCII 证据、置信度阈值和用户确认。
 3. 项目既有 Figma MCP 架构返回的数据事实。
 4. 项目既有组件、tokens、资源和代码风格。
 5. Figma MCP 截图 overlay 与结构化节点校验结果。
@@ -213,7 +213,7 @@ accuracy_score =
 ## 增量质量校验清单
 
 - [ ] 是否只新增本增强文件和必要入口读取规则。
-- [ ] 是否未改写原有 opsx、ASCII、低级模型循环、子 agent 分片和主审查规则。
+- [ ] 是否未改写原有 opsx、UI Blueprint、ASCII、低级模型循环和 Main 审查规则。
 - [ ] 是否明确排除了官方 `figma-implement-design` 节点获取流程。
 - [ ] 是否所有 Figma 数据均经项目已有 Figma MCP 进入。
 - [ ] 是否定义了 MCP 语义输入 / 输出 / 异常状态。

@@ -1,0 +1,119 @@
+{
+  "summary": {
+    "projectName": "ui-pixel-replication-by-wilder",
+    "locale": "zh-CN",
+    "modelId": "agent-work-loop-v4",
+    "reportContractVersion": 25,
+    "overview": "该 Skill 已具备视觉分析、规格与审查机制，但统一重流程、自由文本交接和人工清单验收尚未形成可缩放、可生成、可量化的 UI 复刻闭环。当前没有合格的历史任务会话，因此报告只评价已检查的静态机制，不宣称实际效率或还原度已经提升。",
+    "dimensions": [
+      {
+        "id": "task-understanding",
+        "label": "任务理解",
+        "score": 68,
+        "summary": "输入、元素和置信度要求清晰，但 UI 到代码的交付契约仍是自由文本。",
+        "findingRefs": [
+          "ui-blueprint-contract-missing"
+        ]
+      },
+      {
+        "id": "controlled-execution",
+        "label": "可控执行",
+        "score": 52,
+        "summary": "完整流程有明确门禁，但简单修复无法选择与风险相称的轻量路径。",
+        "findingRefs": [
+          "no-scaled-ui-workflow-route",
+          "ui-blueprint-contract-missing"
+        ]
+      },
+      {
+        "id": "change-validation",
+        "label": "改动验证",
+        "score": 43,
+        "summary": "审查机制存在，但没有把真实渲染截图、差异结果和修复轮次绑定为统一结果。",
+        "findingRefs": [
+          "rendered-diff-loop-not-wired"
+        ]
+      },
+      {
+        "id": "reliable-delivery",
+        "label": "可靠交付",
+        "score": 41,
+        "summary": "静态文档定义了停止条件；没有任务会话或交付结果可证明实际验收。",
+        "findingRefs": [
+          "rendered-diff-loop-not-wired"
+        ]
+      },
+      {
+        "id": "learning-capture",
+        "label": "经验沉淀",
+        "score": 35,
+        "summary": "当前窗口没有可比较任务，效率与视觉质量提升均不能做效果声明。",
+        "findingRefs": []
+      }
+    ],
+    "aiAgentPractice": {
+      "inspectedSurfaces": [
+        "Skills"
+      ],
+      "coverageRows": [
+        {
+          "surface": "Skills",
+          "scopes": [
+            "Project"
+          ],
+          "count": 1,
+          "paths": [
+            "SKILL.md"
+          ]
+        }
+      ]
+    },
+    "assignmentSummaries": []
+  },
+  "findings": [
+    {
+      "id": "no-scaled-ui-workflow-route",
+      "title": "简单 UI 修复也被强制进入完整提案与多 Agent 流程",
+      "severity": "Medium",
+      "reason": "已检查的入口规则要求任何 UI 复刻都先完成 OpenSpec、两类 ASCII、置信度门禁和用户确认，并在实现时强制拆给多个子 Agent；流程没有按范围、风险、输入完整度选择轻量或完整路径。结果是局部尺寸、间距或资源修复无法使用与风险相称的最短闭环。",
+      "dimensionRefs": [
+        "controlled-execution"
+      ],
+      "aiFixPrompt": "/better-harness fix this issue\n\n在现有 SKILL.md 中加入一个单一的工作流分类入口，不建立第二套规格体系：\n\n1. 先按改动范围、设计事实完整度、跨端影响和行为风险分类为 quick、standard、complex。\n2. quick 仅适用于已有页面上的局部视觉修复，由 Main 独立完成，复用项目当前规格状态，产出最小 Blueprint 差量和一次真实渲染验收。\n3. standard 保留提案确认和完整 Blueprint，但只有文件所有权可并行且能缩短关键路径时才使用子 Agent。\n4. complex 保留现有 OpenSpec、置信度门禁、分片与主审流程。\n5. 任一路径发现范围扩大或低置信度关键项时必须升级，不能静默降级。\n\n## Validation\n\n- 用一个局部尺寸修复场景走读，确认不会被强制拆分多 Agent\n- 用一个跨端页面重写场景走读，确认仍进入完整门禁\n- 确认三条路径继续使用同一个 OpenSpec 状态源",
+      "expectedArtifact": "Skill 路由规则",
+      "expectedOutput": [
+        "让局部 UI 修复走 Main-only 最短路径，同时保留复杂复刻的完整证据与升级门禁。"
+      ]
+    },
+    {
+      "id": "ui-blueprint-contract-missing",
+      "title": "UI 到代码的交接缺少统一 Blueprint 契约",
+      "severity": "Medium",
+      "reason": "视觉分析只规定 element_id、region_id、type、bounds、style 和 confidence 等表格字段，入口又要求 UI -> Code 映射，但没有一个带版本、单位、约束、层级、状态、设计令牌、资产和平台目标的规范化产物。实现者仍需从 ASCII 与自由文本重新解释布局，无法稳定完成配置到 Android XML、iOS UIKit 或 Flutter 代码的映射。",
+      "dimensionRefs": [
+        "task-understanding",
+        "controlled-execution"
+      ],
+      "aiFixPrompt": "/better-harness fix this issue\n\n把现有元素表收敛为唯一的 UI Blueprint 契约，并让 ASCII 成为 Blueprint 的可读视图而不是并行真相：\n\n- 定义 schema_version、source_viewport、density_or_scale、platform_targets 和 provenance。\n- 每个元素记录稳定 ID、父子关系、z-order、bounds、constraints、spacing、typography、colors、radii、effects、asset_ref、states、confidence。\n- 增加 code_target，映射到现有组件、Android XML/View、iOS UIKit 或 Flutter Widget 的具体 owner；无法映射时使用明确的 gap 状态。\n- 增加 delta 模式，让 quick 路径只描述发生变化的元素。\n- 为截图输入和 Figma MCP 输入各给一个最小示例，并规定同一元素 ID 必须贯穿分析、实现和差异报告。\n\n## Validation\n\n- 检查两个示例都能无歧义生成层级、尺寸、资源和平台映射\n- 检查 ASCII、实现映射和验收结果引用同一组元素 ID\n- 检查未知值保持 unknown 或 blocked，不被默认值掩盖",
+      "expectedArtifact": "UI Blueprint schema 与平台映射示例",
+      "expectedOutput": [
+        "形成从设计事实到平台代码 owner 的单一结构化交接物，减少重复读图和人工转译。"
+      ]
+    },
+    {
+      "id": "rendered-diff-loop-not-wired",
+      "title": "实现验收没有绑定真实渲染截图与差异修复结果",
+      "severity": "High",
+      "reason": "主审参考只提供对照 ASCII、元素表和置信度的人工清单；Figma 增强参考虽然列出 overlay、像素阈值和效率指标，但它只在存在 Figma MCP 时条件读取，也没有把基线截图、实际截图、元素级差异、修复轮次和最终判定定义为所有输入路径的统一交付物。因此代码完成后仍可能在真实设备布局上出现尺寸、间距或裁切偏差，而静态清单无法给出可复现的失败证据。",
+      "dimensionRefs": [
+        "change-validation",
+        "reliable-delivery"
+      ],
+      "aiFixPrompt": "/better-harness fix this issue\n\n在现有实现审查阶段接入一个平台无关的 Render Verification 契约，不绑定不存在的固定命令：\n\n1. 先发现并记录项目已有的 Android、iOS 或 Flutter 构建、安装、导航与截图入口；没有安全可执行入口时结果必须是 blocked 或 unverified。\n2. 在目标 viewport 与状态下保存 reference、actual 和 overlay 或 diff。\n3. 按 UI Blueprint 的元素 ID 输出 geometry、style、typography、asset、overflow 五类差异及阈值判定。\n4. 失败只回到对应元素的定点修复；记录 repair_rounds，并在最后一次修改后重跑同一场景。\n5. 输出 result manifest：视觉分数、通过项、失败项、耗时、修复轮次、人工追问次数、Token 可用性与实际值。Token 不可用时明确写 unavailable，不能估算。\n6. 只有真实渲染结果通过或用户明确接受未验证风险，才允许完成。\n\n## Validation\n\n- 截图、Figma 和 CSS 三种输入都生成同一结构的 result manifest\n- 人为制造一个 8px 间距偏差，确认报告定位到对应元素并在修复后重跑\n- 用后续同类任务对比耗时、修复轮次和视觉分数；没有可比较窗口时不声明提升",
+      "expectedArtifact": "Render Verification 与结果清单契约",
+      "expectedOutput": [
+        "把代码实现、真实渲染、像素差异、定点修复和效率指标连接成可复现闭环。"
+      ]
+    }
+  ]
+}

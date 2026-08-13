@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "skills": {
+    "android-debugging": {
+      "source": "rcosteira79/android-skills",
+      "sourceType": "github",
+      "skillPath": "plugins/android-skills/skills/android-debugging/SKILL.md",
+      "computedHash": "80e9bf80f87f5c064f8e8793ccc3f1db27bfbf51a0bfa8f2ccf2f8302802b58c"
+    },
+    "ios-android-logs": {
+      "source": "cap-go/capgo-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ios-android-logs/SKILL.md",
+      "computedHash": "f595e1fe91701c4067d9294e4d25587f5dda3e17826903803a0de1c8c7b77479"
+    },
+    "ios-debugger": {
+      "source": "maroffo/claude-forge",
+      "sourceType": "github",
+      "skillPath": "skills/ios-debugger/SKILL.md",
+      "computedHash": "06e39d78b8506999cf5630828e8fadc599257b84339d48048cf69162a6a31324"
+    },
+    "ios-swift-development": {
+      "source": "aj-geddes/useful-ai-prompts",
+      "sourceType": "github",
+      "skillPath": "skills/ios-swift-development/SKILL.md",
+      "computedHash": "38ab70218d453dae157d4a48824239626cdea02a016f7f66a7b7641d6f492cca"
+    }
+  }
+}

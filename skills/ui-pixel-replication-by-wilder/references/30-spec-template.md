@@ -11,6 +11,7 @@
 - design 决策
 - tasks 分解
 - spec 需求条目
+- 统一 UI Blueprint
 - ASCII 1:1 复刻稿
 - ASCII 层级线稿
 - 置信度门禁结果
@@ -23,7 +24,8 @@
 - 规格要能让另一个模型或工程师不看原图也能执行。
 - 低级模型容易丢步骤时，先把职责拆清，再写内容。
 - proposal 必须先给用户确认；确认前 tasks 只能到“准备实现”，不能启动编码。
-- ASCII 和置信度是 proposal 的一部分，不是可选附录。
+- UI Blueprint、ASCII 和置信度是 proposal 的一部分，不是可选附录。
+- UI Blueprint 字段以 `20-visual-analysis.md` 为唯一契约，本文件不重复定义另一份元素结构。
 
 ## 推荐结构
 
@@ -33,8 +35,8 @@
 3. 冲突与假设
 4. ASCII 1:1 复刻稿
 5. ASCII 层级线稿
-6. 元素表
-7. 布局与视觉参数
+6. UI Blueprint
+7. 由 Blueprint 派生的布局与视觉摘要
 8. 置信度表和门禁结论
 9. UI -> Code 映射
 10. 资产与图标
@@ -42,22 +44,17 @@
 12. 未决项
 ```
 
-## 元素表最小字段
+## Blueprint 一致性
 
-| 字段 | 说明 |
-| --- | --- |
-| id | 稳定元素 ID |
-| name | 元素名 |
-| role | 语义角色 |
-| bounds | 坐标尺寸 |
-| style | 颜色 / 字体 / 圆角 / 阴影等 |
-| source | Figma / CSS / VLM / 用户文本 |
-| confidence | 置信度 |
+- proposal 必须包含完整 UI Blueprint 或指向当前 change 内的唯一 Blueprint。
+- ASCII 1:1、ASCII 层级线稿、UI -> Code 映射和验收点必须引用同一组 `element_id`。
+- 新发现只更新当前 Blueprint，不复制元素表形成并行版本。
 
 ## proposal 确认块
 
 ```text
 proposal_status: <pending_user_confirmation|confirmed|blocked>
+ui_blueprint: <present|missing>
 ascii_1_1: <present|missing>
 ascii_tree: <present|missing>
 confidence_gate: <pass|blocked>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Reference Replication"
+  short_description: "基于代码、运行证据、视觉基线和完整性门禁精确复刻参考实现"
+  default_prompt: "Use $reference-replication to build an evidence-complete Reference Packet before reproducing this implementation."
