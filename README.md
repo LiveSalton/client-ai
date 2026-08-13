@@ -82,6 +82,7 @@ client-ai/
 - `codegenie` → `.codegenie/skills`
 - `cursor` → `.cursor/skills`
 - `lingma` → `.lingma/skills`
+- `opencode` → `.opencode/skills`
 - `trae` → `.trae/skills`
 
 Codex custom agents 单独链接到：
@@ -122,6 +123,9 @@ python3 skills/link-client-skills
 # 链接全部通用 Skill 到 Codex；未选择 CodeGenie 时自动排除 HarmonyOS Skill
 link-client-skills --agents codex --skills all
 
+# 链接全部通用 Skill 到 OpenCode
+link-client-skills --agents opencode --skills all
+
 # 将全部共享 Skill 链接到已确认的 HarmonyOS 项目，
 # 同时显式安装四个 Codex custom agents
 link-client-skills \
@@ -151,7 +155,7 @@ link-client-skills --reset
 link-client-skills --agents all --skills all --dry-run
 ```
 
-CodeGenie 只读取 `.codegenie/skills`；Codex custom agent TOML 只安装到 `.codex/agents`。工具选择中的 `All` 和命令行 `--agents all` 默认不包含 CodeGenie。只有显式选择 `codegenie` 后，下一步才会显示 `harmonyos-dev`、`harmonyos-review`、`harmonyos-design`、`review-harmonyos-design` 和 `deveco-cli`；否则交互列表和 `--skills all` 都会自动排除这五项。
+OpenCode 只读取 `.opencode/skills`；CodeGenie 只读取 `.codegenie/skills`；Codex custom agent TOML 只安装到 `.codex/agents`。工具选择中的 `All` 和命令行 `--agents all` 默认包含 OpenCode，但不包含 CodeGenie。只有显式选择 `codegenie` 后，下一步才会显示 `harmonyos-dev`、`harmonyos-review`、`harmonyos-design`、`review-harmonyos-design` 和 `deveco-cli`；否则交互列表和 `--skills all` 都会自动排除这五项。
 
 上面的三端安装命令显式包含 `codegenie`，只适用于 `optimizer_ohos` 等已确认的 HarmonyOS 项目。非 HarmonyOS 项目可以直接使用 `All`，无需手动避开鸿蒙 Skill。
 

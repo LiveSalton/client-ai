@@ -12,7 +12,16 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-SUPPORTED_AGENTS = ("agent", "claude", "codegenie", "codex", "cursor", "lingma", "trae")
+SUPPORTED_AGENTS = (
+    "agent",
+    "claude",
+    "codegenie",
+    "codex",
+    "cursor",
+    "lingma",
+    "opencode",
+    "trae",
+)
 DEFAULT_AGENTS = tuple(agent for agent in SUPPORTED_AGENTS if agent != "codegenie")
 HARMONY_SKILL_NAMES = frozenset(
     {
