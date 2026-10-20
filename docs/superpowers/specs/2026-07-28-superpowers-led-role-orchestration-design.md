@@ -2,7 +2,7 @@
 
 ## 背景
 
-当前 `client-ai` 由 `multi-agent-collaboration` 同时承担任务分级、角色选择、Agent 生命周期、Skill 路由、交接、审查和完成门禁。普通维护任务也可能经历 Product、Coder、Product 等串行阶段，并重复读取规范、同步无关 OpenSpec、执行重复验证。
+当前 `client-ai` 由 `multi-agent-collaboration` 同时承担任务分级、角色选择、Agent 生命周期、Skill 路由、交接、审查和完成门禁。普通维护任务也可能经历 Product、Coder、Product 等串行阶段，并重复读取规范、同步无关项目规划、执行重复验证。
 
 会话 `019f6e63-ae36-77f3-bd89-9cb06a3f277e` 中，一次预期约 3-5 分钟的 Flutter 日志库接入耗时约 20 分钟。主要成本来自二次写入确认、角色串行交接、重复上下文读取、无关规范同步和子角色等待，而不是实现本身。
 

@@ -1,6 +1,6 @@
 # client-ai
 
-`client-ai` 用于集中管理客户端研发场景下的 AI 辅助资产，当前沉淀为可复用的 `skills`、Codex custom agents 与 Codex plugins。这些资产面向 Android 客户端、OpenSpec 流程、Stitch/UI 设计、代码质量治理、多 Agent 协作、架构可视化、设计评审和文档反向梳理等工作流，便于在不同 AI 编码工具之间复用同一套规范。
+`client-ai` 用于集中管理客户端研发场景下的 AI 辅助资产，当前沉淀为可复用的 `skills`、Codex custom agents 与 Codex plugins。这些资产面向 Android 客户端、Stitch/UI 设计、代码质量治理、多 Agent 协作、架构可视化、设计评审和文档反向梳理等工作流，便于在不同 AI 编码工具之间复用同一套规范。
 
 > 当前仓库仍在整理中：已有内容以 `skills/` 和 `agents/codex/` 为主；`commands/`、`rules/` 已预留目录，但暂未放入可用文件。
 
@@ -34,6 +34,7 @@ client-ai/
     ├── improve-animations/
     ├── review-animations/
     ├── error-handling-patterns/
+    ├── marketingskills/       # 上游 Marketing Skills 的许可证
     ├── harmonyos-dev/
     ├── harmonyos-review/
     ├── harmonyos-design/
@@ -42,22 +43,24 @@ client-ai/
     ├── android_ui_verification/
     ├── android-reverse-engineering/
     ├── app-store-optimization/
+    ├── aso-agent/
+    ├── code-simplifier/
     ├── code-rewrite-similarity/
     ├── coding-standards-by-wilder/
     ├── design-md/
-    ├── openspec-apply-change/
-    ├── openspec-archive-change/
-    ├── openspec-explore/
-    ├── openspec-propose/
+    ├── frontend-design/
+    ├── impeccable/
     ├── page-route-book/
     ├── google-play-aso-stack/
     ├── project-release/
     ├── reverse-doc-skill/
     ├── solution-architecture-by-wilder/
     ├── skill-writer/
+    ├── find-skills/
     ├── stitch-design-taste/
     ├── stitch-ui-design/
     ├── touch-release/
+    ├── ui-ux-pro-max/
     └── ui-pixel-replication-by-wilder/
 ```
 
@@ -79,6 +82,7 @@ client-ai/
 - `claude` → `.claude/skills`
 - `codex` → `.codex/skills`
 - `agent` → `.agent/skills`
+- `agents` → `.agents/skills`
 - `codegenie` → `.codegenie/skills`
 - `cursor` → `.cursor/skills`
 - `lingma` → `.lingma/skills`
@@ -126,6 +130,15 @@ link-client-skills --agents codex --skills all
 # 链接全部通用 Skill 到 OpenCode
 link-client-skills --agents opencode --skills all
 
+# 链接全部通用 Skill 到 .agents
+link-client-skills --agents agents --skills all
+
+# 安装 Superpowers 原生插件到 Codex
+link-client-skills --install-superpowers --agents codex
+
+# 安装 Superpowers 到多个宿主；OpenCode 会更新目标项目的 opencode.json
+link-client-skills --install-superpowers --agents codex,claude,opencode
+
 # 将全部共享 Skill 链接到已确认的 HarmonyOS 项目，
 # 同时显式安装四个 Codex custom agents
 link-client-skills \
@@ -148,14 +161,16 @@ link-client-skills --agents all --skills multi-agent-collaboration --no-codex-ag
 # 链接指定 skill 到多个工具
 link-client-skills --agents codex,cursor --skills coding-standards-by-wilder,code-rewrite-similarity
 
-# 重置已安装的 skill 软链接
+# 重置已安装的 skill 软链接（也会清理已移除的 OpenSpec 软链接）
 link-client-skills --reset
 
 # 查看将要执行的链接操作，不修改文件
 link-client-skills --agents all --skills all --dry-run
 ```
 
-OpenCode 只读取 `.opencode/skills`；CodeGenie 只读取 `.codegenie/skills`；Codex custom agent TOML 只安装到 `.codex/agents`。工具选择中的 `All` 和命令行 `--agents all` 默认包含 OpenCode，但不包含 CodeGenie。只有显式选择 `codegenie` 后，下一步才会显示 `harmonyos-dev`、`harmonyos-review`、`harmonyos-design`、`review-harmonyos-design` 和 `deveco-cli`；否则交互列表和 `--skills all` 都会自动排除这五项。
+OpenCode 只读取 `.opencode/skills`；`agents` 目标写入 `.agents/skills`；CodeGenie 只读取 `.codegenie/skills`；Codex custom agent TOML 只安装到 `.codex/agents`。工具选择中的 `All` 和命令行 `--agents all` 默认包含 OpenCode 和 `agents`，但不包含 CodeGenie。只有显式选择 `codegenie` 后，下一步才会显示 `harmonyos-dev`、`harmonyos-review`、`harmonyos-design`、`review-harmonyos-design` 和 `deveco-cli`；否则交互列表和 `--skills all` 都会自动排除这五项。
+
+Superpowers 保持官方插件边界，不复制到本仓库的 `skills/`。`--install-superpowers` 使用各宿主的原生安装方式：Codex 注册 `obra/superpowers` Git marketplace 并安装插件，Claude 安装官方市场插件，OpenCode 在目标项目的 `opencode.json` 中加入 `superpowers@git+https://github.com/obra/superpowers.git`。这个选项需要显式传入，不会被普通 Skill 链接或 `--agents all` 隐式触发；可先加 `--dry-run` 检查计划。
 
 上面的三端安装命令显式包含 `codegenie`，只适用于 `optimizer_ohos` 等已确认的 HarmonyOS 项目。非 HarmonyOS 项目可以直接使用 `All`，无需手动避开鸿蒙 Skill。
 
@@ -281,8 +296,11 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 | `page-route-book` | 扫描页面、生成页面路书，并维护页面中文定位注释。 |
 | `reverse-doc-skill` | 从现有代码反向生成产品文档和技术文档。 |
 | `skill-writer` | 创建、更新或排查 Agent Skill 的 `SKILL.md`、frontmatter 和目录结构。 |
+| `find-skills` | 使用 Skills CLI 查找可安装的 Agent Skills，并核对来源与安装方式。 |
 
 `skill-writer` 来自 [PyTorch 上游 Skill](https://github.com/pytorch/pytorch/tree/main/.claude/skills/skill-writer)，按 BSD-3-Clause 许可保留原始 `SKILL.md`；本项目仅负责分发和角色路由。
+
+`find-skills` 来自 [vercel-labs/skills](https://github.com/vercel-labs/skills/tree/13e4063a1cf913f5606d57d42ab83a86f5001e04/skills/find-skills)，固定到提交 `13e4063a1cf913f5606d57d42ab83a86f5001e04`。保留上游 `SKILL.md` 和仓库根目录的 MIT `LICENSE`，可通过 `link-client-skills --agents agents --skills find-skills` 分发到目标项目。
 
 ### 多 Agent 角色方法
 
@@ -298,26 +316,36 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 | Skill | 用途 |
 | --- | --- |
 | `coding-standards-by-wilder` | 跨项目通用编码规范，覆盖命名、状态、错误处理、测试和结构组织。 |
+| `code-simplifier` | 仅在显式调用时，简化最近修改的代码，保持行为不变并提升可读性和可维护性。 |
 | `code-rewrite-similarity` | 按功能重写项目并检查新旧代码相似度。 |
+
+`code-simplifier` 来自 [simonwong/skills](https://github.com/simonwong/skills)，固定到提交 `c722e47d2e89ec01038bdad8dc829ca18e076c3f`。上游 Skill 标注为 MIT，并通过 `agents/openai.yaml` 禁止隐式调用；本项目保留原始内容，不把它绑定到某个角色或默认工作流。
 
 ### 规划、架构与流程
 
 | Skill | 用途 |
 | --- | --- |
 | `solution-architecture-by-wilder` | 设计或调整系统架构时，梳理职责、接口、数据流和权衡。 |
-| `openspec-explore` | 进入 OpenSpec 探索模式，用于需求澄清、问题调查和方案讨论。 |
-| `openspec-propose` | 创建 OpenSpec change，并生成 proposal、design、tasks 等提案文档。 |
-| `openspec-apply-change` | 按 OpenSpec change 的任务清单实施变更。 |
-| `openspec-archive-change` | 在变更完成后归档 OpenSpec change。 |
 
 ### UI、Stitch 与设计
 
 | Skill | 用途 |
 | --- | --- |
+| `ui-ux-pro-max` | 基于上游设计数据和检索脚本，为 Web、移动端和桌面端任务提供 UI/UX 方向、设计系统和实现建议。 |
+| `frontend-design` | 为新 UI 或现有 UI 重塑提供有辨识度的视觉方向、排版、布局、动效和自我审查原则。 |
+| `impeccable` | 为 Web、iOS 和 Android 界面提供设计规划、UX 审查、质量审计、视觉打磨及浏览器迭代工作流。 |
 | `design-md` | 分析 Stitch 项目并生成语义化 `DESIGN.md`。 |
 | `stitch-design-taste` | 为 Google Stitch 生成高质量视觉风格约束和设计系统提示。 |
 | `stitch-ui-design` | 编写 Google Stitch UI/UX 设计提示词。 |
 | `ui-pixel-replication-by-wilder` | 统一处理 Figma、截图、CSS 的 UI 像素级复刻和校验。 |
+
+`ui-ux-pro-max` 来源于 [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)，当前纳入上游 `v2.13.0` 生成的 Universal / Agent Standard 版本（commit `f23267105ad1f4ccd94af45d382584ad45b586f7`）。本仓库只纳入主 Skill 及其必要数据、脚本，不展开上游其它独立子 Skill；链接到 `.agents/skills` 后即可使用。
+
+`frontend-design` 来源于 [anthropics/skills](https://github.com/anthropics/skills)，固定到提交 `34040c9c568585f6929bedeaad110ad08f079624`，保留上游 `SKILL.md` 和 `LICENSE.txt`（Apache 2.0）。本次只纳入 Skill 资产，不复制 Anthropic 的插件配置或其它示例 Skill。
+
+`impeccable` 来源于 [pbakaus/impeccable](https://github.com/pbakaus/impeccable/tree/5bf0a069dc857e1b5f4b090e004d9d5b231416ca/.agents/skills/impeccable)，纳入上游 `4.6.0` 的 Codex / Agent Standard 版本，固定到提交 `5bf0a069dc857e1b5f4b090e004d9d5b231416ca`。保留完整 `SKILL.md`、`reference/`、`agents/`、`scripts/`，以及上游 Apache-2.0 `LICENSE` 和 `NOTICE.md`。
+
+通过 `link-client-skills --agents agents --skills impeccable` 分发到目标项目后，可使用 `$impeccable audit`、`$impeccable critique` 或 `$impeccable polish`。缺少可用引擎时，启动器按 `scripts/VERSION`（本次为 `0.1.15`）下载并校验对应引擎，保存到用户缓存；本仓库集中管理 Skill 资产，自动检测 hooks 和浏览器扩展由目标项目按需配置。
 
 ### 动效与设计工程
 
@@ -339,9 +367,29 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 | `android_ui_verification` | legacy 兼容入口；默认优先由 Reviewer 使用外部 `test-android-apps:android-emulator-qa`，两者不同时加载。 |
 | `android-reverse-engineering` | 对 APK、XAPK、JAR 或 AAR 做反编译、接口提取和调用链分析。 |
 | `app-store-optimization` | App Store 和 Google Play 的 ASO 研究、优化与跟踪。 |
+| `aso-agent` | 面向任意 Android 应用的多渠道 Google Play 关键词研究、证据审计、文案检查与变化对比。 |
 | `google-play-aso-stack` | Google Play 商店元数据、素材、实验、本地化和评价策略专项。 |
 | `project-release` | 按项目事实编排版本检查、构建、发布和发布后验证。 |
 | `touch-release` | 移动端发布流水线、Fastlane、签名、CI 和 beta 分发。 |
+
+`aso-agent` 从本机 `/Users/salton/.codex/skills/aso-agent/` 导入，保留 `SKILL.md`、`agents/openai.yaml`、`references/` 和 Python 标准库脚本，排除缓存文件。可通过 `link-client-skills --agents codex --skills aso-agent` 分发到目标项目。
+
+### 营销与增长专项
+
+本次纳入 [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) 的 50 个独立 Skill，固定到上游提交 `5b2c0007766c6a1cf1d53fd8fc73e979e0821022`。保留每个 Skill 的正文、`references/` 和 `evals/`；上游插件配置、安装脚本和 `tools/` 不属于本项目 Skill 资产。
+
+| 能力组 | Skill |
+| --- | --- |
+| 产品与策略 | `product-marketing`, `marketing-plan`, `marketing-ideas`, `marketing-council`, `marketing-psychology`, `customer-research`, `content-strategy`, `offers` |
+| 转化与生命周期 | `cro`, `ab-testing`, `signup`, `onboarding`, `popups`, `paywalls`, `pricing`, `churn-prevention` |
+| SEO 与发现 | `seo-audit`, `ai-seo`, `site-architecture`, `schema`, `programmatic-seo`, `competitors`, `competitor-profiling`, `directory-submissions` |
+| 内容与分发 | `copywriting`, `copy-editing`, `emails`, `cold-email`, `social`, `sms`, `video`, `image`, `ad-creative`, `ads`, `public-relations`, `events`, `influencer-marketing` |
+| 增长执行 | `launch`, `lead-magnets`, `free-tools`, `referrals`, `co-marketing`, `community-marketing`, `marketing-loops` |
+| 销售与度量 | `analytics`, `attribution`, `aso`, `prospecting`, `sales-enablement`, `revops` |
+
+`product-marketing` 是这组 Skill 的共享上下文入口，会维护目标项目的 `.agents/product-marketing.md`；其它营销 Skill 会优先读取它。本次只纳入能力资产，不改变 Product、Designer、Coder、Reviewer 的既有 Agent 路由。
+
+其中 `aso` 与现有 `app-store-optimization` 并存：前者是上游通用 ASO 审计能力，后者是本项目已有的专项入口，本次不做合并或覆盖。
 
 ## 使用建议
 
@@ -378,7 +426,6 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 
 - 一组客户端研发相关 skill。
 - Stitch 与 UI 设计相关 skill。
-- OpenSpec 常用工作流 skill。
 - 多 Agent 协作 skill、角色方法 skill 和 Codex custom agents。
 - Codex plugin marketplace，以及 `architecture-visualization`、`design-review` 两个已转换插件。
 - 面向多 AI 工具的 skill 链接脚本。

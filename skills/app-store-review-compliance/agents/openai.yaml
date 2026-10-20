@@ -1,0 +1,4 @@
+interface:
+  display_name: "App Store 审核合规"
+  short_description: "审阅 iOS 代码、IPA、ASC 元数据和提审材料中的 Apple 拒审风险"
+  default_prompt: "使用 $app-store-review-compliance 审计 HiYa/Wefun iOS 的 App Store 审核合规风险，覆盖源码、IPA 扫描、ASC/fastlane 元数据、IAP/订阅、UGC、小游戏、隐私清单、entitlements 和私有 API，并按条款、证据、等级、整改建议和验证方式输出报告。"

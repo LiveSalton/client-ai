@@ -1,0 +1,4 @@
+interface:
+  display_name: "Google Play ASO Agent"
+  short_description: "Query ASO channels with app-independent, traceable evidence"
+  default_prompt: "使用 $aso-agent，为本次指定应用、国家和语言逐一查询各 ASO 渠道，记录真实返回、访问阻碍及关键词建议。"

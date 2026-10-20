@@ -4,7 +4,11 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import shlex
+import shutil
+import subprocess
 import sys
 import termios
 import tty
@@ -14,6 +18,7 @@ from pathlib import Path
 
 SUPPORTED_AGENTS = (
     "agent",
+    "agents",
     "claude",
     "codegenie",
     "codex",
@@ -32,12 +37,25 @@ HARMONY_SKILL_NAMES = frozenset(
         "review-harmonyos-design",
     }
 )
+REMOVED_SKILL_NAMES = (
+    "openspec-apply-change",
+    "openspec-archive-change",
+    "openspec-explore",
+    "openspec-propose",
+    "openspec-sync-specs",
+    "openspec-update-change",
+)
 SKILLS_DIR_NAME = "skills"
 CODEX_AGENT_CONFIGS_DIR = "agents/codex"
 ALL_OPTION = "All"
 ACTION_LINK = "Link"
 ACTION_RESET = "Reset"
 UI_WIDTH = 78
+SUPERPOWERS_REPOSITORY_URL = "https://github.com/obra/superpowers.git"
+SUPERPOWERS_CODEX_MARKETPLACE = "obra/superpowers"
+SUPERPOWERS_CODEX_PLUGIN = "superpowers@superpowers-dev"
+SUPERPOWERS_CLAUDE_PLUGIN = "superpowers@claude-plugins-official"
+SUPERPOWERS_OPENCODE_PLUGIN = f"superpowers@git+{SUPERPOWERS_REPOSITORY_URL}"
 RESET = "\033[0m"
 BOLD = "\033[1m"
 DIM = "\033[2m"
@@ -117,6 +135,14 @@ def parse_args() -> argparse.Namespace:
         help="Do not auto-link Codex custom agent configs when multi-agent-collaboration is selected.",
     )
     parser.add_argument(
+        "--install-superpowers",
+        action="store_true",
+        help=(
+            "Install Superpowers through each selected host's native plugin mechanism. "
+            "Use with --agents; defaults to Codex when no agents are supplied."
+        ),
+    )
+    parser.add_argument(
         "-p",
         "--project-root",
         help=(
@@ -163,9 +189,13 @@ def resolve_action(
     raw_agents: str | None,
     raw_skills: str | None,
     raw_codex_agents: str | None,
+    raw_install_superpowers: bool = False,
 ) -> str:
     if raw_reset:
         return ACTION_RESET
+
+    if raw_install_superpowers:
+        return ACTION_LINK
 
     if (
         raw_agents is None
@@ -752,6 +782,29 @@ def reset_agent_skills(
     return results
 
 
+def reset_removed_skills(
+    project_root: Path,
+    agents: list[str],
+    dry_run: bool,
+) -> list[LinkResult]:
+    """Remove symlinks for skills retired from this repository."""
+    results: list[LinkResult] = []
+
+    for agent in agents:
+        agent_skills_dir = project_root / f".{agent}" / SKILLS_DIR_NAME
+        for skill_name in REMOVED_SKILL_NAMES:
+            target = agent_skills_dir / skill_name
+            try:
+                message = reset_skill(target, dry_run=dry_run)
+                status = "ok" if message in ("unlinked", "would unlink") else "skipped"
+            except OSError as exc:
+                message = str(exc)
+                status = "error"
+            results.append(LinkResult(agent=agent, skill=skill_name, status=status, message=message))
+
+    return results
+
+
 def link_codex_agent_configs(
     project_root: Path,
     configs: list[Path],
@@ -795,6 +848,212 @@ def reset_codex_agent_configs(
     return results
 
 
+def command_text(command: list[str]) -> str:
+    return " ".join(shlex.quote(part) for part in command)
+
+
+def run_native_command(command: list[str], dry_run: bool) -> bool:
+    print(f"[superpowers] {'would run' if dry_run else 'running'}: {command_text(command)}")
+    if dry_run:
+        return True
+
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.stdout.strip():
+        print(result.stdout.rstrip())
+    if result.returncode == 0:
+        return True
+
+    if result.stderr.strip():
+        print(result.stderr.rstrip(), file=sys.stderr)
+    return False
+
+
+def installed_plugin(payload: object) -> bool:
+    if isinstance(payload, dict):
+        candidates = payload.get("installed", [])
+    elif isinstance(payload, list):
+        candidates = payload
+    else:
+        candidates = []
+
+    return any(
+        isinstance(plugin, dict)
+        and plugin.get("name") == "superpowers"
+        and plugin.get("installed", True)
+        and plugin.get("enabled", True)
+        for plugin in candidates
+    )
+
+
+def host_has_installed_superpowers(command: list[str]) -> bool:
+    try:
+        result = subprocess.run(command, capture_output=True, text=True)
+    except OSError:
+        return False
+    if result.returncode != 0:
+        return False
+    try:
+        return installed_plugin(json.loads(result.stdout))
+    except json.JSONDecodeError:
+        return False
+
+
+def codex_marketplace_configured() -> bool:
+    try:
+        result = subprocess.run(
+            ["codex", "plugin", "marketplace", "list", "--json"],
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return False
+    if result.returncode != 0:
+        return False
+    try:
+        payload = json.loads(result.stdout)
+    except json.JSONDecodeError:
+        return False
+
+    marketplaces = payload.get("marketplaces", []) if isinstance(payload, dict) else []
+    for marketplace in marketplaces:
+        if not isinstance(marketplace, dict):
+            continue
+        source_info = marketplace.get("marketplaceSource", {})
+        source = source_info.get("source") if isinstance(source_info, dict) else None
+        if marketplace.get("name") == "superpowers-dev" or source == SUPERPOWERS_REPOSITORY_URL:
+            return True
+    return False
+
+
+def install_codex_superpowers(dry_run: bool) -> bool:
+    if not dry_run and shutil.which("codex") is None:
+        print("[superpowers] codex CLI not found; install it from the Codex app or CLI.", file=sys.stderr)
+        return False
+
+    if not dry_run and host_has_installed_superpowers(["codex", "plugin", "list", "--json"]):
+        print("[superpowers] Codex plugin already installed: superpowers")
+        return True
+
+    if dry_run or not codex_marketplace_configured():
+        if not run_native_command(
+            [
+                "codex",
+                "plugin",
+                "marketplace",
+                "add",
+                SUPERPOWERS_CODEX_MARKETPLACE,
+                "--json",
+            ],
+            dry_run=dry_run,
+        ):
+            return False
+
+    return run_native_command(
+        ["codex", "plugin", "add", SUPERPOWERS_CODEX_PLUGIN, "--json"],
+        dry_run=dry_run,
+    )
+
+
+def install_claude_superpowers(dry_run: bool) -> bool:
+    if not dry_run and shutil.which("claude") is None:
+        print("[superpowers] claude CLI not found; install Claude Code first.", file=sys.stderr)
+        return False
+
+    if not dry_run and host_has_installed_superpowers(["claude", "plugin", "list", "--json"]):
+        print("[superpowers] Claude plugin already installed: superpowers")
+        return True
+
+    return run_native_command(
+        ["claude", "plugin", "install", SUPERPOWERS_CLAUDE_PLUGIN],
+        dry_run=dry_run,
+    )
+
+
+def configure_opencode_superpowers(project_root: Path, dry_run: bool) -> bool:
+    config_path = project_root / "opencode.json"
+    plugin_spec = SUPERPOWERS_OPENCODE_PLUGIN
+
+    if config_path.exists():
+        try:
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"[superpowers] cannot read {config_path}: {exc}", file=sys.stderr)
+            return False
+        if not isinstance(config, dict):
+            print(f"[superpowers] expected a JSON object in {config_path}", file=sys.stderr)
+            return False
+    else:
+        config = {}
+
+    plugins = config.get("plugin", [])
+    if not isinstance(plugins, list):
+        print(f"[superpowers] expected 'plugin' to be an array in {config_path}", file=sys.stderr)
+        return False
+    if plugin_spec in plugins:
+        print(f"[superpowers] OpenCode already configured in {config_path}")
+        return True
+
+    config["plugin"] = [*plugins, plugin_spec]
+    rendered = json.dumps(config, ensure_ascii=False, indent=2) + "\n"
+    if dry_run:
+        print(f"[superpowers] would update {config_path} with {plugin_spec}")
+        return True
+
+    try:
+        config_path.parent.mkdir(parents=True, exist_ok=True)
+        config_path.write_text(rendered, encoding="utf-8")
+    except OSError as exc:
+        print(f"[superpowers] cannot write {config_path}: {exc}", file=sys.stderr)
+        return False
+
+    print(f"[superpowers] configured OpenCode in {config_path}")
+    return True
+
+
+def install_superpowers(
+    agents: list[str],
+    project_root: Path,
+    dry_run: bool,
+) -> bool:
+    selected_hosts: list[str] = []
+    if "codex" in agents or "agents" in agents:
+        selected_hosts.append("codex")
+    if "claude" in agents:
+        selected_hosts.append("claude")
+    if "opencode" in agents:
+        selected_hosts.append("opencode")
+
+    unsupported_agents = [
+        agent
+        for agent in agents
+        if agent not in {"codex", "agents", "claude", "opencode"}
+    ]
+    for agent in unsupported_agents:
+        print(
+            f"[superpowers] native installation is not automated for '{agent}'; "
+            f"see {SUPERPOWERS_REPOSITORY_URL}",
+            file=sys.stderr,
+        )
+
+    if not selected_hosts:
+        print(
+            "[superpowers] select codex, claude, or opencode with --agents",
+            file=sys.stderr,
+        )
+        return False
+
+    installers = {
+        "codex": lambda: install_codex_superpowers(dry_run=dry_run),
+        "claude": lambda: install_claude_superpowers(dry_run=dry_run),
+        "opencode": lambda: configure_opencode_superpowers(project_root, dry_run=dry_run),
+    }
+    success = True
+    for host in selected_hosts:
+        if not installers[host]():
+            success = False
+    return success
+
+
 def print_results(results: list[LinkResult]) -> None:
     for result in results:
         print(f"[{result.status}] {result.agent}/{result.skill}: {result.message}")
@@ -828,14 +1087,34 @@ def main() -> int:
     )
 
     try:
+        if args.reset and args.install_superpowers:
+            raise ValueError("--reset and --install-superpowers cannot be used together")
         if args.codex_agents is not None and args.no_codex_agents:
             raise ValueError("--codex-agents and --no-codex-agents cannot be used together")
 
         skills = list_skills(source_dir)
         codex_agent_configs = list_codex_agent_configs(codex_agent_source_dir)
-        action = resolve_action(args.reset, args.agents, args.skills, args.codex_agents)
-        should_handle_skills = args.codex_agents is None or args.agents is not None or args.skills is not None
-        agents = resolve_agents(args.agents) if should_handle_skills else []
+        action = resolve_action(
+            args.reset,
+            args.agents,
+            args.skills,
+            args.codex_agents,
+            args.install_superpowers,
+        )
+        should_handle_skills = (
+            not args.install_superpowers
+            or args.skills is not None
+            or args.codex_agents is not None
+            or args.no_codex_agents
+        )
+        if args.agents is not None:
+            agents = resolve_agents(args.agents)
+        elif should_handle_skills:
+            agents = resolve_agents(None)
+        elif args.install_superpowers:
+            agents = ["codex"]
+        else:
+            agents = []
         available_skills = filter_skills_for_agents(skills, agents)
         selected_skills = resolve_skills(args.skills, available_skills) if should_handle_skills else []
         if args.codex_agents is not None:
@@ -848,6 +1127,13 @@ def main() -> int:
             selected_codex_agent_configs = []
         results: list[LinkResult] = []
         if action == ACTION_RESET:
+            results.extend(
+                reset_removed_skills(
+                    project_root=project_root,
+                    agents=agents,
+                    dry_run=args.dry_run,
+                )
+            )
             if selected_skills:
                 results.extend(
                     reset_agent_skills(
@@ -904,6 +1190,13 @@ def main() -> int:
                         dry_run=args.dry_run,
                     )
                 )
+        superpowers_ok = True
+        if args.install_superpowers:
+            superpowers_ok = install_superpowers(
+                agents=agents,
+                project_root=project_root,
+                dry_run=args.dry_run,
+            )
     except KeyboardInterrupt:
         print("\nCanceled.", file=sys.stderr)
         return 130
@@ -912,7 +1205,7 @@ def main() -> int:
         return 1
 
     print_results(results)
-    return 1 if any(result.status == "error" for result in results) else 0
+    return 1 if any(result.status == "error" for result in results) or not superpowers_ok else 0
 
 
 if __name__ == "__main__":

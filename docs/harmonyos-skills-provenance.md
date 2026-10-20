@@ -49,7 +49,7 @@ These are pinned external snapshots, not automatic authority for a consuming
 project. Resolve conflicts in this order:
 
 1. Current user instructions and granted scope.
-2. Consuming project `AGENTS.md`, active OpenSpec, and project workflow
+2. Consuming project `AGENTS.md`, active project specifications, and workflow
    documents.
 3. Current project code/configuration and approved runtime, device, or PoC
    evidence.
