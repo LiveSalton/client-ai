@@ -21,6 +21,10 @@ client-ai/
 ├── rules/                   # 预留：通用规则、项目规则或工具规则
 └── skills/
     ├── link-client-skills   # 将本仓库 skill 链接到目标 AI 工具目录的脚本
+    ├── wilder-app-develop-work-flow/
+    ├── wilder-in-app-purchase-work-flow/
+    ├── wilder-skill-iteration-work-flow/
+    ├── wilder-store-aso-work-flow/
     ├── agent-harness/
     ├── multi-agent-collaboration/
     ├── before-you-build/
@@ -73,108 +77,65 @@ client-ai/
 - `agents/openai.yaml`：特定 Agent 的配置补充。
 - `references/`：工具说明、提示词或流程参考。
 
-### 2. 多工具链接脚本
+### 2. Codex 和 Antigravity 技能链接
 
-`skills/link-client-skills` 是一个 Python 脚本，用于把本仓库中的 skill 和 Codex custom agents 以符号链接方式安装到目标项目的 AI 工具目录。
+`link-client-skills` 默认把仓库里的全部 Skill 链接到当前用户的 Codex（桌面版和 CLI）和 Antigravity（App、IDE 和 CLI）。技能来源由 `skills/` 下的 `SKILL.md` 自动发现。
 
-当前脚本支持的目标工具：
+| 平台 | 用户级目录 | 项目级目录 |
+| --- | --- | --- |
+| Codex | `~/.agents/skills` | `.agents/skills` |
+| Antigravity | `~/.gemini/config/skills` | `.agents/skills` |
 
-- `claude` → `.claude/skills`
-- `codex` → `.codex/skills`
-- `agent` → `.agent/skills`
-- `agents` → `.agents/skills`
-- `codegenie` → `.codegenie/skills`
-- `cursor` → `.cursor/skills`
-- `lingma` → `.lingma/skills`
-- `opencode` → `.opencode/skills`
-- `trae` → `.trae/skills`
+两边共用同一个项目目录。终端面板默认选中 `Link(global)`，按回车使用这个范围，也可以选择 `Link(project)`、`Link(both)` 或 `Reset(project)`。非交互运行默认使用全局范围。
 
-Codex custom agents 单独链接到：
-
-- `.codex/agents`
-
-安装为全局命令：
+在仓库根目录安装命令：
 
 ```bash
-cd /Users/salton/codeGit/client-ai
 ./install-link-client-skills
 ```
 
-脚本会执行等价于下面的安装流程：
+命令安装在 `~/.local/bin`。也可以直接运行 `python3 skills/link-client-skills`。
 
 ```bash
-mkdir -p ~/.local/bin
-chmod +x /Users/salton/codeGit/client-ai/skills/link-client-skills
-ln -sfn /Users/salton/codeGit/client-ai/skills/link-client-skills ~/.local/bin/link-client-skills
-```
-
-如果 `~/.local/bin` 不在 `PATH` 中，需要把下面内容加入 shell 配置：
-
-```bash
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-常用命令：
-
-```bash
-# 在任意项目目录交互式选择目标工具和 skill
-cd /path/to/project
+# 默认将全部 Skill 链接到当前用户的 Codex 和 Antigravity
 link-client-skills
 
-# 在 client-ai 仓库内直接调用脚本
-python3 skills/link-client-skills
+# 仅配置当前项目
+link-client-skills --scope project
 
-# 链接全部通用 Skill 到 Codex；未选择 CodeGenie 时自动排除 HarmonyOS Skill
-link-client-skills --agents codex --skills all
+# 仅配置指定项目
+link-client-skills --project-root /path/to/project
 
-# 链接全部通用 Skill 到 OpenCode
-link-client-skills --agents opencode --skills all
+# 同时配置全局和指定项目
+link-client-skills --scope both --project-root /path/to/project
 
-# 链接全部通用 Skill 到 .agents
-link-client-skills --agents agents --skills all
+# 仅向 Codex 用户级目录链接指定技能
+link-client-skills --agents codex --skills aso-agent,find-skills
 
-# 安装 Superpowers 原生插件到 Codex
-link-client-skills --install-superpowers --agents codex
+# 先查看计划与冲突
+link-client-skills --dry-run
 
-# 安装 Superpowers 到多个宿主；OpenCode 会更新目标项目的 opencode.json
-link-client-skills --install-superpowers --agents codex,claude,opencode
-
-# 将全部共享 Skill 链接到已确认的 HarmonyOS 项目，
-# 同时显式安装四个 Codex custom agents
-link-client-skills \
-  --project-root /Users/salton/codeGit/optimizer_ohos \
-  --agents codex,agent,codegenie \
-  --skills all \
-  --codex-agents all \
-  --dry-run
-
-# 链接多 Agent 协作能力；选中 multi-agent-collaboration 时会自动链接 Codex custom agents
-link-client-skills --agents all \
-  --skills multi-agent-collaboration,before-you-build,design-system-patterns,interaction-design,taste-quality-gate,error-handling-patterns
-
-# 仅链接 Codex custom agents
-link-client-skills --codex-agents all
-
-# 只链接 skill，不自动链接 Codex custom agents
-link-client-skills --agents all --skills multi-agent-collaboration --no-codex-agents
-
-# 链接指定 skill 到多个工具
-link-client-skills --agents codex,cursor --skills coding-standards-by-wilder,code-rewrite-similarity
-
-# 重置已安装的 skill 软链接（也会清理已移除的 OpenSpec 软链接）
-link-client-skills --reset
-
-# 查看将要执行的链接操作，不修改文件
-link-client-skills --agents all --skills all --dry-run
+# 移除本脚本来源的项目级或全局链接
+link-client-skills --scope project --reset
+link-client-skills --scope global --reset
 ```
 
-OpenCode 只读取 `.opencode/skills`；`agents` 目标写入 `.agents/skills`；CodeGenie 只读取 `.codegenie/skills`；Codex custom agent TOML 只安装到 `.codex/agents`。工具选择中的 `All` 和命令行 `--agents all` 默认包含 OpenCode 和 `agents`，但不包含 CodeGenie。只有显式选择 `codegenie` 后，下一步才会显示 `harmonyos-dev`、`harmonyos-review`、`harmonyos-design`、`review-harmonyos-design` 和 `deveco-cli`；否则交互列表和 `--skills all` 都会自动排除这五项。
+`--agents` 接受 `codex`、`antigravity` 或 `all`。项目模式写入共享的 `.agents/skills`，两个平台均可发现其中的技能。项目模式选中 `multi-agent-collaboration` 时，会为 Codex 链接自定义角色到 `.codex/agents`。用 `--no-codex-agents` 跳过，或用 `link-client-skills --codex-agents all` 只链接当前项目的角色。角色与技能一起安装时，传入 `--codex-agents all --skills all`。
 
-Superpowers 保持官方插件边界，不复制到本仓库的 `skills/`。`--install-superpowers` 使用各宿主的原生安装方式：Codex 注册 `obra/superpowers` Git marketplace 并安装插件，Claude 安装官方市场插件，OpenCode 在目标项目的 `opencode.json` 中加入 `superpowers@git+https://github.com/obra/superpowers.git`。这个选项需要显式传入，不会被普通 Skill 链接或 `--agents all` 隐式触发；可先加 `--dry-run` 检查计划。
+`link-client-skills --install-superpowers` 单独安装 Codex 原生插件。需要同时链接技能时，传入 `--skills`。
 
-上面的三端安装命令显式包含 `codegenie`，只适用于 `optimizer_ohos` 等已确认的 HarmonyOS 项目。非 HarmonyOS 项目可以直接使用 `All`，无需手动避开鸿蒙 Skill。
+目标名称有冲突时，脚本会列出路径并在覆盖前询问。预览只打印计划。重置只移除指向本次技能、角色或规则来源的链接，`--reset` 默认作用于项目范围。已有会话可能需要重新加载技能或重启。
 
-脚本会在目标位置已存在普通文件、目录，或指向其他来源的符号链接时提示冲突路径。`--dry-run` 只报告冲突和计划操作，不询问也不写入；正式执行时用户取消则停止，确认后才覆盖目标。
+#### Ponytail
+
+仓库收录 [Ponytail 5.3.3](https://github.com/DietrichGebert/ponytail/tree/ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10) 的 6 个技能。全量链接会自动纳入它们。只为 Antigravity 分发 Ponytail 时，可在本仓库运行以下命令。
+
+```bash
+python3 skills/link-client-skills --agents antigravity --scope both \
+  --skills ponytail,ponytail-audit,ponytail-debt,ponytail-gain,ponytail-help,ponytail-review
+```
+
+选中主技能 `ponytail` 时，脚本会一并链接 Antigravity 的常驻规则。全局写入 `~/.gemini/config/rules/ponytail.md`，项目写入 `.agents/rules/ponytail.md`。常驻规则默认采用 `full`，切换模式作用于当前对话。Antigravity 的上游实现没有跨会话保存模式的钩子。
 
 ### 3. Codex 插件市场
 
@@ -228,6 +189,32 @@ codex plugin add design-review@client-ai
 | `architecture-visualization` | Coder, Reviewer | Product, Designer |
 | `design-review` | Designer, Reviewer | Coder |
 
+### 功能交付的设计先行门禁
+
+**wilder-app-develop-work-flow**（`wilder-app-develop-work-flow`）是共享功能交付约束，不替换下面的Superpowers编排。新增或重做客户端功能时，先在原交互框架内完成Web高保真稿，实际启动并保持预览服务、验证页面与资源并交付可点击链接，用户确认后才对照实现目标Android/iOS/Flutter；已有明确平台范围优先，未交付端不能静默跳过。主题、组件与图标使用同一契约，设计/源码变动使旧检查失效，源码完成与运行验收分别记录。
+
+四个Codex角色模板都已接入相应职责；只读角色仍不写产物，不因本技能自动创建子agent。技能包提供Python标准库检查器、模板和参考规范，可直接显式调用`$wilder-app-develop-work-flow`。检查器校验记录/哈希，不能认证用户原话、截图或运行结果，也不是所有宿主的写入拦截hook。
+
+```bash
+# 将本技能分发到 Codex 和 Antigravity 的全局与项目目录，并链接项目的 Codex 角色。
+python3 skills/link-client-skills --scope both --skills wilder-app-develop-work-flow --codex-agents all --dry-run
+# 去掉--dry-run实际链接；活动会话需要重载，未链接角色模板的内置agent不会被替换。
+```
+
+技能及使用方法见[wilder-app-develop-work-flow](skills/wilder-app-develop-work-flow/SKILL.md)。构建、安装、测试变更和发布仍由用户/项目授权；已有设计批准适用当前版本时不重复申请。
+
+### 内购支付与商店页面一体化
+
+`wilder-in-app-purchase-work-flow` 覆盖 Google Play Billing、StoreKit 和 Flutter 内购的商品报价、优惠阶段、购买/恢复、完成交易与会员权益，以及商店页面布局和交互。复用现有支付所有者；新建或重做页面时衔接 Web 先行流程，纯支付修复不强制重做设计。`paywalls` 继续负责转化建议。
+
+可直接调用 `$wilder-in-app-purchase-work-flow`。随包提供接入清单、平台规则、验收矩阵和脱敏报价校验器；校验器只做静态一致性检查，不验证真实商店来源、不授权支付。Product/Designer/Coder/Reviewer 已按各自职责接入，未改变角色创建规则。
+
+```bash
+python3 skills/link-client-skills --scope both --skills wilder-in-app-purchase-work-flow --codex-agents all --dry-run
+```
+
+技能入口见 [wilder-in-app-purchase-work-flow](skills/wilder-in-app-purchase-work-flow/SKILL.md)。不默认安装支付依赖或修改商店商品；具体平台、价格、试用与页面采用项目规则。活动会话需重新加载才能发现新技能。
+
 ### 4. Superpowers 主导的按需多角色编排
 
 `superpowers:using-superpowers` 是默认工作流入口，负责选择 brainstorming、debugging、planning、TDD、delegation、review 和 verification 等流程。Main 默认内联执行。
@@ -257,7 +244,7 @@ HarmonyOS 专项能力同样只在角色已被创建后按任务选择：
 | Reviewer | `harmonyos-review` | 调用项目已经启用独立 HarmonyOS 审查 |
 | Reviewer | `review-harmonyos-design` | 审查范围包含 HarmonyOS UI、交互、适配、无障碍或动效 |
 
-五个 HarmonyOS Skill 位于共享仓库，但不是非 HarmonyOS 项目的默认安装或默认选择。只有目标工具包含 `codegenie` 时它们才进入 Skill 候选；未选择 CodeGenie 时，交互列表和 `--skills all` 会自动过滤它们。即使平台 Skill 已由旧版本脚本安装，Android、Flutter、iOS、Web 和服务端任务仍禁止调用。
+五个 HarmonyOS Skill 也随全量分发安装。是否调用仍由任务范围决定，Android、Flutter、iOS、Web 和服务端任务不调用这些 HarmonyOS Skill。
 
 固定版本、导入范围和完整性规则见 [HarmonyOS Skill 来源记录](docs/harmonyos-skills-provenance.md)，分发许可证见 [第三方通知](THIRD_PARTY_NOTICES.md)。项目专属的 `harmonyos-development` 和 `optimizer-parity` 不属于共享资产。
 
@@ -290,6 +277,9 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 
 | Skill | 用途 |
 | --- | --- |
+| `wilder-app-develop-work-flow` | wilder-app-develop-work-flow：Web设计先行，启动并验证预览服务、交付链接，确认后同步客户端；统一组件、主题、图标与分阶段证据。 |
+| `wilder-in-app-purchase-work-flow` | 内购支付与商店页面一体化：真实报价/折扣、购买恢复、交易确认、会员权益和多端适配。 |
+| `wilder-skill-iteration-work-flow` | 结合会话落地经验对指定 Skill 执行最小改动反哺迭代、清理无用冗余并完成代码与泄漏审计。 |
 | `agent-harness` | 为项目生成 `AGENTS.md` 入口和 `doc/` 协作文档体系。 |
 | `multi-agent-collaboration` | Superpowers 决定委派后使用的轻量角色适配器，负责选择 Product、Designer、Coder 或 Reviewer 并传递有界上下文。 |
 | `before-you-build` | 在新产品、MVP、Agent 工作流或重大功能开工前做产品风险预检。 |
@@ -300,7 +290,17 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 
 `skill-writer` 来自 [PyTorch 上游 Skill](https://github.com/pytorch/pytorch/tree/main/.claude/skills/skill-writer)，按 BSD-3-Clause 许可保留原始 `SKILL.md`；本项目仅负责分发和角色路由。
 
-`find-skills` 来自 [vercel-labs/skills](https://github.com/vercel-labs/skills/tree/13e4063a1cf913f5606d57d42ab83a86f5001e04/skills/find-skills)，固定到提交 `13e4063a1cf913f5606d57d42ab83a86f5001e04`。保留上游 `SKILL.md` 和仓库根目录的 MIT `LICENSE`，可通过 `link-client-skills --agents agents --skills find-skills` 分发到目标项目。
+`find-skills` 来自 [vercel-labs/skills](https://github.com/vercel-labs/skills/tree/13e4063a1cf913f5606d57d42ab83a86f5001e04/skills/find-skills)，固定到提交 `13e4063a1cf913f5606d57d42ab83a86f5001e04`。保留上游 `SKILL.md` 和仓库根目录的 MIT `LICENSE`，可通过 `link-client-skills --scope project --skills find-skills` 分发到目标项目。
+
+### Matt Pocock 工程与生产力技能
+
+从 [mattpocock/skills](https://github.com/mattpocock/skills/tree/5863806dd4e15c63174bee4e7515a4256792ecfa) 导入固定提交 `5863806dd4e15c63174bee4e7515a4256792ecfa` 的 38 个技能，包括 `grill-with-docs`、`code-review`、`diagnosing-bugs`、`tdd` 和 `to-spec`。本仓库将其中 23 个原本需要手动调用的技能设为允许自动触发。实验技能 [`software-factory`](https://github.com/mattpocock/skills/tree/bbadaa631c37af594e5a05c9cefacd9956136b18/skills/in-progress/software-factory) 使用上游修复 YAML 后的版本，合计 39 个。MIT 许可证见 [LICENSE](skills/mattpocock-skills/LICENSE)。
+
+`link-client-skills` 会自动发现这些技能。全量分发使用 `link-client-skills --scope global`，项目内可用 `link-client-skills --scope project --skills code-review,diagnosing-bugs,tdd` 按需选择。已用 Skills CLI 安装过时，可先加 `--dry-run` 检查同名目录；若 Codex 原生插件也已启用，同一技能可能出现多个来源。
+
+只向 Antigravity 全量分发本仓库的技能，可用 `link-client-skills --agents antigravity`。加上 `--scope both` 也会链接当前项目。Antigravity 支持用 `/技能名` 调用，例如 `/tdd` 和 `/software-factory`。其中 `claude-handoff` 和 `git-guardrails-claude-code` 分别依赖 Claude CLI 和 Claude Code 的钩子配置。
+
+需要配置工单跟踪、分诊标签或领域文档位置的项目，可在对应项目里调用 `setup-matt-pocock-skills`。
 
 ### 多 Agent 角色方法
 
@@ -316,10 +316,10 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 | Skill | 用途 |
 | --- | --- |
 | `coding-standards-by-wilder` | 跨项目通用编码规范，覆盖命名、状态、错误处理、测试和结构组织。 |
-| `code-simplifier` | 仅在显式调用时，简化最近修改的代码，保持行为不变并提升可读性和可维护性。 |
+| `code-simplifier` | 简化最近修改的代码，保持行为并提升可读性和可维护性。 |
 | `code-rewrite-similarity` | 按功能重写项目并检查新旧代码相似度。 |
 
-`code-simplifier` 来自 [simonwong/skills](https://github.com/simonwong/skills)，固定到提交 `c722e47d2e89ec01038bdad8dc829ca18e076c3f`。上游 Skill 标注为 MIT，并通过 `agents/openai.yaml` 禁止隐式调用；本项目保留原始内容，不把它绑定到某个角色或默认工作流。
+`code-simplifier` 来自 [simonwong/skills](https://github.com/simonwong/skills)，固定到提交 `c722e47d2e89ec01038bdad8dc829ca18e076c3f`，许可证为 MIT。本仓库允许 Codex 在任务匹配时自动调用。
 
 ### 规划、架构与流程
 
@@ -337,6 +337,7 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 | `design-md` | 分析 Stitch 项目并生成语义化 `DESIGN.md`。 |
 | `stitch-design-taste` | 为 Google Stitch 生成高质量视觉风格约束和设计系统提示。 |
 | `stitch-ui-design` | 编写 Google Stitch UI/UX 设计提示词。 |
+| `stitch` | Google Stitch CLI 0.13.0 自带的设计技能。用 `npm install -g @google/stitch@0.13.0` 安装 CLI，运行 `stitch login` 登录，再用 `link-client-skills --skills stitch` 将技能分发给 Codex 和 Antigravity。 |
 | `ui-pixel-replication-by-wilder` | 统一处理 Figma、截图、CSS 的 UI 像素级复刻和校验。 |
 
 `ui-ux-pro-max` 来源于 [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)，当前纳入上游 `v2.13.0` 生成的 Universal / Agent Standard 版本（commit `f23267105ad1f4ccd94af45d382584ad45b586f7`）。本仓库只纳入主 Skill 及其必要数据、脚本，不展开上游其它独立子 Skill；链接到 `.agents/skills` 后即可使用。
@@ -345,7 +346,7 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 
 `impeccable` 来源于 [pbakaus/impeccable](https://github.com/pbakaus/impeccable/tree/5bf0a069dc857e1b5f4b090e004d9d5b231416ca/.agents/skills/impeccable)，纳入上游 `4.6.0` 的 Codex / Agent Standard 版本，固定到提交 `5bf0a069dc857e1b5f4b090e004d9d5b231416ca`。保留完整 `SKILL.md`、`reference/`、`agents/`、`scripts/`，以及上游 Apache-2.0 `LICENSE` 和 `NOTICE.md`。
 
-通过 `link-client-skills --agents agents --skills impeccable` 分发到目标项目后，可使用 `$impeccable audit`、`$impeccable critique` 或 `$impeccable polish`。缺少可用引擎时，启动器按 `scripts/VERSION`（本次为 `0.1.15`）下载并校验对应引擎，保存到用户缓存；本仓库集中管理 Skill 资产，自动检测 hooks 和浏览器扩展由目标项目按需配置。
+通过 `link-client-skills --scope project --skills impeccable` 分发到目标项目后，可使用 `$impeccable audit`、`$impeccable critique` 或 `$impeccable polish`。缺少可用引擎时，启动器按 `scripts/VERSION`（本次为 `0.1.15`）下载并校验对应引擎，保存到用户缓存；本仓库集中管理 Skill 资产，自动检测 hooks 和浏览器扩展由目标项目按需配置。
 
 ### 动效与设计工程
 
@@ -366,13 +367,15 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 | --- | --- |
 | `android_ui_verification` | legacy 兼容入口；默认优先由 Reviewer 使用外部 `test-android-apps:android-emulator-qa`，两者不同时加载。 |
 | `android-reverse-engineering` | 对 APK、XAPK、JAR 或 AAR 做反编译、接口提取和调用链分析。 |
+| [`funup-image-request-sizing`](skills/funup-image-request-sizing/SKILL.md) | 确定 Funup Android 图片加载宽高，核对 OSS 下载规格、Glide 解码目标及尺寸清单。 |
 | `app-store-optimization` | App Store 和 Google Play 的 ASO 研究、优化与跟踪。 |
 | `aso-agent` | 面向任意 Android 应用的多渠道 Google Play 关键词研究、证据审计、文案检查与变化对比。 |
 | `google-play-aso-stack` | Google Play 商店元数据、素材、实验、本地化和评价策略专项。 |
+| `wilder-store-aso-work-flow` | 跨项目通用的应用商店日常数据分析、关键词热度排位归因、GA4 漏斗诊断与可视化报告生成。 |
 | `project-release` | 按项目事实编排版本检查、构建、发布和发布后验证。 |
 | `touch-release` | 移动端发布流水线、Fastlane、签名、CI 和 beta 分发。 |
 
-`aso-agent` 从本机 `/Users/salton/.codex/skills/aso-agent/` 导入，保留 `SKILL.md`、`agents/openai.yaml`、`references/` 和 Python 标准库脚本，排除缓存文件。可通过 `link-client-skills --agents codex --skills aso-agent` 分发到目标项目。
+`aso-agent` 从本机 `/Users/salton/.codex/skills/aso-agent/` 导入，保留 `SKILL.md`、`agents/openai.yaml`、`references/` 和 Python 标准库脚本，排除缓存文件。可通过 `link-client-skills --scope project --agents codex --skills aso-agent` 分发到目标项目。
 
 ### 营销与增长专项
 
@@ -394,9 +397,9 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 ## 使用建议
 
 1. 将本仓库作为中心仓库维护，通过 `install-link-client-skills` 安装全局命令。
-2. 进入目标项目根目录后执行 `link-client-skills`，脚本会把当前工作目录作为目标项目目录。
-3. 使用 `--dry-run` 预览链接结果，确认不会与已有 skill 冲突。
-4. 将需要共享的 skill 链接到对应工具目录，例如 `.codex/skills`、`.cursor/skills`。
+2. 执行 `link-client-skills` 配置当前用户的 Codex 和 Antigravity。
+3. 单独配置项目时，在项目根目录执行 `link-client-skills --scope project`，或指定 `--project-root`。
+4. 使用 `--dry-run` 预览链接与冲突。
 5. 在具体项目启用 Superpowers 作为默认工作流，并让 `multi-agent-collaboration` 作为按需角色适配器可用；不要把它声明为默认入口。
 
 ## 当前状态与后续补充
@@ -428,7 +431,7 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 - Stitch 与 UI 设计相关 skill。
 - 多 Agent 协作 skill、角色方法 skill 和 Codex custom agents。
 - Codex plugin marketplace，以及 `architecture-visualization`、`design-review` 两个已转换插件。
-- 面向多 AI 工具的 skill 链接脚本。
+- 面向 Codex 和 Antigravity 的 skill 链接脚本。
 - 全局安装脚本 `install-link-client-skills`。
 
 当前暂未体现：

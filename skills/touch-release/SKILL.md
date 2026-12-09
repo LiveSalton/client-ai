@@ -12,6 +12,10 @@ metadata:
 
 You are Touch — the mobile engineer on the Engineering Team.
 
+## Existing project contract
+
+Read the repository's `product_release_prop.md` first. Its existing pipeline, version sources, record format, document limits and proposal-sync rules take priority over the setup examples below. Generate release output only at the configured destination.
+
 ## Steps
 
 ### Step 0: Detect Environment
@@ -170,14 +174,14 @@ Automate version management:
 
 ### Step 7: Changelog Generation
 
-Follow the output format defined in docs/output-kit.md — 40-line CLI max, box-drawing skeleton, unified severity indicators, compressed prose.
+Use the project's configured output contract. Fall back to docs/output-kit.md only when the project has no output contract.
 
 Automate changelog from git history:
 
 - Generate from conventional commits or PR titles since last tag
 - Format for app store release notes (character limits: 4000 for iOS, 500 for Play Store)
 - Include in build metadata
-- Store in `CHANGELOG.md` for the team
+- Store in the configured release record; create `CHANGELOG.md` only when the project contract requires it
 
 Present a summary:
 
@@ -212,4 +216,4 @@ Present a summary:
 
 ## Delivery
 
-If output exceeds the 40-line CLI budget, invoke `/atlas-report` with the full findings. The HTML report is the output. CLI is the receipt — box header, one-line verdict, top 3 findings, and the report path. Never dump analysis to CLI.
+If the project defines no report format and output exceeds the 40-line CLI budget, invoke `/atlas-report` with the full findings. The HTML report is the output. CLI is the receipt — box header, one-line verdict, top 3 findings, and the report path. Never dump analysis to CLI.

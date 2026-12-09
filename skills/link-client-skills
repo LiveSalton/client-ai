@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Link or reset client skills and Codex agent configs."""
+"""Link or reset client skills, Codex agent configs, and Antigravity rules."""
 
 from __future__ import annotations
 
@@ -16,27 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-SUPPORTED_AGENTS = (
-    "agent",
-    "agents",
-    "claude",
-    "codegenie",
-    "codex",
-    "cursor",
-    "lingma",
-    "opencode",
-    "trae",
-)
-DEFAULT_AGENTS = tuple(agent for agent in SUPPORTED_AGENTS if agent != "codegenie")
-HARMONY_SKILL_NAMES = frozenset(
-    {
-        "deveco-cli",
-        "harmonyos-design",
-        "harmonyos-dev",
-        "harmonyos-review",
-        "review-harmonyos-design",
-    }
-)
+SUPPORTED_AGENTS = ("codex", "antigravity")
 REMOVED_SKILL_NAMES = (
     "openspec-apply-change",
     "openspec-archive-change",
@@ -47,20 +27,10 @@ REMOVED_SKILL_NAMES = (
 )
 SKILLS_DIR_NAME = "skills"
 CODEX_AGENT_CONFIGS_DIR = "agents/codex"
-ALL_OPTION = "All"
-ACTION_LINK = "Link"
-ACTION_RESET = "Reset"
-UI_WIDTH = 78
 SUPERPOWERS_REPOSITORY_URL = "https://github.com/obra/superpowers.git"
 SUPERPOWERS_CODEX_MARKETPLACE = "obra/superpowers"
 SUPERPOWERS_CODEX_PLUGIN = "superpowers@superpowers-dev"
-SUPERPOWERS_CLAUDE_PLUGIN = "superpowers@claude-plugins-official"
-SUPERPOWERS_OPENCODE_PLUGIN = f"superpowers@git+{SUPERPOWERS_REPOSITORY_URL}"
 RESET = "\033[0m"
-BOLD = "\033[1m"
-DIM = "\033[2m"
-CYAN = "\033[36m"
-GREEN = "\033[32m"
 YELLOW = "\033[33m"
 
 
@@ -88,24 +58,62 @@ def client_repo_root() -> Path:
     return client_skills_root().parent
 
 
-def default_project_root() -> Path:
-    return Path.cwd().resolve()
+def resolve_skill_targets(
+    project_root: Path,
+    agents: list[str],
+    scope: str,
+) -> list[tuple[str, Path]]:
+    targets: list[tuple[str, Path]] = []
+    if scope in ("global", "both"):
+        home = Path.home()
+        global_roots = {
+            "codex": home / ".agents",
+            "antigravity": home / ".gemini" / "config",
+        }
+        targets.extend(
+            (f"global-{agent}", global_roots[agent] / SKILLS_DIR_NAME)
+            for agent in agents
+        )
+    if scope in ("project", "both"):
+        project_target = project_root / ".agents" / SKILLS_DIR_NAME
+        if all(project_target != target for _, target in targets):
+            targets.append(("project-" + "+".join(agents), project_target))
+    return targets
+
+
+def resolve_antigravity_rule_links(
+    targets: list[tuple[str, Path]],
+    skills: list[Path],
+    agents: list[str],
+) -> list[tuple[str, Path, Path]]:
+    if "antigravity" not in agents:
+        return []
+
+    for skill in skills:
+        if skill.name == "ponytail":
+            source = skill / "antigravity" / "ponytail.md"
+            if source.is_file():
+                return [
+                    (f"{agent}-rule", source, target.parent / "rules" / source.name)
+                    for agent, target in targets
+                    if agent == "global-antigravity" or agent.startswith("project-")
+                ]
+    return []
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Symlink skills and Codex custom agent configs from this client-ai "
-            "repository into selected project tool directories."
+            "Link client-ai skills to Codex and Antigravity. "
+            "By default, link all skills for the current user."
         )
     )
     parser.add_argument(
         "-a",
         "--agents",
         help=(
-            "Comma-separated agents to link, e.g. codex,cursor. "
-            "Use 'all' for default agents (excludes codegenie). "
-            "Omit for interactive multi-select."
+            "Target platforms: codex, antigravity, or a comma-separated list. "
+            "'all' is the default."
         ),
     )
     parser.add_argument(
@@ -115,18 +123,14 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--skills",
-        help=(
-            "Comma-separated local skills to link, e.g. multi-agent-collaboration,error-handling-patterns. "
-            "Use 'all' for every skill available to the selected agents. "
-            "HarmonyOS skills require codegenie. Omit for interactive multi-select."
-        ),
+        help="Comma-separated skill names. 'all' is the default.",
     )
     parser.add_argument(
         "--codex-agents",
         help=(
             "Comma-separated Codex custom agent configs to link, e.g. product,reviewer. "
-            "Use 'all' for every config under agents/codex. When omitted, configs are "
-            "linked automatically if multi-agent-collaboration is selected."
+            "Use 'all' for every config under agents/codex. Implies project scope "
+            "unless --scope is set. Add --skills to also link skills."
         ),
     )
     parser.add_argument(
@@ -137,16 +141,19 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--install-superpowers",
         action="store_true",
-        help=(
-            "Install Superpowers through each selected host's native plugin mechanism. "
-            "Use with --agents; defaults to Codex when no agents are supplied."
-        ),
+        help="Install the native Codex Superpowers plugin. Add --skills to also link skills.",
     )
     parser.add_argument(
         "-p",
         "--project-root",
+        help="Target project directory. Implies project scope unless --scope is set.",
+    )
+    parser.add_argument(
+        "--scope",
+        choices=("project", "global", "both"),
         help=(
-            "Target project root. Defaults to the current working directory."
+            "Link user-global skills (default), project skills, or both. "
+            "Project scope uses the current directory unless --project-root is set."
         ),
     )
     parser.add_argument(
@@ -157,7 +164,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--reset",
         action="store_true",
-        help="Remove installed skill symlinks instead of creating them.",
+        help="Remove links managed by this source. Defaults to project scope.",
     )
     return parser.parse_args()
 
@@ -184,114 +191,29 @@ def list_codex_agent_configs(source_dir: Path) -> list[Path]:
     )
 
 
-def resolve_action(
-    raw_reset: bool,
-    raw_agents: str | None,
-    raw_skills: str | None,
-    raw_codex_agents: str | None,
-    raw_install_superpowers: bool = False,
-) -> str:
-    if raw_reset:
-        return ACTION_RESET
-
-    if raw_install_superpowers:
-        return ACTION_LINK
-
-    if (
-        raw_agents is None
-        and raw_skills is None
-        and raw_codex_agents is None
-        and is_interactive_terminal()
-    ):
-        return prompt_single_choice(
-            title="Step 1/3 - Select action",
-            options=[ACTION_LINK, ACTION_RESET],
-        )
-
-    return ACTION_LINK
+def resolve_agents(raw_agents: str) -> list[str]:
+    selected = [name.strip().lower() for name in raw_agents.split(",") if name.strip()]
+    if not selected:
+        raise ValueError("no platforms selected")
+    for name in selected:
+        if name != "all" and name not in SUPPORTED_AGENTS:
+            raise ValueError(f"unsupported platform '{name}'. Choose codex or antigravity.")
+    if "all" in selected:
+        return list(SUPPORTED_AGENTS)
+    return list(dict.fromkeys(selected))
 
 
-def resolve_agents(raw_agents: str | None, title: str = "Step 2/3 - Select target agents") -> list[str]:
-    if raw_agents:
-        selected = [agent.strip().lower() for agent in raw_agents.split(",") if agent.strip()]
-        return resolve_agent_selection(selected)
-
-    if is_interactive_terminal():
-        codegenie_index = 1 + SUPPORTED_AGENTS.index("codegenie")
-        selected_agents = prompt_with_selector(
-            title=title,
-            options=[ALL_OPTION, *SUPPORTED_AGENTS],
-            empty_message="Select at least one model tool.",
-            all_index=0,
-            all_excluded_indexes={codegenie_index},
-        )
-        return resolve_agent_selection(selected_agents)
-
-    selected_agents = prompt_values_with_text_input(
-        title="Select target agents",
-        options=list(SUPPORTED_AGENTS),
-        allow_all_option=True,
-    )
-    return resolve_agent_selection(selected_agents)
-
-
-def resolve_agent_selection(selected_agents: list[str]) -> list[str]:
-    include_defaults = any(agent.lower() == "all" for agent in selected_agents)
-    explicit_agents = [
-        agent.lower()
-        for agent in selected_agents
-        if agent.lower() != "all"
-    ]
-    if include_defaults:
-        return validate_agents([*DEFAULT_AGENTS, *explicit_agents])
-    return validate_agents(explicit_agents)
-
-
-def filter_skills_for_agents(skills: list[Path], agents: list[str]) -> list[Path]:
-    if "codegenie" in agents:
+def resolve_skills(raw_skills: str, skills: list[Path]) -> list[Path]:
+    by_name = {skill.name: skill for skill in skills}
+    selected = [name.strip() for name in raw_skills.split(",") if name.strip()]
+    if not selected:
+        raise ValueError("no skills selected")
+    unknown = [name for name in selected if name.lower() != "all" and name not in by_name]
+    if unknown:
+        raise ValueError(f"unsupported skills: {', '.join(unknown)}")
+    if any(name.lower() == "all" for name in selected):
         return skills
-    return [skill for skill in skills if skill.name not in HARMONY_SKILL_NAMES]
-
-
-def resolve_skills(raw_skills: str | None, skills: list[Path], title: str = "Step 3/3 - Select skills") -> list[Path]:
-    skill_names = [skill.name for skill in skills]
-    skill_by_name = {skill.name: skill for skill in skills}
-
-    if raw_skills:
-        selected_names = [skill.strip() for skill in raw_skills.split(",") if skill.strip()]
-        include_all = any(name.lower() == "all" for name in selected_names)
-        explicit_names = [
-            name
-            for name in selected_names
-            if name.lower() != "all"
-        ]
-        unknown_skills = [name for name in explicit_names if name not in skill_by_name]
-        if unknown_skills:
-            available = ", ".join(skill_names)
-            raise ValueError(f"unsupported skills: {', '.join(unknown_skills)}. Available skills: {available}")
-        if include_all:
-            return skills
-        return [skill_by_name[name] for name in explicit_names]
-
-    if is_interactive_terminal():
-        selected_names = prompt_with_selector(
-            title=title,
-            options=[ALL_OPTION, *skill_names],
-            empty_message="Select at least one skill.",
-            all_index=0,
-        )
-        if ALL_OPTION in selected_names:
-            return skills
-        return [skill_by_name[name] for name in selected_names]
-
-    selected_names = prompt_values_with_text_input(
-        title="Select skills",
-        options=skill_names,
-        allow_all_option=True,
-    )
-    if ALL_OPTION in selected_names:
-        return skills
-    return [skill_by_name[name] for name in selected_names]
+    return [by_name[name] for name in dict.fromkeys(selected)]
 
 
 def resolve_codex_agent_configs(raw_codex_agents: str | None, configs: list[Path]) -> list[Path]:
@@ -341,175 +263,36 @@ def should_auto_link_codex_agents(
     )
 
 
-def validate_agents(agents: list[str]) -> list[str]:
-    seen: set[str] = set()
-    valid_agents: list[str] = []
-
-    for agent in agents:
-        if agent not in SUPPORTED_AGENTS:
-            supported = ", ".join(SUPPORTED_AGENTS)
-            raise ValueError(f"unsupported agent '{agent}'. Supported agents: {supported}")
-        if agent not in seen:
-            valid_agents.append(agent)
-            seen.add(agent)
-
-    if not valid_agents:
-        raise ValueError("no agents selected")
-
-    return valid_agents
-
-
-class TerminalSelector:
-    def __init__(
-        self,
-        title: str,
-        options: list[str],
-        empty_message: str,
-        all_index: int | None = None,
-        all_excluded_indexes: set[int] | None = None,
-        single_select: bool = False,
-    ):
-        self.title = title
-        self.options = options
-        self.empty_message = empty_message
-        self.all_index = all_index
-        self.all_excluded_indexes = frozenset(all_excluded_indexes or ())
-        self.single_select = single_select
-        self.cursor = 0
-        self.selected: set[int] = {0} if single_select and options else set()
-        self.message = ""
-        self.has_rendered = False
-
-    def select(self) -> list[str]:
-        hide_cursor()
-        try:
-            while True:
-                self.render()
-                key = read_key()
-                if key in ("up", "k"):
-                    self.cursor = (self.cursor - 1) % len(self.options)
-                    if self.single_select:
-                        self.selected = {self.cursor}
-                elif key in ("down", "j"):
-                    self.cursor = (self.cursor + 1) % len(self.options)
-                    if self.single_select:
-                        self.selected = {self.cursor}
-                elif key == "space":
-                    self.toggle_current()
-                elif key == "a":
-                    self.toggle_all()
-                elif key == "enter":
-                    if self.single_select:
-                        print()
-                        return [self.options[self.cursor]]
-                    if not self.selected:
-                        self.message = self.empty_message
-                        continue
-                    print()
-                    return [option for index, option in enumerate(self.options) if index in self.selected]
-                elif key in ("ctrl-c", "q"):
-                    raise KeyboardInterrupt
-        finally:
-            show_cursor()
-
-    def toggle_current(self) -> None:
-        if self.single_select:
-            self.selected = {self.cursor}
-            return
-
-        if self.cursor == self.all_index:
-            self.toggle_all()
-            return
-
-        if self.cursor in self.selected:
-            self.selected.remove(self.cursor)
-        else:
-            self.selected.add(self.cursor)
-        self.sync_all_option()
-
-    def toggle_all(self) -> None:
-        selectable_indexes = set(self.selectable_indexes())
-        if all(index in self.selected for index in selectable_indexes):
-            self.selected.difference_update(selectable_indexes)
-            if self.all_index is not None:
-                self.selected.discard(self.all_index)
-        else:
-            self.selected.update(selectable_indexes)
-            if self.all_index is not None:
-                self.selected.add(self.all_index)
-
-    def sync_all_option(self) -> None:
-        if self.all_index is None:
-            return
-
-        if all(index in self.selected for index in self.selectable_indexes()):
-            self.selected.add(self.all_index)
-        else:
-            self.selected.discard(self.all_index)
-
-    def selectable_indexes(self) -> list[int]:
-        return [
-            index
-            for index in range(len(self.options))
-            if index != self.all_index and index not in self.all_excluded_indexes
-        ]
-
-    def render(self) -> None:
-        lines = self.render_lines()
-        if self.has_rendered:
-            print(f"\033[{len(lines)}F", end="")
-        self.has_rendered = True
-
-        for line in lines:
-            print(f"\033[2K\r{line}")
-        self.message = ""
-
-    def render_lines(self) -> list[str]:
-        selected_count = len([index for index in self.selected if index != self.all_index])
-        border = color("+" + "-" * UI_WIDTH + "+", CYAN)
-        lines = [
-            border,
-            box_line(self.title, BOLD + CYAN),
-            box_line("Up/Down or j/k move  Space select  A toggle all  Enter confirm  q cancel", DIM),
-            box_line(f"{selected_count} selected", GREEN if selected_count else YELLOW),
-            border,
-        ]
-
-        for index, option in enumerate(self.options):
-            marker = color("[x]", GREEN) if index in self.selected else color("[ ]", DIM)
-            pointer = color(">", CYAN) if index == self.cursor else " "
-            option_text = color(option, BOLD) if index == self.cursor else option
-            lines.append(f"{pointer} {marker} {option_text}")
-        lines.append(color(self.message, YELLOW) if self.message else "")
-        return lines
-
-
-def prompt_with_selector(
-    title: str,
-    options: list[str],
-    empty_message: str,
-    all_index: int | None = None,
-    all_excluded_indexes: set[int] | None = None,
-) -> list[str]:
-    return TerminalSelector(
-        title=title,
-        options=options,
-        empty_message=empty_message,
-        all_index=all_index,
-        all_excluded_indexes=all_excluded_indexes,
-    ).select()
-
-
-def prompt_single_choice(title: str, options: list[str], default_index: int = 0) -> str:
-    selector = TerminalSelector(
-        title=title,
-        options=options,
-        empty_message="Select one option.",
-        single_select=True,
-    )
-    selector.cursor = default_index if 0 <= default_index < len(options) else 0
-    selector.selected = {selector.cursor}
-    return selector.select()[0]
+def prompt_scope() -> tuple[str, bool]:
+    options = [
+        ("Link(global) · Codex + Antigravity · all skills", "global", False),
+        ("Link(project) · current directory · all skills", "project", False),
+        ("Link(both) · global + current directory · all skills", "both", False),
+        ("Reset(project) · remove managed project links", "project", True),
+    ]
+    cursor = 0
+    lines = len(options) + 2
+    print("\033[?25l", end="")
+    try:
+        while True:
+            print("\033[2K\rClient AI Skills")
+            print("\033[2K\rUp/Down or j/k move · Enter confirm · q cancel")
+            for index, (label, _, _) in enumerate(options):
+                marker = ">" if index == cursor else " "
+                print(f"\033[2K\r{marker} {label}")
+            key = read_key()
+            if key in ("up", "k"):
+                cursor = (cursor - 1) % len(options)
+            elif key in ("down", "j"):
+                cursor = (cursor + 1) % len(options)
+            elif key == "enter":
+                _, scope, reset = options[cursor]
+                return scope, reset
+            elif key in ("ctrl-c", "q"):
+                raise KeyboardInterrupt
+            print(f"\033[{lines}F", end="")
+    finally:
+        print("\033[?25h", end="", flush=True)
 
 
 def read_key() -> str:
@@ -535,71 +318,10 @@ def read_key() -> str:
         termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
 
 
-def hide_cursor() -> None:
-    print("\033[?25l", end="")
-
-
-def show_cursor() -> None:
-    print("\033[?25h", end="")
-
-
 def color(text: str, style: str) -> str:
     if os.environ.get("NO_COLOR"):
         return text
     return f"{style}{text}{RESET}"
-
-
-def box_line(text: str, style: str) -> str:
-    content_width = UI_WIDTH - 2
-    visible_text = text[:content_width].ljust(content_width)
-    return f"| {color(visible_text, style)} |"
-
-
-def is_interactive_terminal() -> bool:
-    return sys.stdin.isatty() and sys.stdout.isatty()
-
-
-def prompt_values_with_text_input(title: str, options: list[str], allow_all_option: bool) -> list[str]:
-    display_options = [ALL_OPTION, *options] if allow_all_option else options
-    print(f"{title}:")
-    for index, option in enumerate(display_options, start=1):
-        print(f"  {index}. {option}")
-    print("Enter numbers or names separated by commas.")
-
-    answer = input("Selection: ").strip()
-    if answer.lower() == "all":
-        return [ALL_OPTION] if allow_all_option else options
-
-    selected: list[str] = []
-    for item in [part.strip() for part in answer.split(",") if part.strip()]:
-        if item.isdigit():
-            position = int(item)
-            if position < 1 or position > len(display_options):
-                raise ValueError(f"selection index out of range: {item}")
-            selected.append(display_options[position - 1])
-        else:
-            selected.append(
-                ALL_OPTION
-                if allow_all_option and item.lower() == "all"
-                else item
-            )
-
-    invalid_options = [
-        option
-        for option in selected
-        if option != ALL_OPTION and option not in options
-    ]
-    if invalid_options:
-        available = ", ".join(display_options)
-        raise ValueError(f"unsupported selections: {', '.join(invalid_options)}. Available options: {available}")
-
-    if allow_all_option and ALL_OPTION in selected:
-        return list(dict.fromkeys(selected))
-
-    if not selected:
-        raise ValueError("no selections selected")
-
-    return selected
 
 
 def symlink_target(target: Path) -> Path:
@@ -609,14 +331,21 @@ def symlink_target(target: Path) -> Path:
     return target.parent / current_target
 
 
-def find_skill_conflicts(project_root: Path, skills: list[Path], agents: list[str]) -> list[SkillConflict]:
+def find_skill_conflicts(
+    targets: list[tuple[str, Path]],
+    skills: list[Path],
+) -> list[SkillConflict]:
     conflicts: list[SkillConflict] = []
 
-    for agent in agents:
-        agent_skills_dir = project_root / f".{agent}" / SKILLS_DIR_NAME
+    for agent, agent_skills_dir in targets:
         for skill_dir in skills:
             source = skill_dir.resolve()
             target = agent_skills_dir / skill_dir.name
+            destination = agent_skills_dir.resolve() / target.name
+            if destination == source:
+                continue
+            if destination in source.parents:
+                raise ValueError(f"skill source is inside its destination: {source} -> {target}")
             if target.is_symlink():
                 resolved_target = symlink_target(target).resolve()
                 if resolved_target != source:
@@ -641,20 +370,23 @@ def find_skill_conflicts(project_root: Path, skills: list[Path], agents: list[st
     return conflicts
 
 
-def find_codex_agent_conflicts(project_root: Path, configs: list[Path]) -> list[SkillConflict]:
+def find_file_conflicts(links: list[tuple[str, Path, Path]]) -> list[SkillConflict]:
     conflicts: list[SkillConflict] = []
-    target_dir = project_root / ".codex" / "agents"
 
-    for config in configs:
-        source = config.resolve()
-        target = target_dir / config.name
+    for agent, file, target in links:
+        source = file.resolve()
+        destination = target.parent.resolve() / target.name
+        if destination == source:
+            continue
+        if destination in source.parents:
+            raise ValueError(f"file source is inside its destination: {source} -> {target}")
         if target.is_symlink():
             resolved_target = symlink_target(target).resolve()
             if resolved_target != source:
                 conflicts.append(
                     SkillConflict(
-                        agent="codex-agent",
-                        skill=config.name,
+                        agent=agent,
+                        skill=target.name,
                         target=target,
                         message=f"existing symlink points to {resolved_target}",
                     )
@@ -662,8 +394,8 @@ def find_codex_agent_conflicts(project_root: Path, configs: list[Path]) -> list[
         elif target.exists():
             conflicts.append(
                 SkillConflict(
-                    agent="codex-agent",
-                    skill=config.name,
+                    agent=agent,
+                    skill=target.name,
                     target=target,
                     message="existing directory or file",
                 )
@@ -690,6 +422,8 @@ def confirm_overwrite(conflicts: list[SkillConflict]) -> bool:
 
 
 def link_skill(source: Path, target: Path, dry_run: bool) -> str:
+    if target.parent.resolve() / target.name == source:
+        return "already available"
     if target.is_symlink() and symlink_target(target).resolve() == source:
         return "already linked"
     if dry_run:
@@ -701,13 +435,14 @@ def link_skill(source: Path, target: Path, dry_run: bool) -> str:
         if target.is_symlink() or target.is_file():
             target.unlink()
         else:
-            import shutil
             shutil.rmtree(target)
     target.symlink_to(source, target_is_directory=True)
     return f"linked -> {source}"
 
 
 def link_file(source: Path, target: Path, dry_run: bool) -> str:
+    if target.parent.resolve() / target.name == source:
+        return "already available"
     if target.is_symlink() and symlink_target(target).resolve() == source:
         return "already linked"
     if dry_run:
@@ -716,7 +451,6 @@ def link_file(source: Path, target: Path, dry_run: bool) -> str:
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.exists() or target.is_symlink():
         if target.is_dir() and not target.is_symlink():
-            import shutil
             shutil.rmtree(target)
         else:
             target.unlink()
@@ -724,8 +458,10 @@ def link_file(source: Path, target: Path, dry_run: bool) -> str:
     return f"linked -> {source}"
 
 
-def reset_skill(target: Path, dry_run: bool) -> str:
+def reset_link(source: Path, target: Path, dry_run: bool) -> str:
     if target.is_symlink():
+        if symlink_target(target).resolve() != source:
+            return "skipped link from another source"
         if dry_run:
             return "would unlink"
         target.unlink()
@@ -736,15 +472,13 @@ def reset_skill(target: Path, dry_run: bool) -> str:
 
 
 def link_agent_skills(
-    project_root: Path,
+    targets: list[tuple[str, Path]],
     skills: list[Path],
-    agents: list[str],
     dry_run: bool,
 ) -> list[LinkResult]:
     results: list[LinkResult] = []
 
-    for agent in agents:
-        agent_skills_dir = project_root / f".{agent}" / SKILLS_DIR_NAME
+    for agent, agent_skills_dir in targets:
         for skill_dir in skills:
             source = skill_dir.resolve()
             target = agent_skills_dir / skill_dir.name
@@ -760,19 +494,17 @@ def link_agent_skills(
 
 
 def reset_agent_skills(
-    project_root: Path,
+    targets: list[tuple[str, Path]],
     skills: list[Path],
-    agents: list[str],
     dry_run: bool,
 ) -> list[LinkResult]:
     results: list[LinkResult] = []
 
-    for agent in agents:
-        agent_skills_dir = project_root / f".{agent}" / SKILLS_DIR_NAME
+    for agent, agent_skills_dir in targets:
         for skill_dir in skills:
             target = agent_skills_dir / skill_dir.name
             try:
-                message = reset_skill(target, dry_run=dry_run)
+                message = reset_link(skill_dir.resolve(), target, dry_run=dry_run)
                 status = "ok" if message in ("unlinked", "would unlink") else "skipped"
             except OSError as exc:
                 message = str(exc)
@@ -783,19 +515,18 @@ def reset_agent_skills(
 
 
 def reset_removed_skills(
-    project_root: Path,
-    agents: list[str],
+    targets: list[tuple[str, Path]],
+    source_dir: Path,
     dry_run: bool,
 ) -> list[LinkResult]:
     """Remove symlinks for skills retired from this repository."""
     results: list[LinkResult] = []
 
-    for agent in agents:
-        agent_skills_dir = project_root / f".{agent}" / SKILLS_DIR_NAME
+    for agent, agent_skills_dir in targets:
         for skill_name in REMOVED_SKILL_NAMES:
             target = agent_skills_dir / skill_name
             try:
-                message = reset_skill(target, dry_run=dry_run)
+                message = reset_link(source_dir / skill_name, target, dry_run=dry_run)
                 status = "ok" if message in ("unlinked", "would unlink") else "skipped"
             except OSError as exc:
                 message = str(exc)
@@ -805,45 +536,26 @@ def reset_removed_skills(
     return results
 
 
-def link_codex_agent_configs(
-    project_root: Path,
-    configs: list[Path],
+def apply_file_links(
+    links: list[tuple[str, Path, Path]],
+    reset: bool,
     dry_run: bool,
 ) -> list[LinkResult]:
     results: list[LinkResult] = []
-    target_dir = project_root / ".codex" / "agents"
 
-    for config in configs:
-        source = config.resolve()
-        target = target_dir / config.name
+    for agent, file, target in links:
         try:
-            message = link_file(source, target, dry_run=dry_run)
-            status = "ok"
+            source = file.resolve()
+            if reset:
+                message = reset_link(source, target, dry_run=dry_run)
+                status = "ok" if message in ("unlinked", "would unlink") else "skipped"
+            else:
+                message = link_file(source, target, dry_run=dry_run)
+                status = "ok"
         except OSError as exc:
             message = str(exc)
             status = "error"
-        results.append(LinkResult("codex-agent", config.stem, status, message))
-
-    return results
-
-
-def reset_codex_agent_configs(
-    project_root: Path,
-    configs: list[Path],
-    dry_run: bool,
-) -> list[LinkResult]:
-    results: list[LinkResult] = []
-    target_dir = project_root / ".codex" / "agents"
-
-    for config in configs:
-        target = target_dir / config.name
-        try:
-            message = reset_skill(target, dry_run=dry_run)
-            status = "ok" if message in ("unlinked", "would unlink") else "skipped"
-        except OSError as exc:
-            message = str(exc)
-            status = "error"
-        results.append(LinkResult("codex-agent", config.stem, status, message))
+        results.append(LinkResult(agent, target.stem, status, message))
 
     return results
 
@@ -954,106 +666,6 @@ def install_codex_superpowers(dry_run: bool) -> bool:
     )
 
 
-def install_claude_superpowers(dry_run: bool) -> bool:
-    if not dry_run and shutil.which("claude") is None:
-        print("[superpowers] claude CLI not found; install Claude Code first.", file=sys.stderr)
-        return False
-
-    if not dry_run and host_has_installed_superpowers(["claude", "plugin", "list", "--json"]):
-        print("[superpowers] Claude plugin already installed: superpowers")
-        return True
-
-    return run_native_command(
-        ["claude", "plugin", "install", SUPERPOWERS_CLAUDE_PLUGIN],
-        dry_run=dry_run,
-    )
-
-
-def configure_opencode_superpowers(project_root: Path, dry_run: bool) -> bool:
-    config_path = project_root / "opencode.json"
-    plugin_spec = SUPERPOWERS_OPENCODE_PLUGIN
-
-    if config_path.exists():
-        try:
-            config = json.loads(config_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
-            print(f"[superpowers] cannot read {config_path}: {exc}", file=sys.stderr)
-            return False
-        if not isinstance(config, dict):
-            print(f"[superpowers] expected a JSON object in {config_path}", file=sys.stderr)
-            return False
-    else:
-        config = {}
-
-    plugins = config.get("plugin", [])
-    if not isinstance(plugins, list):
-        print(f"[superpowers] expected 'plugin' to be an array in {config_path}", file=sys.stderr)
-        return False
-    if plugin_spec in plugins:
-        print(f"[superpowers] OpenCode already configured in {config_path}")
-        return True
-
-    config["plugin"] = [*plugins, plugin_spec]
-    rendered = json.dumps(config, ensure_ascii=False, indent=2) + "\n"
-    if dry_run:
-        print(f"[superpowers] would update {config_path} with {plugin_spec}")
-        return True
-
-    try:
-        config_path.parent.mkdir(parents=True, exist_ok=True)
-        config_path.write_text(rendered, encoding="utf-8")
-    except OSError as exc:
-        print(f"[superpowers] cannot write {config_path}: {exc}", file=sys.stderr)
-        return False
-
-    print(f"[superpowers] configured OpenCode in {config_path}")
-    return True
-
-
-def install_superpowers(
-    agents: list[str],
-    project_root: Path,
-    dry_run: bool,
-) -> bool:
-    selected_hosts: list[str] = []
-    if "codex" in agents or "agents" in agents:
-        selected_hosts.append("codex")
-    if "claude" in agents:
-        selected_hosts.append("claude")
-    if "opencode" in agents:
-        selected_hosts.append("opencode")
-
-    unsupported_agents = [
-        agent
-        for agent in agents
-        if agent not in {"codex", "agents", "claude", "opencode"}
-    ]
-    for agent in unsupported_agents:
-        print(
-            f"[superpowers] native installation is not automated for '{agent}'; "
-            f"see {SUPERPOWERS_REPOSITORY_URL}",
-            file=sys.stderr,
-        )
-
-    if not selected_hosts:
-        print(
-            "[superpowers] select codex, claude, or opencode with --agents",
-            file=sys.stderr,
-        )
-        return False
-
-    installers = {
-        "codex": lambda: install_codex_superpowers(dry_run=dry_run),
-        "claude": lambda: install_claude_superpowers(dry_run=dry_run),
-        "opencode": lambda: configure_opencode_superpowers(project_root, dry_run=dry_run),
-    }
-    success = True
-    for host in selected_hosts:
-        if not installers[host]():
-            success = False
-    return success
-
-
 def print_results(results: list[LinkResult]) -> None:
     for result in results:
         print(f"[{result.status}] {result.agent}/{result.skill}: {result.message}")
@@ -1083,7 +695,7 @@ def main() -> int:
     project_root = (
         Path(args.project_root).expanduser().resolve()
         if args.project_root
-        else default_project_root()
+        else Path.cwd().resolve()
     )
 
     try:
@@ -1091,83 +703,64 @@ def main() -> int:
             raise ValueError("--reset and --install-superpowers cannot be used together")
         if args.codex_agents is not None and args.no_codex_agents:
             raise ValueError("--codex-agents and --no-codex-agents cannot be used together")
+        if not sys.argv[1:] and sys.stdin.isatty() and sys.stdout.isatty():
+            scope, reset = prompt_scope()
+        else:
+            reset = args.reset
+            project_requested = args.project_root or args.codex_agents is not None or reset
+            scope = args.scope or ("project" if project_requested else "global")
 
-        skills = list_skills(source_dir)
-        codex_agent_configs = list_codex_agent_configs(codex_agent_source_dir)
-        action = resolve_action(
-            args.reset,
-            args.agents,
-            args.skills,
-            args.codex_agents,
-            args.install_superpowers,
-        )
-        should_handle_skills = (
-            not args.install_superpowers
-            or args.skills is not None
-            or args.codex_agents is not None
-            or args.no_codex_agents
-        )
-        if args.agents is not None:
-            agents = resolve_agents(args.agents)
-        elif should_handle_skills:
-            agents = resolve_agents(None)
-        elif args.install_superpowers:
-            agents = ["codex"]
-        else:
-            agents = []
-        available_skills = filter_skills_for_agents(skills, agents)
-        selected_skills = resolve_skills(args.skills, available_skills) if should_handle_skills else []
+        if scope == "global" and args.project_root:
+            raise ValueError("--project-root cannot be used with --scope global")
+        if scope == "global" and args.codex_agents is not None:
+            raise ValueError("--codex-agents can only be installed to a project")
+
+        config_only = args.skills is None and (args.install_superpowers or args.codex_agents is not None)
+        default_agents = "codex" if config_only else "all"
+        agents = resolve_agents(args.agents if args.agents is not None else default_agents)
+        if "codex" not in agents and (args.install_superpowers or args.codex_agents is not None):
+            raise ValueError("--install-superpowers and --codex-agents require Codex")
+
+        skill_targets = [] if config_only else resolve_skill_targets(project_root, agents, scope)
+        selected_skills = []
+        if skill_targets:
+            raw_skills = args.skills if args.skills is not None else "all"
+            selected_skills = resolve_skills(raw_skills, list_skills(source_dir))
+
         if args.codex_agents is not None:
-            selected_codex_agent_configs = resolve_codex_agent_configs(args.codex_agents, codex_agent_configs)
-        elif args.no_codex_agents:
-            selected_codex_agent_configs = []
-        elif should_auto_link_codex_agents(selected_skills, agents):
-            selected_codex_agent_configs = codex_agent_configs
+            selected_codex_agent_configs = resolve_codex_agent_configs(
+                args.codex_agents, list_codex_agent_configs(codex_agent_source_dir)
+            )
+        elif scope != "global" and not args.no_codex_agents and should_auto_link_codex_agents(selected_skills, agents):
+            selected_codex_agent_configs = list_codex_agent_configs(codex_agent_source_dir)
         else:
             selected_codex_agent_configs = []
+
+        file_links = [
+            ("codex-agent", config, project_root / ".codex" / "agents" / config.name)
+            for config in selected_codex_agent_configs
+        ]
+        file_links.extend(resolve_antigravity_rule_links(skill_targets, selected_skills, agents))
         results: list[LinkResult] = []
-        if action == ACTION_RESET:
+        if reset:
             results.extend(
                 reset_removed_skills(
-                    project_root=project_root,
-                    agents=agents,
+                    targets=skill_targets,
+                    source_dir=source_dir,
                     dry_run=args.dry_run,
                 )
             )
             if selected_skills:
                 results.extend(
                     reset_agent_skills(
-                        project_root=project_root,
+                        targets=skill_targets,
                         skills=selected_skills,
-                        agents=agents,
-                        dry_run=args.dry_run,
-                    )
-                )
-            if selected_codex_agent_configs:
-                results.extend(
-                    reset_codex_agent_configs(
-                        project_root=project_root,
-                        configs=selected_codex_agent_configs,
                         dry_run=args.dry_run,
                     )
                 )
         else:
-            conflicts = []
-            if selected_skills:
-                conflicts.extend(
-                    find_skill_conflicts(
-                        project_root=project_root,
-                        skills=selected_skills,
-                        agents=agents,
-                    )
-                )
-            if selected_codex_agent_configs:
-                conflicts.extend(
-                    find_codex_agent_conflicts(
-                        project_root=project_root,
-                        configs=selected_codex_agent_configs,
-                    )
-                )
+            conflicts = find_skill_conflicts(skill_targets, selected_skills)
+            conflicts.extend(find_file_conflicts(file_links))
             if conflicts:
                 if args.dry_run:
                     print_conflicts(conflicts)
@@ -1176,27 +769,13 @@ def main() -> int:
             if selected_skills:
                 results.extend(
                     link_agent_skills(
-                        project_root=project_root,
+                        targets=skill_targets,
                         skills=selected_skills,
-                        agents=agents,
                         dry_run=args.dry_run,
                     )
                 )
-            if selected_codex_agent_configs:
-                results.extend(
-                    link_codex_agent_configs(
-                        project_root=project_root,
-                        configs=selected_codex_agent_configs,
-                        dry_run=args.dry_run,
-                    )
-                )
-        superpowers_ok = True
-        if args.install_superpowers:
-            superpowers_ok = install_superpowers(
-                agents=agents,
-                project_root=project_root,
-                dry_run=args.dry_run,
-            )
+        results.extend(apply_file_links(file_links, reset=reset, dry_run=args.dry_run))
+        superpowers_ok = not args.install_superpowers or install_codex_superpowers(args.dry_run)
     except KeyboardInterrupt:
         print("\nCanceled.", file=sys.stderr)
         return 130
