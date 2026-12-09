@@ -68,7 +68,7 @@ python3 <skill>/scripts/feature_flow.py check --root <project> --manifest <recei
 - 定义主题映射/导出资源：[主题与图标契约](references/theme-and-icons.md)。
 - 在新项目接入、填写回执、恢复失败或交接：[门禁与集成](references/gates-and-integration.md)。
 - 查询 Google Play Android Vitals 并导出 ANR/Crash 堆栈与趋势：[Android Vitals 导出](references/android-vitals-export.md)。
-- 查询 Google Play 近期/历史用户评论并安全发送开发者回复：[Google Play 评论回复](references/play-reviews-reply.md)。
+- 查询 Google Play 近期/历史用户评论并安全发送开发者回复（支持未回复筛选与不当旧回复覆写、母语友好+ASO 润色拟稿门禁、批量发送与单条回读校验）：[Google Play 评论回复](references/play-reviews-reply.md)。
 - 模板：[功能回执](assets/feature-flow.template.json)、[设计契约](assets/design-contract.template.json)。空模板不能通过门禁。
 
 按需配合真实可用的design-system-patterns、interaction-design、impeccable/ui-ux-pro-max、平台实现与设计QA技能；不强制安装依赖或复制原生插件。

@@ -21,6 +21,7 @@ PUBLISHER_BASE = "https://androidpublisher.googleapis.com/androidpublisher/v3"
 STORAGE_BASE = "https://storage.googleapis.com"
 MAX_REPLY_CHARS = 350
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+URL_RE = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
 
 
 def _require_deps() -> tuple[Any, Any, Any]:
@@ -135,7 +136,7 @@ def extract_review_id(link: str | None) -> str | None:
     return ids[0] if ids else None
 
 
-def fetch_gcs_reviews(package: str, bucket: str, token: str) -> list[dict[str, Any]]:
+def fetch_gcs_reviews(package: str, bucket: str, token: str) -> tuple[list[dict[str, Any]], int]:
     prefix = f"reviews/reviews_{package}"
     listing = request_with_retry(
         "GET",
@@ -145,6 +146,7 @@ def fetch_gcs_reviews(package: str, bucket: str, token: str) -> list[dict[str, A
     )
     items = sorted(listing.get("items", []), key=lambda x: x.get("name", ""))
     rows: list[dict[str, Any]] = []
+    skipped_no_id = 0
     for obj in items:
         name = obj.get("name", "")
         if not name.endswith(".csv"):
@@ -161,6 +163,7 @@ def fetch_gcs_reviews(package: str, bucket: str, token: str) -> list[dict[str, A
         for r in reader:
             rid = extract_review_id(r.get("Review Link"))
             if not rid:
+                skipped_no_id += 1
                 continue
             dev_reply = (r.get("Developer Reply Text") or "").strip()
             rating_raw = (r.get("Star Rating") or "").strip()
@@ -179,7 +182,7 @@ def fetch_gcs_reviews(package: str, bucket: str, token: str) -> list[dict[str, A
                     "reply_text": dev_reply or None,
                 }
             )
-    return rows
+    return rows, skipped_no_id
 
 
 def merge_reviews(api_rows: list[dict[str, Any]], gcs_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -200,7 +203,9 @@ def cmd_list(args: argparse.Namespace) -> int:
     scopes = [PUBLISHER_SCOPE] + ([STORAGE_RO_SCOPE] if args.gcs_bucket else [])
     token = load_token(args.credentials, scopes)
     api_rows = fetch_api_reviews(args.package, token)
-    gcs_rows = fetch_gcs_reviews(args.package, args.gcs_bucket, token) if args.gcs_bucket else []
+    gcs_rows, gcs_skipped_no_id = (
+        fetch_gcs_reviews(args.package, args.gcs_bucket, token) if args.gcs_bucket else ([], 0)
+    )
     reviews = merge_reviews(api_rows, gcs_rows)
     if args.unreplied_only:
         reviews = [r for r in reviews if not r.get("replied")]
@@ -212,47 +217,125 @@ def cmd_list(args: argparse.Namespace) -> int:
         "package": args.package,
         "api_7d_count": len(api_rows),
         "gcs_csv_count": len(gcs_rows),
+        "gcs_star_only_skipped": gcs_skipped_no_id,
         "total_returned": len(reviews),
         "reviews": reviews,
     }
-    print(json.dumps(out, ensure_ascii=False, indent=2))
+    rendered = json.dumps(out, ensure_ascii=False, indent=2)
+    if args.output:
+        out_path = Path(args.output)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(rendered + "\n", encoding="utf-8")
+    print(rendered)
     return 0
 
 
-def cmd_reply(args: argparse.Namespace) -> int:
-    text = args.text.strip()
+def _validate_reply_text(raw_text: str, *, allow_email: bool, allow_link: bool) -> str:
+    text = raw_text.strip()
     if not text:
         raise SystemExit("Reply text must not be empty.")
     if len(text) > MAX_REPLY_CHARS:
         raise SystemExit(
             f"Reply text exceeds Google Play {MAX_REPLY_CHARS}-char limit ({len(text)} chars)."
         )
-    if not args.allow_email and EMAIL_RE.search(text):
+    if not allow_email and EMAIL_RE.search(text):
         raise SystemExit(
             "Reply text contains an email address; remove it or pass --allow-email if explicitly authorized."
         )
+    if not allow_link and URL_RE.search(text):
+        raise SystemExit(
+            "Reply text contains an external URL; remove it or pass --allow-link if explicitly authorized."
+        )
+    return text
 
-    preview = {
-        "mode": "publish" if args.confirm else "dry_run",
-        "package": args.package,
-        "review_id": args.review_id,
-        "length": len(text),
-        "limit": MAX_REPLY_CHARS,
-        "reply_text": text,
+
+def _load_reply_targets(args: argparse.Namespace) -> list[tuple[str, str]]:
+    if args.batch_file:
+        batch_path = Path(args.batch_file)
+        if not batch_path.is_file():
+            raise SystemExit(f"Batch file not found: {batch_path}")
+        payload = json.loads(batch_path.read_text(encoding="utf-8"))
+        if not isinstance(payload, list) or not payload:
+            raise SystemExit("Batch file must contain a non-empty JSON array.")
+        targets: list[tuple[str, str]] = []
+        for idx, item in enumerate(payload, 1):
+            if not isinstance(item, dict):
+                raise SystemExit(f"Batch item #{idx} must be a JSON object.")
+            rid = str(item.get("review_id") or item.get("reviewId") or "").strip()
+            txt = str(item.get("reply") or item.get("text") or "")
+            if not rid:
+                raise SystemExit(f"Batch item #{idx} missing review_id.")
+            targets.append(
+                (rid, _validate_reply_text(txt, allow_email=args.allow_email, allow_link=args.allow_link))
+            )
+        return targets
+
+    if not args.review_id or args.text is None:
+        raise SystemExit("Provide (--review-id and --text) or --batch-file.")
+    return [
+        (
+            args.review_id.strip(),
+            _validate_reply_text(args.text, allow_email=args.allow_email, allow_link=args.allow_link),
+        )
+    ]
+
+
+def _verify_single_review(package: str, review_id: str, expected_text: str, token: str) -> dict[str, Any]:
+    """Use single-review GET because reviews.list has short-lived cache lag after :reply."""
+    data = request_with_retry("GET", f"{PUBLISHER_BASE}/applications/{package}/reviews/{review_id}", token)
+    dev_c = next((c.get("developerComment") for c in data.get("comments", []) if "developerComment" in c), None)
+    actual_text = (dev_c.get("text") or "").strip() if dev_c else None
+    return {
+        "matched": actual_text == expected_text,
+        "last_modified": _epoch_from_ts(dev_c.get("lastModified")) if dev_c else None,
+        "text": actual_text,
     }
+
+
+def cmd_reply(args: argparse.Namespace) -> int:
+    targets = _load_reply_targets(args)
+    items: list[dict[str, Any]] = [
+        {
+            "review_id": rid,
+            "length": len(text),
+            "limit": MAX_REPLY_CHARS,
+            "reply_text": text,
+        }
+        for rid, text in targets
+    ]
     if not args.confirm:
-        print(json.dumps(preview, ensure_ascii=False, indent=2))
+        out: dict[str, Any] = {
+            "mode": "dry_run",
+            "package": args.package,
+            "count": len(items),
+            **(items[0] if len(items) == 1 else {"items": items}),
+        }
+        print(json.dumps(out, ensure_ascii=False, indent=2))
         return 0
 
     token = load_token(args.credentials, [PUBLISHER_SCOPE])
-    resp = request_with_retry(
-        "POST",
-        f"{PUBLISHER_BASE}/applications/{args.package}/reviews/{args.review_id}:reply",
-        token,
-        json_body={"replyText": text},
-    )
-    preview["result"] = resp
-    print(json.dumps(preview, ensure_ascii=False, indent=2))
+    published: list[dict[str, Any]] = []
+    for item in items:
+        rid = item["review_id"]
+        text = item["reply_text"]
+        resp = request_with_retry(
+            "POST",
+            f"{PUBLISHER_BASE}/applications/{args.package}/reviews/{rid}:reply",
+            token,
+            json_body={"replyText": text},
+        )
+        entry = {**item, "result": resp}
+        if not args.skip_verify:
+            entry["verified_reply"] = _verify_single_review(args.package, rid, text, token)
+        published.append(entry)
+
+    out = {
+        "mode": "publish",
+        "package": args.package,
+        "count": len(published),
+        **(published[0] if len(published) == 1 else {"items": published}),
+    }
+    print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -266,14 +349,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_list.add_argument("--gcs-bucket", help="Optional Play GCS bucket (e.g. pubsite_prod_...).")
     p_list.add_argument("--unreplied-only", action="store_true", help="Filter to reviews without reply.")
     p_list.add_argument("--max-stars", type=int, help="Filter to star_rating <= N (e.g. 3).")
+    p_list.add_argument("--output", help="Optional path to save JSON result.")
     p_list.set_defaults(func=cmd_list)
 
-    p_reply = sub.add_parser("reply", help="Validate, dry-run, or publish a reply to a review.")
+    p_reply = sub.add_parser("reply", help="Validate, dry-run, or publish review replies.")
     p_reply.add_argument("--package", required=True, help="Android applicationId.")
     p_reply.add_argument("--credentials", help="Path to Google Play service-account JSON.")
-    p_reply.add_argument("--review-id", required=True, help="Target Google Play reviewId.")
-    p_reply.add_argument("--text", required=True, help="Developer reply text (<= 350 chars).")
+    p_reply.add_argument("--review-id", help="Target Google Play reviewId.")
+    p_reply.add_argument("--text", help="Developer reply text (<= 350 chars).")
+    p_reply.add_argument("--batch-file", help="JSON array file of {review_id, reply/text} entries.")
     p_reply.add_argument("--allow-email", action="store_true", help="Allow email address in reply text.")
+    p_reply.add_argument("--allow-link", action="store_true", help="Allow external URL in reply text.")
+    p_reply.add_argument("--skip-verify", action="store_true", help="Skip single-GET readback after publish.")
     p_reply.add_argument("--confirm", action="store_true", help="Actually POST :reply (default is dry-run).")
     p_reply.set_defaults(func=cmd_reply)
     return parser
