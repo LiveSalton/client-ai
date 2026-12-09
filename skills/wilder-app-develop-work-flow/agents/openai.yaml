@@ -1,0 +1,6 @@
+interface:
+  display_name: "wilder-app-develop-work-flow"
+  short_description: "先完成 Web 设计并启动可访问预览，再确认与落地 Android、iOS、Flutter"
+  default_prompt: "使用 $wilder-app-develop-work-flow 基于现有设计体系先完成 Web 高保真交互稿，启动并保持预览服务、验证页面并提供可点击链接，再按批准版本实现目标客户端并逐阶段验证。"
+policy:
+  allow_implicit_invocation: true

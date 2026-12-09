@@ -1,0 +1,6 @@
+interface:
+  display_name: "wilder-in-app-purchase-work-flow"
+  short_description: "一体化接入商店商品报价、支付确认、会员权益和 Android、iOS、Flutter 内购页面"
+  default_prompt: "使用 $wilder-in-app-purchase-work-flow 核对当前项目的商店商品与支付链路，先确认页面设计，再接通购买、恢复、权益与真实报价展示。"
+policy:
+  allow_implicit_invocation: true

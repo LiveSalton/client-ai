@@ -1,0 +1,268 @@
+{
+  "description": "Global 21-Country 3-Tier Anchored Pricing Matrix Template",
+  "version": "1.0.0",
+  "tiers": {
+    "developed_markets": {
+      "net_floor_usd": 13.0,
+      "countries": ["US", "DE", "GB", "JP", "KR", "CA", "AU"]
+    },
+    "developing_markets": {
+      "net_floor_usd": 4.0,
+      "countries": ["TR", "IN", "ID", "VN", "BR", "MX", "EG", "PK", "PH", "BD", "CO", "CL", "PE", "AR"]
+    }
+  },
+  "countries": {
+    "US": {
+      "name": "United States",
+      "tier": "developed",
+      "curr": "USD",
+      "vat_rate": 0.0,
+      "m_std": { "currencyCode": "USD", "units": "14", "nanos": 990000000 },
+      "m_sale": { "currencyCode": "USD", "units": "9", "nanos": 990000000 },
+      "y_std": { "currencyCode": "USD", "units": "49", "nanos": 990000000 },
+      "y_sale": { "currencyCode": "USD", "units": "24", "nanos": 990000000 },
+      "life_sale": { "currencyCode": "USD", "units": "18", "nanos": 990000000 },
+      "life_target": 18.99
+    },
+    "DE": {
+      "name": "Germany (Eurozone)",
+      "tier": "developed",
+      "curr": "EUR",
+      "vat_rate": 0.19,
+      "m_std": { "currencyCode": "EUR", "units": "15", "nanos": 990000000 },
+      "m_sale": { "currencyCode": "EUR", "units": "10", "nanos": 990000000 },
+      "y_std": { "currencyCode": "EUR", "units": "54", "nanos": 990000000 },
+      "y_sale": { "currencyCode": "EUR", "units": "26", "nanos": 990000000 },
+      "life_sale": { "currencyCode": "EUR", "units": "20", "nanos": 990000000 },
+      "life_target": 20.99
+    },
+    "GB": {
+      "name": "United Kingdom",
+      "tier": "developed",
+      "curr": "GBP",
+      "vat_rate": 0.20,
+      "m_std": { "currencyCode": "GBP", "units": "13", "nanos": 990000000 },
+      "m_sale": { "currencyCode": "GBP", "units": "9", "nanos": 490000000 },
+      "y_std": { "currencyCode": "GBP", "units": "46", "nanos": 990000000 },
+      "y_sale": { "currencyCode": "GBP", "units": "22", "nanos": 990000000 },
+      "life_sale": { "currencyCode": "GBP", "units": "17", "nanos": 990000000 },
+      "life_target": 17.99
+    },
+    "JP": {
+      "name": "Japan",
+      "tier": "developed",
+      "curr": "JPY",
+      "vat_rate": 0.10,
+      "m_std": { "currencyCode": "JPY", "units": "2400", "nanos": 0 },
+      "m_sale": { "currencyCode": "JPY", "units": "1600", "nanos": 0 },
+      "y_std": { "currencyCode": "JPY", "units": "8400", "nanos": 0 },
+      "y_sale": { "currencyCode": "JPY", "units": "4200", "nanos": 0 },
+      "life_sale": { "currencyCode": "JPY", "units": "3200", "nanos": 0 },
+      "life_target": 3200.0
+    },
+    "KR": {
+      "name": "South Korea",
+      "tier": "developed",
+      "curr": "KRW",
+      "vat_rate": 0.10,
+      "m_std": { "currencyCode": "KRW", "units": "22000", "nanos": 0 },
+      "m_sale": { "currencyCode": "KRW", "units": "15000", "nanos": 0 },
+      "y_std": { "currencyCode": "KRW", "units": "76000", "nanos": 0 },
+      "y_sale": { "currencyCode": "KRW", "units": "38000", "nanos": 0 },
+      "life_sale": { "currencyCode": "KRW", "units": "28900", "nanos": 0 },
+      "life_target": 28900.0
+    },
+    "CA": {
+      "name": "Canada",
+      "tier": "developed",
+      "curr": "CAD",
+      "vat_rate": 0.05,
+      "m_std": { "currencyCode": "CAD", "units": "20", "nanos": 990000000 },
+      "m_sale": { "currencyCode": "CAD", "units": "13", "nanos": 990000000 },
+      "y_std": { "currencyCode": "CAD", "units": "69", "nanos": 990000000 },
+      "y_sale": { "currencyCode": "CAD", "units": "34", "nanos": 990000000 },
+      "life_sale": { "currencyCode": "CAD", "units": "26", "nanos": 990000000 },
+      "life_target": 26.99
+    },
+    "AU": {
+      "name": "Australia",
+      "tier": "developed",
+      "curr": "AUD",
+      "vat_rate": 0.10,
+      "m_std": { "currencyCode": "AUD", "units": "24", "nanos": 990000000 },
+      "m_sale": { "currencyCode": "AUD", "units": "16", "nanos": 990000000 },
+      "y_std": { "currencyCode": "AUD", "units": "82", "nanos": 990000000 },
+      "y_sale": { "currencyCode": "AUD", "units": "41", "nanos": 990000000 },
+      "life_sale": { "currencyCode": "AUD", "units": "31", "nanos": 990000000 },
+      "life_target": 31.99
+    },
+    "TR": {
+      "name": "Turkey",
+      "tier": "developing",
+      "curr": "TRY",
+      "vat_rate": 0.20,
+      "m_std": { "currencyCode": "TRY", "units": "249", "nanos": 0 },
+      "m_sale": { "currencyCode": "TRY", "units": "179", "nanos": 0 },
+      "y_std": { "currencyCode": "TRY", "units": "899", "nanos": 0 },
+      "y_sale": { "currencyCode": "TRY", "units": "449", "nanos": 0 },
+      "life_sale": { "currencyCode": "TRY", "units": "349", "nanos": 0 },
+      "life_target": 349.0
+    },
+    "IN": {
+      "name": "India",
+      "tier": "developing",
+      "curr": "INR",
+      "vat_rate": 0.18,
+      "m_std": { "currencyCode": "INR", "units": "450", "nanos": 0 },
+      "m_sale": { "currencyCode": "INR", "units": "330", "nanos": 0 },
+      "y_std": { "currencyCode": "INR", "units": "1699", "nanos": 0 },
+      "y_sale": { "currencyCode": "INR", "units": "799", "nanos": 0 },
+      "life_sale": { "currencyCode": "INR", "units": "590", "nanos": 0 },
+      "life_target": 590.0
+    },
+    "ID": {
+      "name": "Indonesia",
+      "tier": "developing",
+      "curr": "IDR",
+      "vat_rate": 0.11,
+      "m_std": { "currencyCode": "IDR", "units": "89000", "nanos": 0 },
+      "m_sale": { "currencyCode": "IDR", "units": "59000", "nanos": 0 },
+      "y_std": { "currencyCode": "IDR", "units": "299000", "nanos": 0 },
+      "y_sale": { "currencyCode": "IDR", "units": "149000", "nanos": 0 },
+      "life_sale": { "currencyCode": "IDR", "units": "109000", "nanos": 0 },
+      "life_target": 109000.0
+    },
+    "VN": {
+      "name": "Vietnam",
+      "tier": "developing",
+      "curr": "VND",
+      "vat_rate": 0.05,
+      "m_std": { "currencyCode": "VND", "units": "129000", "nanos": 0 },
+      "m_sale": { "currencyCode": "VND", "units": "89000", "nanos": 0 },
+      "y_std": { "currencyCode": "VND", "units": "449000", "nanos": 0 },
+      "y_sale": { "currencyCode": "VND", "units": "219000", "nanos": 0 },
+      "life_sale": { "currencyCode": "VND", "units": "159000", "nanos": 0 },
+      "life_target": 159000.0
+    },
+    "BR": {
+      "name": "Brazil",
+      "tier": "developing",
+      "curr": "BRL",
+      "vat_rate": 0.15,
+      "m_std": { "currencyCode": "BRL", "units": "29", "nanos": 900000000 },
+      "m_sale": { "currencyCode": "BRL", "units": "19", "nanos": 900000000 },
+      "y_std": { "currencyCode": "BRL", "units": "99", "nanos": 900000000 },
+      "y_sale": { "currencyCode": "BRL", "units": "49", "nanos": 900000000 },
+      "life_sale": { "currencyCode": "BRL", "units": "34", "nanos": 900000000 },
+      "life_target": 34.90
+    },
+    "MX": {
+      "name": "Mexico",
+      "tier": "developing",
+      "curr": "MXN",
+      "vat_rate": 0.16,
+      "m_std": { "currencyCode": "MXN", "units": "119", "nanos": 0 },
+      "m_sale": { "currencyCode": "MXN", "units": "79", "nanos": 0 },
+      "y_std": { "currencyCode": "MXN", "units": "399", "nanos": 0 },
+      "y_sale": { "currencyCode": "MXN", "units": "189", "nanos": 0 },
+      "life_sale": { "currencyCode": "MXN", "units": "139", "nanos": 0 },
+      "life_target": 139.0
+    },
+    "EG": {
+      "name": "Egypt",
+      "tier": "developing",
+      "curr": "EGP",
+      "vat_rate": 0.14,
+      "m_std": { "currencyCode": "EGP", "units": "279", "nanos": 0 },
+      "m_sale": { "currencyCode": "EGP", "units": "189", "nanos": 0 },
+      "y_std": { "currencyCode": "EGP", "units": "949", "nanos": 0 },
+      "y_sale": { "currencyCode": "EGP", "units": "449", "nanos": 0 },
+      "life_sale": { "currencyCode": "EGP", "units": "329", "nanos": 0 },
+      "life_target": 329.0
+    },
+    "PK": {
+      "name": "Pakistan",
+      "tier": "developing",
+      "curr": "PKR",
+      "vat_rate": 0.16,
+      "m_std": { "currencyCode": "PKR", "units": "1599", "nanos": 0 },
+      "m_sale": { "currencyCode": "PKR", "units": "999", "nanos": 0 },
+      "y_std": { "currencyCode": "PKR", "units": "5499", "nanos": 0 },
+      "y_sale": { "currencyCode": "PKR", "units": "2599", "nanos": 0 },
+      "life_sale": { "currencyCode": "PKR", "units": "1899", "nanos": 0 },
+      "life_target": 1899.0
+    },
+    "PH": {
+      "name": "Philippines",
+      "tier": "developing",
+      "curr": "PHP",
+      "vat_rate": 0.12,
+      "m_std": { "currencyCode": "PHP", "units": "329", "nanos": 0 },
+      "m_sale": { "currencyCode": "PHP", "units": "219", "nanos": 0 },
+      "y_std": { "currencyCode": "PHP", "units": "1099", "nanos": 0 },
+      "y_sale": { "currencyCode": "PHP", "units": "529", "nanos": 0 },
+      "life_sale": { "currencyCode": "PHP", "units": "389", "nanos": 0 },
+      "life_target": 389.0
+    },
+    "BD": {
+      "name": "Bangladesh",
+      "tier": "developing",
+      "curr": "BDT",
+      "vat_rate": 0.15,
+      "m_std": { "currencyCode": "BDT", "units": "699", "nanos": 0 },
+      "m_sale": { "currencyCode": "BDT", "units": "450", "nanos": 0 },
+      "y_std": { "currencyCode": "BDT", "units": "2399", "nanos": 0 },
+      "y_sale": { "currencyCode": "BDT", "units": "1120", "nanos": 0 },
+      "life_sale": { "currencyCode": "BDT", "units": "820", "nanos": 0 },
+      "life_target": 820.0
+    },
+    "CO": {
+      "name": "Colombia",
+      "tier": "developing",
+      "curr": "COP",
+      "vat_rate": 0.19,
+      "m_std": { "currencyCode": "COP", "units": "24900", "nanos": 0 },
+      "m_sale": { "currencyCode": "COP", "units": "15900", "nanos": 0 },
+      "y_std": { "currencyCode": "COP", "units": "84900", "nanos": 0 },
+      "y_sale": { "currencyCode": "COP", "units": "39900", "nanos": 0 },
+      "life_sale": { "currencyCode": "COP", "units": "28900", "nanos": 0 },
+      "life_target": 28900.0
+    },
+    "CL": {
+      "name": "Chile",
+      "tier": "developing",
+      "curr": "CLP",
+      "vat_rate": 0.19,
+      "m_std": { "currencyCode": "CLP", "units": "5490", "nanos": 0 },
+      "m_sale": { "currencyCode": "CLP", "units": "3690", "nanos": 0 },
+      "y_std": { "currencyCode": "CLP", "units": "18900", "nanos": 0 },
+      "y_sale": { "currencyCode": "CLP", "units": "8990", "nanos": 0 },
+      "life_sale": { "currencyCode": "CLP", "units": "6690", "nanos": 0 },
+      "life_target": 6690.0
+    },
+    "PE": {
+      "name": "Peru",
+      "tier": "developing",
+      "curr": "PEN",
+      "vat_rate": 0.18,
+      "m_std": { "currencyCode": "PEN", "units": "21", "nanos": 900000000 },
+      "m_sale": { "currencyCode": "PEN", "units": "14", "nanos": 900000000 },
+      "y_std": { "currencyCode": "PEN", "units": "74", "nanos": 900000000 },
+      "y_sale": { "currencyCode": "PEN", "units": "34", "nanos": 900000000 },
+      "life_sale": { "currencyCode": "PEN", "units": "25", "nanos": 900000000 },
+      "life_target": 25.90
+    },
+    "AR": {
+      "name": "Argentina",
+      "tier": "developing",
+      "curr": "ARS",
+      "vat_rate": 0.21,
+      "m_std": { "currencyCode": "ARS", "units": "6900", "nanos": 0 },
+      "m_sale": { "currencyCode": "ARS", "units": "4690", "nanos": 0 },
+      "y_std": { "currencyCode": "ARS", "units": "23900", "nanos": 0 },
+      "y_sale": { "currencyCode": "ARS", "units": "11400", "nanos": 0 },
+      "life_sale": { "currencyCode": "ARS", "units": "8400", "nanos": 0 },
+      "life_target": 8400.0
+    }
+  }
+}

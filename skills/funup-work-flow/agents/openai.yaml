@@ -1,0 +1,4 @@
+interface:
+  display_name: "Funup 工作流"
+  short_description: "生成双端发版记录，或回捞、下载和解码 Android APM 日志"
+  default_prompt: "使用 $funup-work-flow 根据我的需求生成发版记录，或处理 Funup Android APM 日志回捞、下载与解码。"

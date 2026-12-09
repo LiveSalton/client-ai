@@ -1,0 +1,44 @@
+{
+  "template_version": 1,
+  "note": "待填写的接入清单，不是配置、批准或验收凭据；不可放入任何令牌、收据或凭据。",
+  "scope": {
+    "platforms": [],
+    "excluded_targets_with_reason": [],
+    "app_ids_and_channels": [],
+    "sdk_and_locked_versions": [],
+    "existing_design_sources": [],
+    "ui_changes_need_web_approval": null
+  },
+  "owners": {
+    "catalog": null,
+    "purchase_listener": null,
+    "verification_and_idempotent_delivery": null,
+    "acknowledge_consume_finish": null,
+    "entitlement_source_and_feature_gates": null,
+    "navigation_close": null,
+    "business_trial_counter_if_any": null
+  },
+  "products": [],
+  "decisions": {
+    "default_selection_and_fallback": null,
+    "offer_eligibility_and_phase_disclosures": null,
+    "reference_price_sources": [],
+    "price_refresh_and_change_confirmation": null,
+    "offline_entitlements_and_retry": null,
+    "restoration_and_account_changes": null,
+    "trial_commit_and_crash_recovery": null,
+    "retention_by_source_if_any": null
+  },
+  "implementation_files": [],
+  "verification": {
+    "source_and_self_review": [],
+    "web_and_approval": [],
+    "build_and_install": [],
+    "store_configuration_readback": [],
+    "sanitized_sdk_quotes": [],
+    "test_transactions_and_entitlements": [],
+    "responsive_layout": [],
+    "unverified_or_blocked": [],
+    "approved_ui_and_flow_comparison": []
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "source_kind": "fixture",
+  "platform": "google_play",
+  "quotes": [
+    {
+      "quote_id": "demo.lifetime.discounted",
+      "product_id": "demo.lifetime",
+      "product_type": "non_consumable",
+      "eligibility": "eligible",
+      "currency": "USD",
+      "phases": [
+        {
+          "price_micros": 15000000,
+          "display_price": "US$15.00",
+          "period": null,
+          "recurrence": "once",
+          "cycles": 1,
+          "reference": {
+            "source": "store",
+            "evidence": "合成示例：假设已映射商店真实原价，非线上报价",
+            "product_id": "demo.lifetime",
+            "currency": "USD",
+            "period": null,
+            "price_micros": 40000000
+          }
+        }
+      ]
+    },
+    {
+      "quote_id": "demo.yearly.trial",
+      "product_id": "demo.yearly",
+      "product_type": "subscription",
+      "eligibility": "eligible",
+      "currency": "USD",
+      "base_plan_id": "annual",
+      "offer_id": "trial",
+      "phases": [
+        {
+          "price_micros": 0,
+          "display_price": "US$0.00",
+          "period": "P7D",
+          "recurrence": "finite",
+          "cycles": 1
+        },
+        {
+          "price_micros": 10000000,
+          "display_price": "US$10.00",
+          "period": "P1Y",
+          "recurrence": "finite",
+          "cycles": 1,
+          "reference": {
+            "source": "store",
+            "evidence": "合成示例：同商品同周期的标准报价，非线上报价",
+            "product_id": "demo.yearly",
+            "currency": "USD",
+            "period": "P1Y",
+            "price_micros": 20000000
+          }
+        },
+        {
+          "price_micros": 20000000,
+          "display_price": "US$20.00",
+          "period": "P1Y",
+          "recurrence": "infinite",
+          "cycles": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "wilder-skill-iteration-work-flow"
+  short_description: "提炼会话反馈，迭代现有 Skill 并验证跨项目兼容性"
+  default_prompt: "使用 $wilder-skill-iteration-work-flow 从实际反馈定位目标 Skill 的执行缺口，做最小修改，用旧版基线与独立场景验证，并输出改动清单。"

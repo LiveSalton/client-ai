@@ -1,0 +1,6 @@
+interface:
+  display_name: "Wilder · Flutter 液态玻璃"
+  short_description: "实现 USB Camera 同款液态玻璃组件、交互动效与真机帧率验收"
+  default_prompt: "使用 $wilder-flutter-liquid-glass 接入当前项目的主题与控件，复现液态玻璃材质、按压回弹、滑动到位扫光和弹层动效，按实际设备刷新率核对呈现帧与交互时序。"
+policy:
+  allow_implicit_invocation: true

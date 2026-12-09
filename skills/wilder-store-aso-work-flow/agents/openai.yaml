@@ -1,0 +1,4 @@
+interface:
+  display_name: "wilder-store-aso-work-flow"
+  short_description: "Multi-project daily store analytics, ASO ranking attribution, GA4 funnel & visual reports"
+  default_prompt: "使用 $wilder-store-aso-work-flow 执行当前项目的应用商店日常数据分析，输出核心词排位、端内活跃与转化漏斗、自动波动归因、分梯队 ASO 优化建议及可视化报告。"

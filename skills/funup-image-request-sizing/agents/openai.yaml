@@ -1,0 +1,4 @@
+interface:
+  display_name: "Funup Android 图片请求尺寸"
+  short_description: "核对 Funup Android 图片宽高、OSS 请求和 Glide 加载目标"
+  default_prompt: "使用 $funup-image-request-sizing 核对当前图片的展示宽高、OSS 下载规格和 Glide 加载目标。"

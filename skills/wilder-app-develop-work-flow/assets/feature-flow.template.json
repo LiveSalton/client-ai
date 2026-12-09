@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "feature_id": "",
+  "scope": {
+    "requirements_file": "",
+    "acceptance_ids": [],
+    "platforms": {
+      "android": {"required": true},
+      "ios": {"required": true},
+      "flutter": {"required": true}
+    }
+  },
+  "design": {
+    "entry": "",
+    "preview_url": "",
+    "files": [],
+    "contract": "",
+    "preview_evidence": [],
+    "checks": [{"id": "preview_server", "status": "pending", "evidence": ""}],
+    "snapshot": null,
+    "approval": null
+  },
+  "implementation": {
+    "android": {"files": [], "design_digest": "", "source_digest": "", "checks": [], "parity": {}, "runtime_evidence": [], "runtime_source_digest": "", "runtime_checks": []},
+    "ios": {"files": [], "design_digest": "", "source_digest": "", "checks": [], "parity": {}, "runtime_evidence": [], "runtime_source_digest": "", "runtime_checks": []},
+    "flutter": {"files": [], "design_digest": "", "source_digest": "", "checks": [], "parity": {}, "runtime_evidence": [], "runtime_source_digest": "", "runtime_checks": []}
+  }
+}
