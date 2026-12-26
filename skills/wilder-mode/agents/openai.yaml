@@ -1,0 +1,4 @@
+interface:
+  display_name: "Wilder Mode"
+  short_description: "根据任务从 client-ai 选择专业技能，执行并验证结果"
+  default_prompt: "使用 $wilder-mode 按目标选择专业技能，完成任务并提供验证证据。"

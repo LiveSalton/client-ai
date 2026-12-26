@@ -2,7 +2,7 @@
 name: wilder-app-develop-work-flow
 description: 用于新增或重做客户端功能、增加或调整交互动效、先出 Web 高保真交互稿并启动可访问的预览服务、按设计同步 Android/iOS/Flutter，以及制作或更新应用商店图标、管理多端主题、组件、图标和设计变更验收；为这些任务提供设计先行的阶段门禁。纯只读分析、无 UI 变化的缺陷修复或资源无损压缩不触发此流程。
 metadata:
-  version: "1.3.1"
+  version: "1.3.2"
 ---
 
 # wilder-app-develop-work-flow
@@ -65,6 +65,7 @@ python3 <skill>/scripts/feature_flow.py check --root <project> --manifest <recei
 - 启动服务、交付预览链接或修复无法访问：[预览服务交付](references/web-preview-delivery.md)。
 - 制作/修改设计稿：[设计交付与交互一致性](references/design-delivery.md)。
 - 涉及滚动/缩放、异步导航、原生资源或启动：[交互稳定性与业务闭环](references/interaction-and-lifecycle.md)。增加或调整动效时，从[交互动效](references/interaction-and-lifecycle.md#5-交互动效)进入设计、平台实现与验收。适用场景沿用原验收 ID。
+- 涉及 iOS / iPad 真机安装、全量截屏视觉验收与大屏多端一致性排查：[iOS / iPad 真机交付与全量截屏视觉验收](references/ios-ipad-visual-acceptance.md)。
 - 定义主题映射/导出资源：[主题与图标契约](references/theme-and-icons.md)。
 - 在新项目接入、填写回执、恢复失败或交接：[门禁与集成](references/gates-and-integration.md)。
 - 查询 Google Play Android Vitals 并导出 ANR/Crash 堆栈与趋势：[Android Vitals 导出](references/android-vitals-export.md)。

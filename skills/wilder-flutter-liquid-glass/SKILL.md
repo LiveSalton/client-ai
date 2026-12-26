@@ -26,6 +26,7 @@ description: Use when a Flutter project needs USB Camera 同款液态玻璃 UI�
 - [胶囊、选中层、描边 Painter 与 Material 水波纹实现](assets/flutter/liquid_glass_selection_pill.dart) 只依赖 Flutter SDK。放入目标项目已有的共享 UI 目录，在主题统一接线。随包模板以 Flutter 3.44.1 静态校验；较旧 SDK 先检查 API 可用性。
 - 需要操作面板时，再取 [弹层路由](assets/flutter/app_bottom_sheet.dart)、[尺寸约束](assets/flutter/app_popup_size.dart)、[画中画观察器](assets/flutter/app_pip_popup_observer.dart)，与胶囊文件放在同一目录。路由模板已将 USB Camera 业务主题映射到 Material 主题。观察器只在已接入系统画中画的工程注册。
 - 控件调用、精确色值、物理参数、主题切换和模态行为见 [实现手册](references/implementation.md)。遇到双层白边、未到位就亮或动效拖慢视频时，逐项对照手册的故障表。
+- 首页或密集卡片含复杂图标、表盘与持续水波时，先定位实际开销；将稳定图层与动态部分分开，按 [实现手册](references/implementation.md#静态图层与连续动效) 判断是否缓存，并验证图像资源与动画生命周期。
 - 真机采样、实际呈现 FPS、UI / Raster P95、长帧比例和验收记录见 [性能验收](references/performance.md)。输出覆盖矩阵、原始记录位置、是否达标及未验证项。缺少设备或运行授权时，可交付源码与静态检查，将真机项保留待验收。
 
 ## 调用示例

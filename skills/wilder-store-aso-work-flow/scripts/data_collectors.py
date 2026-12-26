@@ -23,6 +23,7 @@ from typing import Any
 
 warnings.filterwarnings("ignore", category=FutureWarning)
 
+from asoworld_keyword_intel import resolve_asoworld_token
 from project_config import ProjectAnalyticsConfig
 
 ASOWORLD_BASE_URL = "https://asoworld.com/openApi"
@@ -35,26 +36,11 @@ SERP_HEADERS = {
 
 
 def _resolve_asoworld_token(cfg: ProjectAnalyticsConfig) -> str:
-    token = os.environ.get(cfg.asoworld_token_env, "") or cfg.asoworld_token
-    if token:
-        return token
-    candidate_clients = [
-        cfg.project_root / "tools/analytics/asoworld_client.py",
-        Path("/Users/salton/codeGit/AppUninstaller/tools/analytics/asoworld_client.py"),
-    ]
-    for client_path in candidate_clients:
-        if client_path.is_file():
-            try:
-                spec = importlib.util.spec_from_file_location("_proj_asoworld", str(client_path))
-                if spec and spec.loader:
-                    mod = importlib.util.module_from_spec(spec)
-                    spec.loader.exec_module(mod)
-                    tok = str(getattr(mod, "DEFAULT_TOKEN", "") or "")
-                    if tok:
-                        return tok
-            except Exception:
-                pass
-    return ""
+    return resolve_asoworld_token(
+        env_var=cfg.asoworld_token_env,
+        config_token=cfg.asoworld_token,
+        project_root=cfg.project_root,
+    )
 
 
 def collect_asoworld_keywords(
@@ -363,24 +349,22 @@ def collect_ga4_funnel(
         suc_ev, sub_ev = ev_m.get("purchase_success", ""), ev_m.get("sub_purchase_success", "")
         suc_dim, suc_val = ev_m.get("purchase_success_dim", "").strip(), ev_m.get("purchase_success_val", "").strip()
         paid_country_map: dict[str, dict[str, int]] = {}
+        success_query_status = "not_required"
         try:
             if suc_ev and suc_dim and suc_val:
-                for d_obj in daily_map.values():
-                    d_obj["events"][suc_ev] = {"count": 0, "users": 0}
                 p_resp = client.run_report(RunReportRequest(
-                    property=cfg.ga4_property_id, dimensions=[Dimension(name="date"), Dimension(name="country")],
+                    property=cfg.ga4_property_id, dimensions=[Dimension(name="date")],
                     metrics=[Metric(name="eventCount"), Metric(name="totalUsers")], date_ranges=dr,
                     dimension_filter=combine_f([*base_filters, exact_f("eventName", suc_ev), exact_f(suc_dim, suc_val)]),
                 ))
+                success_query_status = "ok"
+                for d_obj in daily_map.values():
+                    d_obj["events"][suc_ev] = {"count": 0, "users": 0}
                 for row in p_resp.rows:
-                    ctry = row.dimension_values[1].value or "(not set)"
                     cnt, usr = int(row.metric_values[0].value), int(row.metric_values[1].value)
                     ev_slot = day_slot(row.dimension_values[0].value)["events"].setdefault(suc_ev, {"count": 0, "users": 0})
                     ev_slot["count"] += cnt
                     ev_slot["users"] += usr
-                    c_slot = paid_country_map.setdefault(ctry, {"orders": 0, "users": 0})
-                    c_slot["orders"] += cnt
-                    c_slot["users"] += usr
             else:
                 paid_evs = [e for e in dict.fromkeys([suc_ev, sub_ev]) if e]
                 if paid_evs and any(d_obj["events"].get(e, {}).get("count", 0) > 0 for d_obj in daily_map.values() for e in paid_evs):
@@ -394,11 +378,15 @@ def collect_ga4_funnel(
                         paid_country_map[row.dimension_values[0].value or "(not set)"] = {
                             "orders": int(row.metric_values[0].value), "users": int(row.metric_values[1].value),
                         }
-        except Exception:
-            pass
+        except Exception as exc:
+            success_query_status = "error"
+            if suc_ev and suc_dim and suc_val:
+                for d_obj in daily_map.values():
+                    d_obj["events"].pop(suc_ev, None)
 
         paid_countries = sorted([{"country": k, **v} for k, v in paid_country_map.items() if v["orders"] > 0], key=lambda x: (-x["orders"], -x["users"]))
         extra_res: dict[str, Any] = {"daily_extra": {}, "stream_names": [], "stream_daily": {}, "retention": {"cohorts": [], "by_stream": {}}}
+        extra_status = "ok"
         try:
             from ga4_retention_collector import collect_ga4_retention_and_streams
             extra_res = collect_ga4_retention_and_streams(client, cfg.ga4_property_id, resolved_start, resolved_end, cfg.ga4_stream_id, today_iso)
@@ -407,10 +395,11 @@ def collect_ga4_funnel(
                 if ds in extra_res.get("stream_daily", {}):
                     row_obj["streams"] = extra_res["stream_daily"][ds]
         except Exception:
-            pass
+            extra_status = "error"
         return {
             "status": "ok", "property_id": cfg.ga4_property_id, "stream_id": cfg.ga4_stream_id,
             "start_date": resolved_start, "end_date": resolved_end, "is_partial_end_day": resolved_end == today_iso,
+            "success_query_status": success_query_status, "retention_query_status": extra_status,
             "daily_rows": [daily_map[k] for k in sorted(daily_map.keys())], "top_countries": countries[:10], "paid_countries": paid_countries,
             "stream_names": extra_res.get("stream_names", []), "retention": extra_res.get("retention", {"cohorts": [], "by_stream": {}}),
         }

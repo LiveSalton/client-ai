@@ -1,0 +1,4 @@
+interface:
+  display_name: "客户端体验指标统一采集"
+  short_description: "选择并接入业务耗时和 Hybrid WebView 初始化耗时，核对跨项目口径与迅数上报"
+  default_prompt: "使用 $apm-experience-metrics 开始接入 2.0.0 体验指标，请先让我选择本次要接入的指标。"

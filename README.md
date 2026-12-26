@@ -126,6 +126,19 @@ link-client-skills --scope global --reset
 
 目标名称有冲突时，脚本会列出路径并在覆盖前询问。预览只打印计划。重置只移除指向本次技能、角色或规则来源的链接，`--reset` 默认作用于项目范围。已有会话可能需要重新加载技能或重启。
 
+#### Wilder Mode 自动选择技能
+
+在任意项目的新对话里直接写目标。需要先查看选技效果时，加上“只预览”。
+
+| 平台 | 调用示例 |
+| --- | --- |
+| Codex | `$wilder-mode 排查 Flutter 相册滚动掉帧，修复后用相同设备对比慢帧数。` |
+| Antigravity | `/wilder-mode 只预览，检查 Android 内存泄漏和 iOS 恢复购买应选哪些技能，如何验收？` |
+
+每次链接技能时，脚本都会刷新 [wilder-mode](skills/wilder-mode/SKILL.md) 的本地 `skills-index.json`，覆盖当前来源下所有含 `SKILL.md` 的一级目录。单项 Link 也会刷新完整索引。`--dry-run` 只预览，`--reset` 只处理链接。更改技能名称或描述后重新执行 `link-client-skills --scope global`。
+
+模式会按目标检索候选，读取选中的说明并报告验证结果。可用 `python3 ~/.agents/skills/wilder-mode/scripts/catalog.py --list` 查看索引，或把 `--list` 换成 `ASO GA4 转化漏斗` 查看候选。插件缓存和其他独立安装目录由各平台管理。
+
 #### Ponytail
 
 仓库收录 [Ponytail 5.3.3](https://github.com/DietrichGebert/ponytail/tree/ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10) 的 6 个技能。全量链接会自动纳入它们。只为 Antigravity 分发 Ponytail 时，可在本仓库运行以下命令。
@@ -248,9 +261,21 @@ HarmonyOS 专项能力同样只在角色已被创建后按任务选择：
 
 固定版本、导入范围和完整性规则见 [HarmonyOS Skill 来源记录](docs/harmonyos-skills-provenance.md)，分发许可证见 [第三方通知](THIRD_PARTY_NOTICES.md)。项目专属的 `harmonyos-development` 和 `optimizer-parity` 不属于共享资产。
 
-Android 设备和性能验证仍直接使用已存在的外部能力 `test-android-apps:android-emulator-qa` 与 `test-android-apps:android-performance`，两者归 Reviewer；不复制进本仓库，也不通过额外登记文件间接发现。
+#### Android 性能与设备验证
 
-代码质量同样使用外部原生能力，不复制到 `skills/`：
+[android-performance](skills/android-performance/SKILL.md) 负责启动、掉帧、CPU 热点和内存分析。配套的 [android-emulator-qa](skills/android-emulator-qa/SKILL.md) 负责选择设备、操作界面、截图和日志。Reviewer 优先使用集中分发的技能，缺失时可使用 Codex 的 `test-android-apps` 同名技能。
+
+按需分发用 `link-client-skills --scope global --skills android-performance,android-emulator-qa`。在 Android 项目中输入以下示例，Antigravity 将开头的 `$` 换成 `/`。
+
+```text
+$android-performance 在同一台设备上重复三次首页列表滑动，统计慢帧和 P95，用 Perfetto 定位最长帧的耗时，附原始文件路径。
+```
+
+采集需要可用的 ADB 设备。Simpleperf 的应用 CPU 采样通常需要 debuggable 或 profileable 构建。分析 heapprofd 记录时，用 `TRACE_PROCESSOR_SHELL` 指定 Perfetto 的 Trace Processor，或将其加入 PATH。
+
+#### 代码质量
+
+以下代码质量技能由外部工具提供。
 
 | 角色 | 精确 Skill ID | 上游 |
 | --- | --- | --- |
@@ -365,7 +390,7 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 
 | Skill | 用途 |
 | --- | --- |
-| `android_ui_verification` | legacy 兼容入口；默认优先由 Reviewer 使用外部 `test-android-apps:android-emulator-qa`，两者不同时加载。 |
+| `android_ui_verification` | 旧版兼容入口，Reviewer 默认优先使用 `android-emulator-qa`。 |
 | `android-reverse-engineering` | 对 APK、XAPK、JAR 或 AAR 做反编译、接口提取和调用链分析。 |
 | [`funup-image-request-sizing`](skills/funup-image-request-sizing/SKILL.md) | 确定 Funup Android 图片加载宽高，核对 OSS 下载规格、Glide 解码目标及尺寸清单。 |
 | `app-store-optimization` | App Store 和 Google Play 的 ASO 研究、优化与跟踪。 |
@@ -379,20 +404,30 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 
 ### 营销与增长专项
 
-本次纳入 [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) 的 50 个独立 Skill，固定到上游提交 `5b2c0007766c6a1cf1d53fd8fc73e979e0821022`。保留每个 Skill 的正文、`references/` 和 `evals/`；上游插件配置、安装脚本和 `tools/` 不属于本项目 Skill 资产。
+已纳入 [coreyhaines31/marketingskills 的 53 个技能](https://github.com/coreyhaines31/marketingskills/tree/913b9028f33948979784d5fe012f604d42eb9b7c/skills)，保留各技能随附的参考、素材、脚本、评测和 [MIT 许可](skills/marketingskills/LICENSE)。
 
 | 能力组 | Skill |
 | --- | --- |
 | 产品与策略 | `product-marketing`, `marketing-plan`, `marketing-ideas`, `marketing-council`, `marketing-psychology`, `customer-research`, `content-strategy`, `offers` |
 | 转化与生命周期 | `cro`, `ab-testing`, `signup`, `onboarding`, `popups`, `paywalls`, `pricing`, `churn-prevention` |
-| SEO 与发现 | `seo-audit`, `ai-seo`, `site-architecture`, `schema`, `programmatic-seo`, `competitors`, `competitor-profiling`, `directory-submissions` |
+| SEO 与发现 | `seo-audit`, `ai-seo`, `site-architecture`, `schema`, `programmatic-seo`, `competitors`, `competitor-profiling`, `directory-submissions`, `link-building`, `reverse-engineer-marketing` |
 | 内容与分发 | `copywriting`, `copy-editing`, `emails`, `cold-email`, `social`, `sms`, `video`, `image`, `ad-creative`, `ads`, `public-relations`, `events`, `influencer-marketing` |
 | 增长执行 | `launch`, `lead-magnets`, `free-tools`, `referrals`, `co-marketing`, `community-marketing`, `marketing-loops` |
-| 销售与度量 | `analytics`, `attribution`, `aso`, `prospecting`, `sales-enablement`, `revops` |
+| 销售与度量 | `analytics`, `attribution`, `aso`, `prospecting`, `sales-enablement`, `revops`, `conversion-tracking` |
 
-`product-marketing` 是这组 Skill 的共享上下文入口，会维护目标项目的 `.agents/product-marketing.md`；其它营销 Skill 会优先读取它。本次只纳入能力资产，不改变 Product、Designer、Coder、Reviewer 的既有 Agent 路由。
+#### 多个 App 共用一套 ASO 流程
 
-其中 `aso` 与现有 `app-store-optimization` 并存：前者是上游通用 ASO 审计能力，后者是本项目已有的专项入口，本次不做合并或覆盖。
+用 [wilder-aso](skills/wilder-aso/SKILL.md) 统一流程。每个项目单独维护产品定位 `.agents/product-marketing.md` 和分析配置 `docs/aso/store-analytics.json`。同仓多品牌可用 `.agents/brands/<target>/product-marketing.md`。每个版本单独核对包名、商店与 GA4 数据流。
+
+| 场景 | Codex 示例，Antigravity 将开头的 `$` 改成 `/` |
+| --- | --- |
+| 首次建档 | `$wilder-aso 为当前应用初始化 ASO，复用已有配置，建立产品定位，标出待核实项。` |
+| 多项目盘点 | `$wilder-aso 只盘点 ~/codeGit 下已配置的项目，列出应用、版本和数据缺口。` |
+| 每周诊断 | `$wilder-aso 对 ~/codeGit 下已配置的应用做只读周诊断，按优先级排序，每个应用只选一项实验。` |
+| 单应用优化 | `$wilder-aso 优化当前应用的美国区 Google Play，交付英文文案、前三张截图方案和实验计划，仅本地草稿。` |
+| 复盘 | `$wilder-aso 复盘上轮实验，比较安装转化和首次核心操作完成率，给出是否保留的依据。` |
+
+本地清单可用 `python3 ~/.agents/skills/wilder-aso/scripts/inventory.py --parent ~/codeGit` 查看。仅扫描直属子目录。也可传多个项目路径，包括尚未配置分析的应用。实时指标需要相应商店及 GA4 读取权限。
 
 ## 使用建议
 

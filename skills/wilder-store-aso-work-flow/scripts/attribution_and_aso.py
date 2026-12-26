@@ -48,7 +48,7 @@ def analyze_us_keywords(
 
         if curr_rank is not None and curr_rank <= 10:
             badge = "Top 10 🔥"
-            status = f"挺进 Top 10 (↑{delta})" if (delta and delta > 0) else "稳居 Top 10"
+            status = f"位于 Top 10 (↑{delta})" if (delta and delta > 0) else "稳居 Top 10"
         elif curr_rank is not None and curr_rank <= 20:
             badge = "Top 20 ⚡"
             if delta and delta > 0:
@@ -284,6 +284,7 @@ def analyze_ga4_and_funnel(
         "engagement_comparison": engagement_comparison, "funnel_timeline": funnel_timeline,
         "total_purchases_window": total_purchases_window, "paid_countries": ga4_data.get("paid_countries", []),
         "voided_window": voided_window, "voided_total": voided_total,
+        "voided_status": voided_data.get("status", "unknown"),
     }
 
 
@@ -331,7 +332,7 @@ def build_optimization_recommendations(
     if win_st > 0 and win_suc == 0:
         ctr = round(win_st * 100.0 / max(win_pw, 1), 1)
         suc_ev = cfg.event_mapping.get("purchase_success", "purchase_success")
-        _add("P0", "变现漏斗止损（有点击零成交）", f"窗口内 {win_pw} 人曝光升级页、{win_st} 人发起购买（{win_clicks} 次点击，点击率 {ctr}%），但成交 0 笔",
+        _add("P0", "变现漏斗止损（发起后无成功信号）", f"窗口内 {win_pw} 人曝光升级页、{win_st} 人发起购买（{win_clicks} 次点击，点击率 {ctr}%），但未观察到成功事件",
              f"优先排查购买闭环：① 核验 Play Billing 商品激活状态与 `{suc_ev}` 埋点回传；② 复核新兴市场 PPP 本地化定价门槛与默认选中档位。")
     if t1_rows:
         locs = ", ".join(f"{r['locale']}(#{r['best_rank']})" for r in t1_rows[:6]) + (" 等" if len(t1_rows) > 6 else "")
@@ -343,7 +344,7 @@ def build_optimization_recommendations(
     if noisy_t2:
         ev_str = "、".join(f"{r['locale']}(#{r['best_rank']}, 杂音 {r['english_noise_pct']}%)" for r in noisy_t2)
         _add("P1", "ASO 临界冲榜（清理英文杂音）", f"#11~#20 临界市场存在高比例未翻译英文词：{ev_str}",
-             "剔除长描述中生硬夹杂的英文填充词，全量替换为当地高频母语搜索词并保持 2.0%~3.0% 词频密度，助推挤入 Top 10。")
+             "剔除长描述中生硬夹杂的英文填充词，全量替换为当地高频母语搜索词，保留必要术语并检查重复。")
     if clean_t2:
         ev_str = "、".join(f"{r['locale']}(#{r['best_rank']}, 竞品: {r['top1_competitor']})" for r in clean_t2[:4])
         _add("P1", "ASO 临界冲榜（短描述提权）", f"#11~#20 低杂音临界市场距前十仅差 1~5 位：{ev_str}",
@@ -364,8 +365,8 @@ def build_optimization_recommendations(
         _add("P1", "端内激活与核心功能引导", f"完整日核心功能覆盖 {c_act_u}/{c_dau} 人（覆盖率 {c_cov}%，前一日 {p_act_u} 人）",
              "复盘新用户首次启动（first_open）到完成首次核心动作之间的权限授权/连接引导链路，压缩首屏操作步数。")
     if win_suc > 0 and v_win == 0:
-        _add("P2", "商业化扩量与视觉防线固守", f"窗口内升级页曝光 {win_pw} 人 → 发起购买 {win_st} 人 → 真实成交 {win_suc} 笔（0 撤单）",
-             "付费链路与 PPP 定价已验证跑通，保持现有透明计费展示与高转化真实应用 UI 截图不变，聚焦二梯队语种扩量放大漏斗顶层。")
+        _add("P2", "购买成功信号核对", f"窗口内升级页曝光 {win_pw} 人日，发起购买 {win_st} 人日，GA4 成功信号 {win_suc} 次",
+             "先核对订单、退款和新老用户分布，再评估定价效果。")
     elif not actions:
         _add("P2", "常规自然量与转化观测", "当前各渠道指标运行平稳，无异常退单或杂音超标告警",
              "维持现有高权重元数据与真实 UI 截图规范，按周复盘核心词排位与付费墙转化漏斗。")
@@ -410,18 +411,18 @@ def build_attributions_and_aso_plan(
     top10_kws = [k for k in us_keywords if k.get("curr_rank") and k["curr_rank"] <= 10]
     lead_kw = sorted(top10_kws, key=lambda x: (-x["hot"], x["curr_rank"]))[0] if top10_kws else (us_keywords[0] if us_keywords else None)
     freeze_note = (
-        f"（距最近元数据提审 `{recent_meta_push['file']}` 约 {hours_since_push}h，正处商店算法提权红利期，须执行 48~72h 静默冻结保护）。"
-        if recent_meta_push and hours_since_push is not None and hours_since_push <= 96
+        f"（距最近元数据提审 `{recent_meta_push['file']}` 约 {hours_since_push}h，处于提审后观察期，须执行 48~72h 静默冻结保护）。"
+        if recent_meta_push and hours_since_push is not None and hours_since_push <= 72
         else "。"
     )
     if lead_kw and lead_kw.get("curr_rank") and lead_kw["curr_rank"] <= 10:
         hot_note = f"（Hot {lead_kw['hot']}）" if lead_kw["hot"] > 0 else ""
-        attributions.append({"tag": "搜索权重爬坡突破", "detail": f"{cfg.default_region} 核心大词 `{lead_kw['keyword']}`{hot_note}排位达 **#{lead_kw['curr_rank']}** 挺进 Top 10{freeze_note}"})
+        attributions.append({"tag": "搜索排名快照", "detail": f"{cfg.default_region} 核心大词 `{lead_kw['keyword']}`{hot_note}排位达 **#{lead_kw['curr_rank']}** 位于 Top 10{freeze_note}"})
     elif global_serp.get("top10_count", 0) > 0:
-        attributions.append({"tag": "全球多语种头部词盘稳固", "detail": f"实时 SERP 监测显示 **{global_serp['top10_count']}/{global_serp['total_locales']}** 个目标市场稳居搜索前十{freeze_note}"})
+        attributions.append({"tag": "多语种最佳排名覆盖", "detail": f"实时 SERP 监测显示 **{global_serp['top10_count']}/{global_serp['total_locales']}** 个目标市场至少一个受测词进入前十{freeze_note}"})
 
     if ga4_summary["curr_full_day"] != "N/A" and ga4_summary["dau_curr"] > ga4_summary["dau_prev"]:
-        attributions.append({"tag": "自然流量驱动端内爆发", "detail": f"完整日 DAU 从 {ga4_summary['dau_prev']} 人升至 **{ga4_summary['dau_curr']} 人（{ga4_summary['dau_dod_pct']}）**，核心功能事件同步增长，证明新增流量为高意向自然搜索用户。"})
+        attributions.append({"tag": "完整日活跃增长", "detail": f"完整日 DAU 从 {ga4_summary['dau_prev']} 人升至 **{ga4_summary['dau_curr']} 人（{ga4_summary['dau_dod_pct']}）**，需分渠道核对新增与核心行为，不能据此判断流量来源。"})
 
     ft = ga4_summary.get("funnel_timeline", [])
     win_pw, win_st, win_clicks = (sum(x.get(k, 0) for x in ft) for k in ("paywall_users", "purchase_start_users", "purchase_clicks"))
@@ -429,11 +430,13 @@ def build_attributions_and_aso_plan(
 
     if context.get("ppp_pricing_deployed") and ga4_summary["total_purchases_window"] > 0:
         paid_c = [c for c in ga4_summary.get("paid_countries", []) if c.get("country") and c["country"] != "(not set)"]
-        paid_note = ("，出单分布：" + "、".join(f"{c['country']} {c['orders']}笔" for c in paid_c[:5])) if paid_c else ""
+        paid_note = ("，事件分布：" + "、".join(f"{c['country']} {c['orders']}次" for c in paid_c[:5])) if paid_c else ""
         v_note = f"当期撤单 **{v_win} 笔**（历史累计 {v_tot} 笔）" if v_tot > v_win else f"撤单 **{v_win} 笔**"
-        attributions.append({"tag": "PPP 本地化定价转化生效", "detail": f"实施新兴市场 PPP 本地化定价与透明计费展示后，窗口内已录得 **{ga4_summary['total_purchases_window']} 笔真实付费成功**{paid_note}，Play API 核验{v_note}。"})
+        if ga4_summary.get("voided_status") != "ok":
+            v_note = "撤单数据未核实"
+        attributions.append({"tag": "本地定价效果待验证", "detail": f"窗口内 GA4 记录 **{ga4_summary['total_purchases_window']} 次购买成功信号**{paid_note}。{v_note}，须另核订单和退款。"})
     elif win_st > 0 and ga4_summary["total_purchases_window"] == 0:
-        attributions.append({"tag": "付费漏斗末端转化阻断", "detail": f"窗口内累计 **{win_pw} 人**触达升级页、**{win_st} 人**发起购买（{win_clicks} 次点击），但实际成交为 **0 笔**，需重点排查支付成功事件回传、商品状态或地区 PPP 定价门槛摩擦。"})
+        attributions.append({"tag": "购买结果待核查", "detail": f"窗口内累计 **{win_pw} 人日**触达升级页、**{win_st} 人日**发起购买（{win_clicks} 次点击），但未观察到成功事件，需重点排查支付成功事件回传、商品状态或地区 PPP 定价门槛摩擦。"})
 
     if ga4_summary["curr_full_day"] != "N/A" or gcs_data.get("status") == "ok":
         gcs_clause = (
@@ -447,7 +450,7 @@ def build_attributions_and_aso_plan(
     tier2 = [f"{r['flag']} {r['country_cn']} (当前 #{r['best_rank']}，英文杂音率 {r['english_noise_pct']}%)" for r in serp_rows if r["tier"] == "top20"]
     tier3 = [f"{r['flag']} {r['country_cn']} ({r['shift_label']}，Top1 竞品：{r['top1_competitor']})" for r in serp_rows if r["tier"] == "weak"]
     hygiene_alerts = [
-        f"`{r['locale']}` ({r['country_cn']}) 描述英文杂音占比达 {r['english_noise_pct']}%，建议二梯队本土化优化时清理未翻译英文填充词并保持 2.0%~3.0% 母语核心词频"
+        f"`{r['locale']}` ({r['country_cn']}) 描述英文杂音占比达 {r['english_noise_pct']}%，建议二梯队本土化优化时清理未翻译英文填充词并检查核心词是否自然"
         for r in serp_rows if r["english_noise_pct"] >= 12.0 and r["tier"] != "top10"
     ]
     opt_recs = build_optimization_recommendations(cfg, us_keywords, global_serp, ga4_summary, hours_since_push, recent_meta_push["file"] if recent_meta_push else "")
@@ -458,11 +461,11 @@ def build_attributions_and_aso_plan(
     if ga4_summary["curr_full_day"] != "N/A":
         segments.append(f"完整日 DAU 达 {ga4_summary['dau_curr']} 人（{ga4_summary['dau_dod_pct']}）")
     if serp_rows:
-        segments.append(f"{'全球' if len(serp_rows) >= 12 else f'已查 {len(serp_rows)} 语种中'} {global_serp['top10_count']} 国稳居 Top 10")
+        segments.append(f"{'全球' if len(serp_rows) >= 12 else f'已查 {len(serp_rows)} 语种中'} {global_serp['top10_count']} 个市场至少一个词进入 Top 10")
     if ga4_summary["curr_full_day"] != "N/A":
         segments.append(
-            f"已录得 {ga4_summary['total_purchases_window']} 笔真实付费转化（当期 {v_win} 撤单）！" if ga4_summary["total_purchases_window"] > 0
-            else (f"窗口内 {win_st} 人发起购买待突破成交转化。" if win_st > 0 else "当前处于转化漏斗持续观测期。")
+            f"GA4 购买成功信号 {ga4_summary['total_purchases_window']} 次，净成交待核对。" if ga4_summary["total_purchases_window"] > 0
+            else (f"窗口内发起购买 {win_st} 人日，结果待核对。" if win_st > 0 else "当前处于转化漏斗持续观测期。")
         )
     body = ("、".join(segments[:3]) + (f"，{segments[3]}" if len(segments) > 3 else "")) if segments else f"{cfg.project_name} 日常数据分析已完成。"
     executive_headline = body if body.endswith(("。", "！")) else f"{body}。"

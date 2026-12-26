@@ -6,10 +6,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 import termios
 import tty
 from dataclasses import dataclass
@@ -123,7 +125,20 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--skills",
-        help="Comma-separated skill names. 'all' is the default.",
+        help="Comma-separated skill names. Mutually exclusive with --profile.",
+    )
+    parser.add_argument(
+        "--profile",
+        choices=("pinned", "compat", "minimal", "all"),
+        help=(
+            "Named mount profile from wilder-mode/routing.json "
+            "(defaults to 'pinned' on global scope, 'all' on project scope)."
+        ),
+    )
+    parser.add_argument(
+        "--prune",
+        action="store_true",
+        help="Unlink stale or unselected symlinks managed by this source dir only.",
     )
     parser.add_argument(
         "--codex-agents",
@@ -178,6 +193,126 @@ def list_skills(source_dir: Path) -> list[Path]:
         for skill_dir in source_dir.iterdir()
         if skill_dir.is_dir() and (skill_dir / "SKILL.md").is_file()
     )
+
+
+def skill_metadata(skill: Path) -> dict:
+    """Read only top-level scalars, including folded and quoted descriptions."""
+    path = skill / "SKILL.md"
+    parts = re.split(r"^---[ \t]*$", path.read_text(encoding="utf-8-sig"), maxsplit=2, flags=re.M)
+    fields = {}
+    if len(parts) == 3 and not parts[0].strip():
+        for match in re.finditer(r"^(name|description|disable-model-invocation):([^\n]*(?:\n[ \t]+[^\n]*)*)", parts[1], re.M):
+            key, value = match.groups()
+            value = value.strip()
+            if value.startswith((">", "|")):
+                value = value.partition("\n")[2]
+            elif value.startswith('"') and value.endswith('"'):
+                try:
+                    value = json.loads(value)
+                except ValueError:
+                    value = value[1:-1]
+            elif value.startswith("'") and value.endswith("'"):
+                value = value[1:-1].replace("''", "'")
+            fields[key] = " ".join(value.split())
+
+    if not fields.get("description"):
+        print(f"warning: missing skill description in {path}", file=sys.stderr)
+    policy = skill / "agents" / "openai.yaml"
+    explicit = fields.get("disable-model-invocation", "").lower() == "true"
+    if policy.is_file():
+        explicit |= bool(re.search(r"^\s*allow_implicit_invocation:\s*false\b", policy.read_text(encoding="utf-8"), re.M))
+    return {
+        "name": fields.get("name") or skill.name,
+        "path": f"{skill.name}/SKILL.md",
+        "description": fields.get("description", ""),
+        "explicit_only": explicit,
+    }
+
+
+def _classify_from_routing(skill_name: str, routing: dict) -> tuple[str | None, list[str], list[str]]:
+    import fnmatch
+
+    for domain_name, subtrees in (routing.get("domains") or {}).items():
+        for sub_name, cfg in subtrees.items():
+            explicit = cfg.get("skills") or []
+            patterns = cfg.get("patterns") or []
+            if skill_name in explicit or any(fnmatch.fnmatch(skill_name, p) for p in patterns):
+                return (
+                    f"{domain_name}/{sub_name}",
+                    list(cfg.get("requires_platform") or []),
+                    list(cfg.get("keywords") or []),
+                )
+    return None, [], []
+
+
+def load_routing_config(skills: list[Path]) -> dict:
+    mode = next((skill for skill in skills if skill.name == "wilder-mode"), None)
+    if mode is None:
+        return {}
+    routing_path = mode / "routing.json"
+    if not routing_path.is_file():
+        return {}
+    try:
+        return json.loads(routing_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"warning: invalid routing.json at {routing_path}: {exc}", file=sys.stderr)
+        return {}
+
+
+def resolve_profile_skills(profile: str, routing: dict, skills: list[Path]) -> list[Path]:
+    if profile == "all":
+        return skills
+    by_name = {skill.name: skill for skill in skills}
+    if profile == "minimal":
+        names = ["wilder-mode"]
+    elif profile == "pinned":
+        names = list(routing.get("pinned_global") or ["wilder-mode"])
+    elif profile == "compat":
+        names = list(dict.fromkeys([*(routing.get("pinned_global") or ["wilder-mode"]), *(routing.get("compat_extra") or [])]))
+    else:
+        raise ValueError(f"unsupported profile '{profile}'")
+    missing = [n for n in names if n not in by_name]
+    if missing:
+        print(f"warning: profile '{profile}' references missing skills: {', '.join(missing)}", file=sys.stderr)
+    return [by_name[n] for n in dict.fromkeys(names) if n in by_name]
+
+
+def refresh_skill_index(skills: list[Path], dry_run: bool) -> None:
+    mode = next((skill for skill in skills if skill.name == "wilder-mode"), None)
+    if mode is None or mode.is_symlink():
+        return
+    routing = load_routing_config(skills)
+    pinned_set = set(routing.get("pinned_global") or [])
+    index = mode / "skills-index.json"
+    entries = []
+    unclassified = []
+    for skill in skills:
+        meta = skill_metadata(skill)
+        if routing:
+            dom, req_plat, tags = _classify_from_routing(meta["name"], routing)
+            if dom is None:
+                unclassified.append(meta["name"])
+            meta.update(
+                {
+                    "domain": dom or "",
+                    "tags": tags,
+                    "requires_platform": req_plat,
+                    "has_scripts": (skill / "scripts").is_dir(),
+                    "owner": "wilder" if meta["name"].startswith("wilder-") else "community",
+                    "pinned": meta["name"] in pinned_set,
+                }
+            )
+        entries.append(meta)
+    if unclassified:
+        print(f"warning: {len(unclassified)} unclassified skills in routing.json: {', '.join(unclassified)}", file=sys.stderr)
+    data = json.dumps(entries, ensure_ascii=False, indent=2) + "\n"
+    print(f"[wilder-mode] {len(entries)} skills, {'preview' if dry_run else 'index'}: {index}")
+    if dry_run or (index.is_file() and index.read_text(encoding="utf-8") == data):
+        return
+    with tempfile.TemporaryDirectory(dir=mode) as directory:
+        temporary = Path(directory) / index.name
+        temporary.write_text(data, encoding="utf-8")
+        temporary.replace(index)
 
 
 def list_codex_agent_configs(source_dir: Path) -> list[Path]:
@@ -514,6 +649,46 @@ def reset_agent_skills(
     return results
 
 
+def prune_unselected_managed_links(
+    targets: list[tuple[str, Path]],
+    source_dir: Path,
+    keep_names: set[str],
+    dry_run: bool,
+) -> list[LinkResult]:
+    """Remove only symlinks pointing into source_dir that are unselected or broken."""
+    results: list[LinkResult] = []
+    source_resolved = source_dir.resolve()
+
+    for agent, agent_skills_dir in targets:
+        if not agent_skills_dir.is_dir():
+            continue
+        for entry in sorted(agent_skills_dir.iterdir()):
+            if not entry.is_symlink():
+                continue
+            raw_dest = symlink_target(entry)
+            resolved_dest = raw_dest.resolve(strict=False)
+            try:
+                is_managed = resolved_dest.is_relative_to(source_resolved) or raw_dest.is_relative_to(source_dir)
+            except ValueError:
+                is_managed = False
+            if not is_managed:
+                continue
+            is_broken = not resolved_dest.exists()
+            if entry.name in keep_names and not is_broken:
+                continue
+            reason = "broken managed link" if is_broken else "unselected managed link"
+            try:
+                if dry_run:
+                    msg = f"would prune ({reason})"
+                else:
+                    entry.unlink()
+                    msg = f"pruned ({reason})"
+                results.append(LinkResult(agent=agent, skill=entry.name, status="ok", message=msg))
+            except OSError as exc:
+                results.append(LinkResult(agent=agent, skill=entry.name, status="error", message=str(exc)))
+    return results
+
+
 def reset_removed_skills(
     targets: list[tuple[str, Path]],
     source_dir: Path,
@@ -703,6 +878,8 @@ def main() -> int:
             raise ValueError("--reset and --install-superpowers cannot be used together")
         if args.codex_agents is not None and args.no_codex_agents:
             raise ValueError("--codex-agents and --no-codex-agents cannot be used together")
+        if args.skills is not None and args.profile is not None:
+            raise ValueError("--skills and --profile cannot be used together")
         if not sys.argv[1:] and sys.stdin.isatty() and sys.stdout.isatty():
             scope, reset = prompt_scope()
         else:
@@ -722,10 +899,16 @@ def main() -> int:
             raise ValueError("--install-superpowers and --codex-agents require Codex")
 
         skill_targets = [] if config_only else resolve_skill_targets(project_root, agents, scope)
+        all_skills = []
         selected_skills = []
         if skill_targets:
-            raw_skills = args.skills if args.skills is not None else "all"
-            selected_skills = resolve_skills(raw_skills, list_skills(source_dir))
+            all_skills = list_skills(source_dir)
+            if args.skills is not None:
+                selected_skills = resolve_skills(args.skills, all_skills)
+            else:
+                routing = load_routing_config(all_skills)
+                active_profile = args.profile or ("pinned" if scope == "global" and routing else "all")
+                selected_skills = resolve_profile_skills(active_profile, routing, all_skills)
 
         if args.codex_agents is not None:
             selected_codex_agent_configs = resolve_codex_agent_configs(
@@ -740,7 +923,7 @@ def main() -> int:
             ("codex-agent", config, project_root / ".codex" / "agents" / config.name)
             for config in selected_codex_agent_configs
         ]
-        file_links.extend(resolve_antigravity_rule_links(skill_targets, selected_skills, agents))
+        file_links.extend(resolve_antigravity_rule_links(skill_targets, all_skills, agents))
         results: list[LinkResult] = []
         if reset:
             results.extend(
@@ -767,10 +950,20 @@ def main() -> int:
                 elif not confirm_overwrite(conflicts):
                     return 130
             if selected_skills:
+                refresh_skill_index(all_skills, args.dry_run)
                 results.extend(
                     link_agent_skills(
                         targets=skill_targets,
                         skills=selected_skills,
+                        dry_run=args.dry_run,
+                    )
+                )
+            if args.prune and skill_targets:
+                results.extend(
+                    prune_unselected_managed_links(
+                        targets=skill_targets,
+                        source_dir=source_dir,
+                        keep_names={skill.name for skill in selected_skills},
                         dry_run=args.dry_run,
                     )
                 )
@@ -779,7 +972,7 @@ def main() -> int:
     except KeyboardInterrupt:
         print("\nCanceled.", file=sys.stderr)
         return 130
-    except (FileNotFoundError, ValueError) as exc:
+    except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 

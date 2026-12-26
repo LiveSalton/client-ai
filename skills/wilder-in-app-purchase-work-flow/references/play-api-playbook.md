@@ -42,7 +42,8 @@ result = service.monetization().convertRegionPrices(
 
 1. **读取与明确范围。** 核对应用、商品/基础方案/购买选项/优惠 ID、税类、批准 USD 金额、目标地区、存量订阅影响及本次写入授权。分页读取相关资源，保存更新前快照。仅更新 Skill 时不读取凭据、不联网查询私人商品、不写线上价格。
 2. **官方换算。** 对每个不同 USD 金额和税类组合调用一次转换，保存请求、完整响应、时间及实际地区数量。标准价与优惠价如需分别换算，应各有真实依据；不凭空生成划线原价。
-3. **形成请求计划。** 订阅映射目标 `basePlans[].regionalConfigs[].price`，一次性商品映射指定 `purchaseOptions[].regionalDetails[].price`；优惠按其真实类型及当前 API 字段处理，不把所有优惠都转为某个固定折扣。对其他地区价格按相应资源模型映射。保留可用状态、未涉及地区和无关字段，核对 updateMask 与地区版本要求。
+3. **形成请求计划。** 订阅映射目标 `basePlans[].regionalConfigs[].price`，一次性商品映射指定 `purchaseOptions[].regionalDetails[].price`；优惠按其真实类型及当前 API 字段处理，不把所有优惠都转为某个固定折扣。若客户端通过同商品下的原价参照基础方案（如 `monthly-standard` / `yearly-standard` 与 `monthly` / `yearly` 成对配置）展示真实划线原价与折扣率，须先核对并同步转换/创建/激活对应参照方案，避免只配实售价导致页面隐藏划线价。对其他地区价格按相应资源模型映射。保留可用状态、未涉及地区和无关字段，核对 updateMask 与地区版本要求。
+   - **首次创建一次性商品（`oneTimeProducts`）前置检查**：若历史线上包体未声明 `<uses-permission android:name="com.android.vending.BILLING" />`，Play Developer API 创建一次性商品会返回 `HTTP 400 INVALID_ARGUMENT: Can't create product. To fix, request billing permission.`；此时须先将含 `BILLING` 权限的新版 APK/AAB 上传至任意测试轨道（含内部测试），再执行一次性商品创建与激活。
 4. **全范围预检。** 输出所有目标地区的新旧币种、完整 Money 金额、税额、差额和更新/跳过理由，附返回数、目标数、缺失数。仅本地计划不等于 Google 服务端验证。另行批准的地区覆盖价必须显式记录来源和差异，不能悄悄恢复旧 21 国矩阵。
 5. **获授权后写入。** 提交经核对的最小请求，多商品/方案请求不是整体原子事务。保存逐项结果，部分失败停止盲目重试；先回读确认成功范围，只重试尚未达到批准目标的项；补偿须在已有授权范围内。读回失败或结果不确定时保持未确认，不宣告失败或成功。转换成功不意味着任何商品已改价。
 6. **回读及端上核对。** 对所有涉及资源（含优惠）重新读取，逐地区逐字段比对批准目标；保留数量、状态及不一致项，不仅保存 JSON 就宣布通过。Google Play 配置、客户端 SDK 实际报价、支付/权益结果分别验收；旧订阅是否迁价另按专项范围执行。

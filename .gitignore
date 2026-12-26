@@ -8,6 +8,11 @@ __MACOSX/
 client-ai*.zip
 
 # Generated caches
+/skills/wilder-mode/skills-index.json
 __pycache__/
 *.py[cod]
 .idea/caches/
+
+# Local private API tokens (never commit)
+*.token
+.asoworld.token

@@ -10,7 +10,7 @@
 
 ## 2. 生成可筛选的审查页
 
-月订阅、年订阅、永久买断三档可直接粘贴 [24 列表头](../assets/pricing-review-columns.tsv)。已有约定工作表名称和列序时按项目约定，例如在原工作簿更新或新增 `v2.0`。其他购买周期替换对应的成对价格列，并保留序号和列名的唯一性。
+月订阅、年订阅、永久买断三档直接对照双 Sheet 完整实战 Demo [global-pricing-review.template.xlsx](../assets/global-pricing-review.template.xlsx)（源自 USB Camera 真实双端 192 区定价与消费分档表：含 `分档汇总` + `v2.0` 完整样式、第 5 行可调折扣率 `59.9% / 69.9% / 79.9%`、冻结窗格、筛选、表尾固定汇率区、原始数值区及 `INDEX/MATCH` 联动公式），可直接按该 Demo 复刻结构，或在用户确认后直接复用其消费分档与报价体系，亦可用 `scripts/generate_pricing_workbook.py` 注入官方 `convertRegionPrices` 快照批量生成；表头亦可核对 [24 列表头](../assets/pricing-review-columns.tsv)。已有约定工作表名称和列序时按项目约定，例如在原工作簿更新或新增 `v2.0`。其他购买周期替换对应的成对价格列，并保留序号和列名的唯一性。
 
 | 区域 | 内容与格式 |
 | --- | --- |

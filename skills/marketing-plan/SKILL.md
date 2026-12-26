@@ -1,8 +1,8 @@
 ---
 name: marketing-plan
-description: When the user needs a comprehensive marketing plan for a client, a company they advise, or their own product. Also use when the user mentions "marketing plan," "growth plan," "GTM plan," "go-to-market plan," "AARRR plan," "90-day marketing plan," "12-month marketing roadmap," "fractional CMO plan," or "fCMO plan." Generates an exhaustive 13-section plan structured by AARRR (Acquisition, Activation, Retention, Referral, Revenue), customized to the client's current budget, team, and stage, mapped to future funding milestones, cross-referenced with the 139-idea marketing-ideas library and an embedded 17-section current-state audit rubric, with a full marketing operations stack showing which skills and MCP/API integrations execute each part. Outputs a Notion-paste-ready markdown document. For positioning and ICP context before planning, see product-marketing. For stage-specific deep work, see onboarding, signup, emails, referrals, pricing.
+description: "When the user wants a full marketing or go-to-market plan for a client, an advised company, or their own product, or asks how to sequence or prioritize several initiatives with a fixed team and budget: channels, budget, team, goals across AARRR, market sizing. For positioning first, see product-marketing. For ideas only, see marketing-ideas."
 metadata:
-  version: 1.1.1
+  version: 1.2.8
 ---
 
 # Marketing Plan
@@ -36,13 +36,15 @@ Examples:
 
 On invocation, the skill reads `~/marketing-plans/{client-slug}/progress.md` and resumes based on the state machine documented in `references/methodology.md` Step 1.1.2 (fresh → INIT → REVIEW → FINALIZE → finalized). Finalized plans are never silently overwritten — the user is asked whether to revise as v{N+1}, start fresh, or re-open a section.
 
+**Path safety.** Build `{client-slug}` only by slugifying the client name to lowercase `[a-z0-9-]` (strip everything else); reject `..`, `/`, and absolute paths, and never read or write outside `~/marketing-plans/`. On a shared machine this keeps one client's plan — and their data — from leaking into another client's context.
+
 ## The three phases
 
 The full workflow lives in `references/methodology.md`. Quick summary:
 
 ### Phase 1 — INIT (research + intake)
 
-Read all available materials about the client. Pull data from any wired tools (Ahrefs, GA4 MCP, Stripe MCP, etc.). Conduct structured intake covering: client overview, ICP, current funnel state, funding state, team composition, marketing budget, channels currently active, what's already been done, what's in-flight, what's stuck, tooling stack. Save to `research.md`.
+Read all available materials about the client. Pull SEO, analytics, and billing data through whatever tools are connected, such as an Ahrefs, GA4, or Stripe MCP server, or an export the client provides. Check which are available; don't assume any is connected. Conduct structured intake covering: client overview, ICP, current funnel state, funding state, team composition, marketing budget, channels currently active, what's already been done, what's in-flight, what's stuck, tooling stack. Save to `research.md`.
 
 Use the embedded 17-section current-state rubric (`references/current-state-rubric.md`) as your scoring lens for Section 3 — score each section 0–5 against available materials.
 
@@ -60,7 +62,7 @@ Save each confirmed section to the progress file as you go. The skill is resumab
 
 Compile all 13 sections into `final_plan.md`. Run a verification pass: confirm cross-references (marketing-ideas idea numbers, related skills, MCP integrations) are accurate; check for machine-specific paths that shouldn't ship; ensure the brand voice matches what was captured in the strategic frame.
 
-Optionally offer to publish to a shared GitHub repo (e.g., `{client-org}/{client-context}/marketing/plan.md`) if the user wants to share it with the team.
+Optionally offer to publish to a **private GitHub repo** (e.g., `{client-org}/{client-context}/marketing/plan.md`), only with explicit client authorization to share this plan with that repo's members. Plans contain confidential budgets, metrics, and funding details. Before cloning, copying, committing, or pushing, verify private visibility and confirm client authorization; if either is missing or cannot be verified, keep the plan local and explain the blocker.
 
 ## The 13-section plan structure
 
@@ -94,6 +96,25 @@ Full primer in `references/aarrr-framework.md`. Quick rule:
 
 Brand and content are **cross-cutting**, not their own AARRR stage — they serve every stage.
 
+When the plan defines stage metrics, every rate divides matching closed
+windows: an activation rate counts only cohorts whose observation window has
+ended (a trial still inside its window is pending, not failed — keep it out of
+the denominator and label it pending).
+
+When the request fixes the shape of an allocation (exactly three channels, a
+stated total), the allocation is exactly those lines summing to exactly that
+total. Carve the experimental layer inside a channel's line and name it in
+the rationale ("$800 of the $5,000 paid-social line is held for creative
+tests"). A separate reserve row makes the channels sum to less than the total.
+This takes precedence over adding an experimental budget "on top" (below),
+which applies when the total is yours to set.
+
+When the request supplies a positioning line, quote it once in full and reuse
+its own words in each channel's message. A paraphrase that drops its terms
+reads as a different positioning; an angle that departs from it on purpose is
+labeled as the challenger. Every roadmap phase, the last included, names what
+ships and what it depends on.
+
 ## Marketing as investing — the north-star framing
 
 AARRR gives the plan its *structure*. This gives it its *spine*. Every plan should read as if written by someone who believes the following — and the exec summary and strategic frame should reflect it.
@@ -119,6 +140,8 @@ Before planning *how* to market, sanity-check *what* is being marketed. Score th
 | **Small problem** | Weakest — hard to justify attention or spend | Habit-forming but easy to churn on price; needs strong retention |
 
 Use it as a **strategic gate in Section 2 (Strategic frame)**: name which quadrant the product sits in. Big-and-frequent problems reward the compounding-portfolio approach most. If the product sits in a weaker quadrant, say so plainly — it constrains realistic CAC, channel mix, and the budget math downstream, and it belongs in Section 13's open decisions rather than being papered over.
+
+When the gate raises "is this market big enough?", size it with `references/market-sizing.md`: TAM/SAM/SOM, four triangulated methods (bottom-up, search-led, competitor-led, channel-led), a 10-factor attractiveness scorecard, and confidence-labeled ranges in place of single precise numbers.
 
 ## The current-state rubric
 
@@ -234,6 +257,27 @@ What separates a good plan from a generic one:
 - Ignoring brand voice — every plan section must respect the client's voice rules
 - Padding the plan with skills/ideas the client doesn't actually need
 - Not acknowledging work the team has already done
+
+**Check and fix before delivering.** After the Phase 3 verification pass, check the compiled draft against every signal and failure mode above, one by one. Copy this into your reply and mark each line:
+
+```
+Quality bar
+- [ ] Every move names its AARRR stage (fix in §4–8)
+- [ ] Recommendations use the client's real budget, team, and channels (fix in §3 and the section that drifted)
+- [ ] 90-day roadmap has an owner on every action (fix in §9)
+- [ ] Funding-stage changes are explained (fix in §10–11)
+- [ ] Ops stack names skills and tools per move (fix in §11)
+- [ ] Idea bank includes skipped ideas with rationale (fix in §12)
+- [ ] Exec summary stands alone (fix in §1)
+- [ ] Open decisions are explicit, including CAC and churn if unknown (fix in §13)
+- [ ] Moves are sequenced, sized to the current team, and specific (fix in §4–9)
+- [ ] No paid budget before the round closes (fix in §8–10)
+- [ ] Brand voice holds in every section (fix against §2)
+- [ ] No padding: every skill and idea serves this client (fix in §11–12)
+- [ ] Past work is acknowledged (fix in §3)
+```
+
+When an item fails, go back to the section named in parentheses, revise it, update `final_plan.md`, and check that item again, plus any section that cites the one you changed. Deliver only when every item passes, or list the ones that can't pass yet (missing client data, for example) as open decisions in §13.
 
 ## Output format
 

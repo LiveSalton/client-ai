@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "max_entries": 25,
+  "habits": [
+    {
+      "id": "h-minimal-diff",
+      "scope": "global",
+      "rule": "Prefer minimal diffs, reuse existing codebase helpers, and avoid unrequested wrappers or dependencies.",
+      "source": "ponytail + recurring operator preference",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "h-dual-store-research",
+      "scope": "growth/market-intelligence",
+      "rule": "Always evaluate both Google Play and App Store in parallel for market research unless the operator explicitly restricts to one store.",
+      "source": "wilder-market-research",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "h-harmonyos-isolation",
+      "scope": "engineering/harmonyos",
+      "rule": "Never select or apply HarmonyOS skills unless HarmonyOS/OpenHarmony is explicitly proven by prompt or project markers.",
+      "source": "agents/codex templates + routing.json hard gate",
+      "last_verified": "2026-12-26"
+    }
+  ]
+}

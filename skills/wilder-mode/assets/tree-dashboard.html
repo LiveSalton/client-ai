@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>client-ai 技能树与使用热度看板</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --surface-muted: #F1F5F9;
+    --surface-tint: #EFF6FF;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --border-brand: #DBEAFE;
+    --ink: #0F172A;
+    --ink-secondary: #334155;
+    --muted: #475569;
+    --subtle: #64748B;
+    --primary: #1E40AF;
+    --primary-hover: #1E3A8A;
+    --primary-soft: #EFF6FF;
+    --accent: #D97706;
+    --accent-soft: #FFFBEB;
+    --accent-border: #FDE68A;
+    --active: #15803D;
+    --active-soft: #F0FDF4;
+    --active-border: #BBF7D0;
+    --recent: #0369A1;
+    --recent-soft: #F0F9FF;
+    --recent-border: #BAE6FD;
+    --dormant: #B45309;
+    --dormant-soft: #FFFBEB;
+    --dormant-border: #FDE68A;
+    --never: #475569;
+    --never-soft: #F1F5F9;
+    --never-border: #CBD5E1;
+    --danger: #DC2626;
+    --danger-soft: #FEF2F2;
+    --danger-border: #FECACA;
+    --guard: #6D28D9;
+    --guard-soft: #F5F3FF;
+    --guard-border: #DDD6FE;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --header-offset: 68px;
+    --radius: 8px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-bar: 0 -4px 16px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: calc(var(--header-offset) + 20px); }
+  body {
+    margin: 0;
+    font: 14px/1.55 var(--font-sans);
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 8px;
+    z-index: 100;
+    background: var(--primary);
+    color: #FFFFFF;
+    padding: 8px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .skip-link:focus { left: 16px; }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .topbar-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .brand .meta {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    border: 1px solid var(--border-brand);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .primary-tabs-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .primary-tabs {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .primary-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    appearance: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font: 600 13.5px/1.2 var(--font-sans);
+    padding: 13px 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+  }
+  .tab-btn:hover { color: var(--ink); background: var(--bg); }
+  .tab-btn[aria-selected="true"] {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+  }
+  .tab-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .tab-btn[aria-selected="true"] .tab-count {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  main {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px 24px 120px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .kpi-card .val {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .kpi-card .lbl {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .kpi-card.is-active .val { color: var(--active); }
+  .kpi-card.is-recent .val { color: var(--recent); }
+  .kpi-card.is-dormant .val { color: var(--dormant); }
+  .kpi-card.is-pinned .val { color: var(--accent); }
+  .kpi-card.is-danger .val { color: var(--danger); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .card + .card { margin-top: 16px; }
+  .card-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .card-head h2 {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-head .hint {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .sub-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px 18px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .sub-tab-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-secondary);
+    font: 500 12.5px/1.2 var(--font-sans);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 150ms ease;
+  }
+  .sub-tab-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+  .sub-tab-btn[aria-selected="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+  .sub-tab-btn[aria-selected="true"] .tab-count {
+    background: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+  }
+
+  .context-banner {
+    padding: 12px 18px;
+    background: var(--primary-soft);
+    border-bottom: 1px solid var(--border-brand);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .context-banner .title-line {
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .context-banner .title-line strong { color: var(--primary-hover); }
+  .context-banner .stats-line {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .toolbar {
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--surface);
+  }
+  .toolbar-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .search-wrap {
+    position: relative;
+    flex: 1 1 260px;
+    min-width: 220px;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--subtle);
+    pointer-events: none;
+  }
+  input[type="search"] {
+    width: 100%;
+    padding: 8px 12px 8px 34px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    font: 13px var(--font-sans);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  input[type="search"]:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14);
+  }
+  select {
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    font: 13px var(--font-sans);
+    cursor: pointer;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .chip {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font: 500 12px/1.2 var(--font-sans);
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 150ms ease;
+  }
+  .chip:hover { border-color: var(--border-strong); color: var(--ink); }
+  .chip[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font: 500 12.5px/1.2 var(--font-sans);
+    padding: 7px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .btn:hover { background: var(--surface-muted); border-color: #94A3B8; }
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn-link {
+    appearance: none;
+    border: 1px solid var(--border-brand);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font: 600 12px/1.2 var(--font-sans);
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-link:hover { background: #DBEAFE; }
+
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--ink-secondary);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #F8FAFC; }
+  td.col-check, th.col-check { width: 40px; text-align: center; padding-left: 12px; padding-right: 6px; }
+  input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; }
+  .skill-id {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    word-break: break-word;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 5px;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    line-height: 1.3;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .tag.pinned { background: var(--accent-soft); border-color: var(--accent-border); color: var(--dormant); }
+  .tag.prune { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+  .tag.guard { background: var(--guard-soft); border-color: var(--guard-border); color: var(--guard); }
+  .tag.role { background: var(--primary-soft); border-color: var(--border-brand); color: var(--primary); }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .badge.active { background: var(--active-soft); border-color: var(--active-border); color: var(--active); }
+  .badge.recent { background: var(--recent-soft); border-color: var(--recent-border); color: var(--recent); }
+  .badge.dormant { background: var(--dormant-soft); border-color: var(--dormant-border); color: var(--dormant); }
+  .badge.never { background: var(--never-soft); border-color: var(--never-border); color: var(--never); }
+
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sub-num { font-size: 11px; color: var(--subtle); display: block; margin-top: 2px; }
+  .desc-text {
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+    max-width: 480px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .progress {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 124px;
+  }
+  .bar {
+    width: 72px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .bar > span { display: block; height: 100%; background: var(--primary); }
+  .bar.high > span { background: var(--active); }
+  .bar.low > span { background: var(--accent); }
+
+  .drawer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    background: var(--surface);
+    border-top: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-bar);
+    padding: 12px 24px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+  }
+  .drawer.show { display: flex; }
+  .drawer .sel-label { font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .drawer code {
+    flex: 1;
+    min-width: 0;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--primary-hover);
+    font: 12px var(--font-mono);
+    padding: 7px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    overflow-x: auto;
+  }
+  .empty {
+    padding: 48px 20px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .result-count {
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    margin-left: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+  @media (max-width: 820px) {
+    .topbar-inner, .primary-tabs, main, .drawer { padding-left: 14px; padding-right: 14px; }
+    .status-chip { display: none; }
+    .drawer { flex-wrap: wrap; }
+    .drawer code { order: 3; flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到主内容</a>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          <path d="M6.5 10v5.5a2 2 0 0 0 2 2H14"></path>
+        </svg>
+      </div>
+      <div>
+        <h1>client-ai 技能树与使用热度看板</h1>
+        <div class="meta" id="subtitle"></div>
+      </div>
+    </div>
+    <div class="status-chip" title="不会自动修改或删除任何技能文件">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      </svg>
+      只读统计 · 零对话原文
+    </div>
+  </div>
+</header>
+
+<nav class="primary-tabs-wrap" aria-label="技能域导航">
+  <div class="primary-tabs" role="tablist" id="primaryTabs"></div>
+</nav>
+
+<main id="main-content" tabindex="-1">
+  <section class="kpi-grid" id="kpis" aria-label="关键统计指标"></section>
+  <section id="tabPanel" role="tabpanel"></section>
+</main>
+
+<div class="drawer" id="drawer" role="region" aria-label="归档命令栏">
+  <span class="sel-label" id="selCount">已选 0</span>
+  <code id="archiveCmd"></code>
+  <button class="btn btn-primary" id="copyBtn" type="button">复制安全归档命令</button>
+  <button class="btn" id="clearBtn" type="button">清空</button>
+</div>
+
+<script id="audit-data" type="application/json">__AUDIT_DATA_JSON__</script>
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById("audit-data").textContent);
+
+  const DOMAIN_META = {
+    core: { label: "Core 核心流程", desc: "总管家调度、需求到交付生命周期、工程原则卡" },
+    engineering: { label: "Engineering 研发工程", desc: "架构设计、代码评审、Flutter/Android/iOS/HarmonyOS" },
+    design: { label: "Design 设计动效", desc: "设计系统、DESIGN.md、像素级复刻与交互动效" },
+    growth: { label: "Growth 市场增长", desc: "双端市场调研、ASO、内购商业化、买量与 SEO" },
+  };
+  const DOMAIN_ORDER = ["core", "engineering", "design", "growth"];
+  const SUBTREE_CN = {
+    "core/orchestration": "总管家、多代理编排与技能治理",
+    "core/flow-lifecycle": "需求澄清、拆解、实现、交接与复盘",
+    "core/principles": "底层工程原则卡（仅点名触发）",
+    "engineering/architecture-design": "系统架构、领域建模与多方案设计",
+    "engineering/code-quality-review": "代码评审、TDD、调试、反臃肿与测试",
+    "engineering/flutter-dart": "Flutter / Dart 细分库与工程实践（多为备查）",
+    "engineering/android": "Android 调试、性能优化与打包发布",
+    "engineering/ios": "iOS / Swift 调试与双端日志",
+    "engineering/harmonyos": "鸿蒙 / ArkUI（已硬隔离，非鸿蒙禁用）",
+    "design/systems-tokens": "设计系统、DESIGN.md 与像素级 UI 复刻",
+    "design/stitch-motion": "Stitch 联动与交互动效",
+    "growth/market-intelligence": "立项前双端市场调研与竞品拆解",
+    "growth/aso-store-release": "商店日常查数、ASO、评论回复与上架合规",
+    "growth/monetization-retention": "内购支付、付费墙、定价、GA4 漏斗与 A/B 测试",
+    "growth/acquisition-seo-content": "买量广告、SEO、邮件/社媒/PR 文案（Web/SaaS 为主）",
+  };
+  const STATUS_LABEL = { active: "活跃", recent: "近期", dormant: "沉睡", never: "从未用过" };
+  const FILTER_DEFS = [
+    ["all", "全部"],
+    ["active", "活跃"],
+    ["recent", "近期"],
+    ["dormant", "沉睡"],
+    ["never", "从未用过"],
+    ["pinned", "常驻"],
+    ["prune", "建议审阅清理"],
+    ["agent", "角色绑定"],
+  ];
+
+  const ICONS = {
+    search: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>`,
+    grid: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>`,
+    award: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.6 5.8 21 7 14 2 9.3 9 8.5Z"></path></svg>`,
+    layers: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>`,
+  };
+
+  let activeTab = "overview";
+  let activeSubtree = "all";
+  let activeFilter = "all";
+  let sortMode = "sessions";
+  let query = "";
+  const selected = new Set();
+
+  const esc = (str) => String(str).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+  // Header metadata & KPI cards
+  document.getElementById("subtitle").textContent =
+    `更新于 ${DATA.generated_at} · 活跃 ≤${DATA.active_days} 天 · 沉睡 >${DATA.dormant_days} 天 · 数据源: Antigravity ${DATA.sources.antigravity_files} + Codex ${DATA.sources.codex_files} 会话 + 遥测 ${DATA.sources.telemetry_events} 条`;
+
+  const s = DATA.summary;
+  const kpiDefs = [
+    ["总技能数", s.total, ""],
+    ["曾使用", s.used, "is-active"],
+    ["活跃", s.active, "is-active"],
+    ["近期使用", s.recent, "is-recent"],
+    ["沉睡", s.dormant, "is-dormant"],
+    ["从未用过", s.never, ""],
+    ["桌面常驻", s.pinned, "is-pinned"],
+    ["待审清理", s.prune_candidates, "is-danger"],
+  ];
+  document.getElementById("kpis").innerHTML = kpiDefs
+    .map(([l, v, cls]) => `<div class="kpi-card ${cls}"><div class="val">${v}</div><div class="lbl">${l}</div></div>`).join("");
+
+  // Pre-group by domain and subtree
+  const grouped = {};
+  for (const sk of DATA.skills) {
+    const [d, sub] = (sk.domain || "unclassified/other").split("/");
+    grouped[d] = grouped[d] || {};
+    grouped[d][sub] = grouped[d][sub] || [];
+    grouped[d][sub].push(sk);
+  }
+  const domainKeys = [...DOMAIN_ORDER.filter((d) => grouped[d]), ...Object.keys(grouped).filter((d) => !DOMAIN_ORDER.includes(d))];
+
+  function matchSkill(sk) {
+    if (activeFilter === "active" && sk.status !== "active") return false;
+    if (activeFilter === "recent" && sk.status !== "recent") return false;
+    if (activeFilter === "dormant" && sk.status !== "dormant") return false;
+    if (activeFilter === "never" && sk.status !== "never") return false;
+    if (activeFilter === "pinned" && !sk.pinned) return false;
+    if (activeFilter === "prune" && !sk.prune_candidate) return false;
+    if (activeFilter === "agent" && sk.agent_roles.length === 0) return false;
+    if (query) {
+      const hay = `${sk.name} ${sk.domain} ${SUBTREE_CN[sk.domain] || ""} ${sk.summary_zh || ""} ${sk.description} ${sk.agent_roles.join(" ")}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  }
+
+  function sortSkills(list) {
+    const copy = [...list];
+    if (sortMode === "name") return copy.sort((a, b) => a.name.localeCompare(b.name));
+    if (sortMode === "recent") return copy.sort((a, b) => (b.last_used || "").localeCompare(a.last_used || "") || b.sessions - a.sessions);
+    return copy.sort((a, b) => b.sessions - a.sessions || a.name.localeCompare(b.name));
+  }
+
+  function renderPrimaryTabs() {
+    const nav = document.getElementById("primaryTabs");
+    const defs = [
+      { id: "overview", label: "总览", count: null },
+      ...domainKeys.map((d) => ({
+        id: d,
+        label: (DOMAIN_META[d] && DOMAIN_META[d].label) || d,
+        count: Object.values(grouped[d]).reduce((acc, arr) => acc + arr.length, 0),
+      })),
+      { id: "all", label: "全部技能", count: DATA.skills.length },
+    ];
+    nav.innerHTML = defs.map((t) => {
+      const sel = activeTab === t.id;
+      const cnt = t.count === null ? "" : `<span class="tab-count">${t.count}</span>`;
+      return `<button class="tab-btn" type="button" role="tab" id="tab-${esc(t.id)}" aria-selected="${sel}" tabindex="${sel ? 0 : -1}" data-tab="${esc(t.id)}">${esc(t.label)}${cnt}</button>`;
+    }).join("");
+
+    const btns = [...nav.querySelectorAll('[role="tab"]')];
+    btns.forEach((btn, idx) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      btn.addEventListener("keydown", (e) => {
+        let next = idx;
+        if (e.key === "ArrowRight") next = (idx + 1) % btns.length;
+        else if (e.key === "ArrowLeft") next = (idx - 1 + btns.length) % btns.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = btns.length - 1;
+        else return;
+        e.preventDefault();
+        switchTab(btns[next].dataset.tab);
+        document.getElementById(`tab-${btns[next].dataset.tab}`)?.focus();
+      });
+    });
+  }
+
+  function switchTab(tabId, subtree = "all") {
+    activeTab = tabId;
+    activeSubtree = subtree;
+    renderPrimaryTabs();
+    renderPanel();
+  }
+
+  function updateDrawer() {
+    const drawer = document.getElementById("drawer");
+    if (!selected.size) { drawer.classList.remove("show"); return; }
+    drawer.classList.add("show");
+    document.getElementById("selCount").textContent = `已选 ${selected.size} 个技能`;
+    const list = [...selected].sort();
+    const cmd = `mkdir -p "${DATA.repo_root}/vendor/archived-skills" && ` +
+      list.map((n) => `git -C "${DATA.repo_root}" mv "skills/${n}" "vendor/archived-skills/${n}"`).join(" && ");
+    document.getElementById("archiveCmd").textContent = cmd;
+  }
+
+  function renderOverview() {
+    let matrixRows = "";
+    for (const d of domainKeys) {
+      const subs = Object.entries(grouped[d]).sort((a, b) => a[0].localeCompare(b[0]));
+      for (const [sub, items] of subs) {
+        const key = `${d}/${sub}`;
+        const used = items.filter((x) => x.sessions > 0).length;
+        const prune = items.filter((x) => x.prune_candidate).length;
+        const pct = items.length ? Math.round((used / items.length) * 100) : 0;
+        const barCls = pct >= 70 ? "high" : (pct < 30 ? "low" : "");
+        matrixRows += `<tr>
+          <td><span class="tag">${esc(d)}</span></td>
+          <td><span class="skill-id">${esc(sub)}</span></td>
+          <td style="color:var(--ink-secondary)">${esc(SUBTREE_CN[key] || "—")}</td>
+          <td class="num">${used} / ${items.length}</td>
+          <td><div class="progress"><div class="bar ${barCls}"><span style="width:${pct}%"></span></div><span class="num" style="font-size:12px">${pct}%</span></div></td>
+          <td class="num" style="color:${prune ? "var(--danger)" : "var(--subtle)"};font-weight:${prune ? 600 : 400}">${prune}</td>
+          <td><button class="btn-link" type="button" data-jump-domain="${esc(d)}" data-jump-sub="${esc(sub)}">查看</button></td>
+        </tr>`;
+      }
+    }
+
+    const top = [...DATA.skills].filter((x) => x.sessions > 0).sort((a, b) => b.sessions - a.sessions || a.name.localeCompare(b.name)).slice(0, 15);
+    const topRows = top.map((sk, i) => `<tr>
+      <td class="num" style="color:var(--subtle)">#${i + 1}</td>
+      <td><div class="skill-id">${esc(sk.name)}</div><div class="tags">${sk.pinned ? `<span class="tag pinned">常驻</span>` : ""}${sk.agent_roles.map((r) => `<span class="tag role">${esc(r)}</span>`).join("")}</div></td>
+      <td><span class="tag">${esc(sk.domain)}</span></td>
+      <td><span class="badge ${sk.status}">${STATUS_LABEL[sk.status]}</span></td>
+      <td class="num"><strong>${sk.sessions}</strong><span class="sub-num">AG:${sk.antigravity_sessions} · CX:${sk.codex_sessions}</span></td>
+      <td class="num">${sk.last_used || "—"}</td>
+    </tr>`).join("");
+
+    return `
+      <div class="card">
+        <div class="card-head">
+          <h2>${ICONS.grid} 技能域与子树总览矩阵（15 个分支）</h2>
+          <span class="hint">点击右侧「查看」直达对应 Tab 与子树明细</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>大域</th><th>子树</th><th>用途说明</th><th>已用 / 总数</th><th>覆盖率</th><th>待审清理</th><th>操作</th></tr></thead>
+            <tbody>${matrixRows}</tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>${ICONS.award} Top 15 高频使用技能</h2>
+          <span class="hint">按 Antigravity 与 Codex 去重会话数排序</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>排名</th><th>技能标识</th><th>所属路径</th><th>状态</th><th>会话数</th><th>最近使用</th></tr></thead>
+            <tbody>${topRows}</tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  function renderSkillTable(baseSkills, isAllView) {
+    const filtered = sortSkills(baseSkills.filter(matchSkill));
+    const chipsHtml = FILTER_DEFS.map(([id, label]) =>
+      `<button class="chip" type="button" aria-pressed="${activeFilter === id}" data-filter="${id}">${label}</button>`
+    ).join("");
+
+    const rowsHtml = filtered.map((sk) => {
+      const tags = [];
+      if (sk.pinned) tags.push(`<span class="tag pinned">常驻</span>`);
+      if (sk.explicit_only) tags.push(`<span class="tag">显式调用</span>`);
+      for (const r of sk.agent_roles) tags.push(`<span class="tag role">角色:${esc(r)}</span>`);
+      if (sk.requires_platform.length) tags.push(`<span class="tag guard">限定:${esc(sk.requires_platform.join(","))}</span>`);
+      if (sk.project_scoped) tags.push(`<span class="tag guard">项目专属</span>`);
+      if (sk.prune_candidate) tags.push(`<span class="tag prune">待审清理</span>`);
+      const checked = selected.has(sk.name) ? "checked" : "";
+      const tel = sk.telemetry_hits ? ` · 路由:${sk.telemetry_hits}` : "";
+      return `<tr>
+        <td class="col-check"><input type="checkbox" aria-label="选择 ${esc(sk.name)}" data-skill="${esc(sk.name)}" ${checked}></td>
+        <td><div class="skill-id">${esc(sk.name)}</div><div class="tags">${tags.join("")}</div></td>
+        ${isAllView ? `<td><span class="tag">${esc(sk.domain)}</span></td>` : ""}
+        <td><span class="badge ${sk.status}">${STATUS_LABEL[sk.status]}</span></td>
+        <td class="num"><strong>${sk.sessions}</strong><span class="sub-num">AG:${sk.antigravity_sessions} · CX:${sk.codex_sessions}${esc(tel)}</span></td>
+        <td class="num">${sk.last_used || "—"}</td>
+        <td><div class="desc-text" title="${esc(sk.description)}">${esc(sk.summary_zh || sk.description)}</div></td>
+      </tr>`;
+    }).join("");
+
+    const tableBody = filtered.length
+      ? `<div class="table-wrap"><table>
+          <thead><tr>
+            <th class="col-check"><span class="sr-only">选</span></th>
+            <th>技能标识与属性</th>
+            ${isAllView ? `<th>所属路径</th>` : ""}
+            <th>状态</th>
+            <th>会话数</th>
+            <th>最近使用</th>
+            <th>用途说明</th>
+          </tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table></div>`
+      : `<div class="empty">当前筛选条件下没有匹配的技能，请尝试切换筛选标签或清空搜索词。</div>`;
+
+    return `
+      <div class="toolbar">
+        <div class="toolbar-top">
+          <div class="search-wrap">
+            ${ICONS.search}
+            <input type="search" id="searchInput" value="${esc(query)}" placeholder="搜索技能名、中文用途、描述或角色..." aria-label="搜索技能">
+          </div>
+          <select id="sortSelect" aria-label="排序方式">
+            <option value="sessions" ${sortMode === "sessions" ? "selected" : ""}>按会话数降序</option>
+            <option value="recent" ${sortMode === "recent" ? "selected" : ""}>按最近使用</option>
+            <option value="name" ${sortMode === "name" ? "selected" : ""}>按名称 A-Z</option>
+          </select>
+          <span class="result-count">显示 ${filtered.length} / ${baseSkills.length} 项</span>
+        </div>
+        <div class="chips" role="group" aria-label="状态筛选">${chipsHtml}</div>
+      </div>
+      ${tableBody}`;
+  }
+
+  function renderPanel() {
+    const panel = document.getElementById("tabPanel");
+    panel.setAttribute("aria-labelledby", `tab-${activeTab}`);
+
+    if (activeTab === "overview") {
+      panel.innerHTML = renderOverview();
+      panel.querySelectorAll("[data-jump-domain]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeFilter = "all";
+          query = "";
+          switchTab(btn.dataset.jumpDomain, btn.dataset.jumpSub);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+      return;
+    }
+
+    if (activeTab === "all") {
+      panel.innerHTML = `<div class="card">
+        <div class="card-head"><h2>${ICONS.layers} 全部技能目录</h2><span class="hint">跨全部 4 个大域 / 15 个子树统一检索与筛选</span></div>
+        ${renderSkillTable(DATA.skills, true)}
+      </div>`;
+      bindTableEvents(panel);
+      return;
+    }
+
+    // Domain tab with secondary subtree tabs (no folding!)
+    const subs = grouped[activeTab] || {};
+    const subKeys = Object.keys(subs).sort();
+    const allInDomain = subKeys.flatMap((k) => subs[k]);
+    const currentSkills = activeSubtree === "all" ? allInDomain : (subs[activeSubtree] || []);
+    const usedCnt = currentSkills.filter((x) => x.sessions > 0).length;
+    const pruneCnt = currentSkills.filter((x) => x.prune_candidate).length;
+    const pct = currentSkills.length ? Math.round((usedCnt / currentSkills.length) * 100) : 0;
+
+    const subTabBtns = [
+      `<button class="sub-tab-btn" type="button" role="tab" aria-selected="${activeSubtree === "all"}" data-sub="all">全部子树<span class="tab-count">${allInDomain.length}</span></button>`,
+      ...subKeys.map((k) =>
+        `<button class="sub-tab-btn" type="button" role="tab" aria-selected="${activeSubtree === k}" data-sub="${esc(k)}">${esc(k)}<span class="tab-count">${subs[k].length}</span></button>`
+      ),
+    ].join("");
+
+    const bannerDesc = activeSubtree === "all"
+      ? ((DOMAIN_META[activeTab] && DOMAIN_META[activeTab].desc) || "")
+      : (SUBTREE_CN[`${activeTab}/${activeSubtree}`] || "");
+    const bannerTitle = activeSubtree === "all"
+      ? ((DOMAIN_META[activeTab] && DOMAIN_META[activeTab].label) || activeTab)
+      : `${activeTab} / ${activeSubtree}`;
+
+    panel.innerHTML = `<div class="card">
+      <div class="sub-tabs" role="tablist" aria-label="${esc(activeTab)} 子树标签">${subTabBtns}</div>
+      <div class="context-banner">
+        <div class="title-line"><strong>${esc(bannerTitle)}</strong> · ${esc(bannerDesc)}</div>
+        <div class="stats-line">
+          <span>已用 ${usedCnt}/${currentSkills.length} (${pct}%)</span>
+          ${pruneCnt ? `<span style="color:var(--danger);font-weight:600">待审清理 ${pruneCnt}</span>` : `<span style="color:var(--active);font-weight:600">无需清理</span>`}
+        </div>
+      </div>
+      ${renderSkillTable(currentSkills, activeSubtree === "all")}
+    </div>`;
+
+    panel.querySelectorAll("[data-sub]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeSubtree = btn.dataset.sub;
+        renderPanel();
+      });
+    });
+    bindTableEvents(panel);
+  }
+
+  function bindTableEvents(container) {
+    const searchEl = container.querySelector("#searchInput");
+    if (searchEl) {
+      searchEl.addEventListener("input", (e) => {
+        const pos = e.target.selectionStart;
+        query = e.target.value.trim().toLowerCase();
+        renderPanel();
+        const next = document.getElementById("searchInput");
+        if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+      });
+    }
+    const sortEl = container.querySelector("#sortSelect");
+    if (sortEl) {
+      sortEl.addEventListener("change", (e) => { sortMode = e.target.value; renderPanel(); });
+    }
+    container.querySelectorAll("[data-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => { activeFilter = btn.dataset.filter; renderPanel(); });
+    });
+    container.querySelectorAll("input[data-skill]").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        cb.checked ? selected.add(cb.dataset.skill) : selected.delete(cb.dataset.skill);
+        updateDrawer();
+      });
+    });
+  }
+
+  document.getElementById("copyBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("copyBtn");
+    const cmd = document.getElementById("archiveCmd").textContent;
+    try {
+      await navigator.clipboard.writeText(cmd);
+      btn.textContent = "已复制";
+      setTimeout(() => { btn.textContent = "复制安全归档命令"; }, 1800);
+    } catch {
+      btn.textContent = "请手动复制";
+    }
+  });
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    selected.clear();
+    updateDrawer();
+    renderPanel();
+  });
+
+  // Sync scroll-padding offset to sticky topbar height
+  const syncOffset = () => {
+    const h = document.getElementById("topbar")?.offsetHeight || 68;
+    document.documentElement.style.setProperty("--header-offset", `${h}px`);
+  };
+  syncOffset();
+  window.addEventListener("resize", syncOffset);
+
+  renderPrimaryTabs();
+  renderPanel();
+})();
+</script>
+</body>
+</html>

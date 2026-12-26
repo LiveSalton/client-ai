@@ -2,7 +2,7 @@
 
 ## 固定对照条件
 
-记录设备、系统、屏幕实际刷新率、Flutter 版本、构建模式、包名/版本/产物标识、主题、分辨率、是否有实时视频以及采样页面。确认操作前后的选中项。先测原版，再在同机、同刷新率、相同内容、温度和操作下复测新版。运行 Profile 真机采 UI/Raster；Release 可复核最终呈现。Debug 截图只能支持视觉检查。构建、安装或输入自动化遵循目标工程授权。
+记录设备、系统、屏幕实际刷新率、Flutter 版本、构建模式、包名/版本/产物标识、主题、分辨率、是否有实时视频以及采样页面。确认操作前后的选中项。先测原版，再在同机、同刷新率、相同内容、温度和操作下复测新版。运行 Profile 真机采 UI/Raster；Release 可复核最终呈现。用户限定 Debug 时，可用相同采样与构建条件做前后比较，标注 Debug 开销及正式版未验证，不能以此宣称发布性能。构建、安装或输入自动化遵循目标工程授权。
 
 | 实际 Hz | 单帧预算 T | 定义为长呈现间隔的阈值 1.5T |
 | --- | --- | --- |
@@ -30,6 +30,12 @@ python3 scripts/frame_report.py /path/to/project/temp/glass/new.json --hz 120
 6. 在 Flutter DevTools Performance 时间线中圈定同一操作段，读取 UI/build 与 Raster 时长分布（也可在临时诊断入口用 `SchedulerBinding.addTimingsCallback` 收集 `FrameTiming.buildDuration/rasterDuration`，停止时移除监听）。UI 和 Raster 为不同流水线阶段，逐项计算 P95。只有 SurfaceFlinger 数据时，报告内两项为 null。脚本也可读含同一单调时钟的 USB Camera 采样 JSON：`samples[].t` 与 `events[].startTime/build/raster` 均为 µs，`samples[].sf` 为 ns。不要拿录屏标称帧率或 UI 耗时倒数充当呈现 FPS。
 
 iOS 在真实 iPhone/iPad 上记录刷新档、低电量状态和 ProMotion 实际运行档；用 Instruments 的 Animation Hitches / Core Animation 配合 Flutter 时间线。记录可获得的帧间隔或 hitch 指标及量纲；如无实际呈现时间证据，保留 iOS 呈现 FPS 待验证。Android 图层数据不能代表 iOS。
+
+### 首页滚动与离屏复测
+
+上面的采集脚本针对交替点击，首页滚动需使用同一台设备上可重复的滚动路径，按动作分段、记录动作起止并在动作期间持续读取时间戳，防止有界历史缓冲区只剩末尾帧。确认图层及刷新周期，采前后相同次数、距离、时长与停顿；每轮报告有效帧数、UI / Raster P90 与 P99、实际呈现长间隔及阈值，分别取多轮中位数。只算 UI 或 Raster 超预算时应写明口径，不把它当实际显示丢帧率。超预算按当时真实周期计算，刷新率不一致或窗口被截断时该轮无效并重测。
+
+将表盘完整滚出视口，记录固定时长的动画 tick 或动态画笔调用数，返回后复测可见动效；用截图确认离屏位置。常规屏幕无法完全滚出时，可在获准的测试设备上临时缩短视口，前后保持一致并在成功、失败或中断后恢复原设置。帧回调和计数按场景启停，限量保存并停止采集后移除监听或清理缓冲，避免监测本身成为持续负载。
 
 ## 视觉与时序用例
 

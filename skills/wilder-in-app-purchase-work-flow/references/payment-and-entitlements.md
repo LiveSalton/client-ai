@@ -30,7 +30,7 @@
 - 应用级交易监听及当前权益恢复先于页面购买；StoreKit 2 验证结果通过后才授予，处理未完成交易及应用外购买。
 - 交付/持久化完成后 finish。未验证成功或交付暂时失败，不得当作成功解锁；按项目重试策略保留待处理状态。
 - StoreKit 1 的失败交易、Flutter 包装中的无效收据等，按锁定 API 的终结规则单独处理，不能一刀切“只有成功才允许清理任何交易”。不误 finish 仍 pending 的交易。
-- 恢复入口与正常启动的权益读取分开。`AppStore.sync()` 放在用户主动恢复场景，不能每次启动强制触发可能出现认证提示的同步。
+- 恢复入口与正常启动的权益读取分开。`AppStore.sync()` 放在用户主动恢复场景，不能每次启动强制触发可能出现认证提示的同步；StoreKit 2 主动恢复应先检查本地已同步的 `Transaction.currentEntitlements`，已购直接返回恢复成功避免无谓弹窗，仅在未查到权益时再调用 `AppStore.sync()`，且捕获 `StoreKitError.userCancelled` 返回现有状态而非误报恢复失败。
 
 依据：[Transaction](https://developer.apple.com/documentation/storekit/transaction)、[finish](https://developer.apple.com/documentation/storekit/transaction/finish())、[sync](https://developer.apple.com/documentation/storekit/appstore/sync())、[StoreKit 1 终结事务](https://developer.apple.com/documentation/storekit/finishing-a-transaction)。
 

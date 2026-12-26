@@ -1,0 +1,4 @@
+interface:
+  display_name: "wilder-market-research"
+  short_description: "Dual-store (Google Play + App Store) mobile app market intelligence, category demand sizing, competitor teardowns, and Go/Fix/Kill validation"
+  default_prompt: "使用 $wilder-market-research 执行双端（Google Play + App Store）市场情报调研，输出双端实测竞品表、新包增速、行业趋势与变现基准、多方法三角估算 SAM/SOM 及 Go/Fix/Kill 立项结论。"

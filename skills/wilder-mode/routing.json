@@ -1,0 +1,623 @@
+{
+  "schema_version": 1,
+  "pinned_global": [
+    "wilder-mode",
+    "ask-matt",
+    "wilder-app-develop-work-flow",
+    "wilder-in-app-purchase-work-flow",
+    "wilder-skill-iteration-work-flow",
+    "wilder-store-aso-work-flow",
+    "wilder-market-research",
+    "wilder-aso",
+    "wilder-android-performance-diagnosis",
+    "wilder-flutter-liquid-glass",
+    "ponytail",
+    "diagnosing-bugs",
+    "code-review",
+    "tdd",
+    "ui-pixel-replication-by-wilder",
+    "reflect",
+    "retro",
+    "bro",
+    "arena",
+    "reframe",
+    "in-your-own-words",
+    "how",
+    "poteto-mode",
+    "swarm",
+    "figure-it-out",
+    "agent-harness",
+    "sharpen",
+    "image"
+  ],
+  "compat_extra": [
+    "ui-ux-pro-max",
+    "impeccable"
+  ],
+  "read_only_upstream": [
+    "harmonyos-dev",
+    "harmonyos-design",
+    "harmonyos-review",
+    "review-harmonyos-design",
+    "deveco-cli"
+  ],
+  "external_plugins": [
+    "superpowers:systematic-debugging",
+    "superpowers:verification-before-completion",
+    "test-android-apps:android-emulator-qa",
+    "test-android-apps:android-performance"
+  ],
+  "domains": {
+    "core": {
+      "orchestration": {
+        "keywords": ["workflow", "router", "orchestrate", "skill", "agent", "multi-agent", "托管", "编排", "技能", "调度"],
+        "skills": [
+          "agent-harness",
+          "ask-matt",
+          "automate-me",
+          "chief-of-staff",
+          "figure-it-out",
+          "find-skills",
+          "multi-agent-collaboration",
+          "poteto-help",
+          "poteto-mode",
+          "skill-writer",
+          "software-factory",
+          "swarm",
+          "wilder-mode",
+          "wilder-skill-iteration-work-flow"
+        ]
+      },
+      "flow-lifecycle": {
+        "keywords": ["spec", "ticket", "plan", "grill", "handoff", "retro", "reflect", "triage", "需求", "复盘", "反哺", "方案"],
+        "skills": [
+          "bro",
+          "claude-handoff",
+          "correct",
+          "funup-work-flow",
+          "grill-me",
+          "grill-with-docs",
+          "grilling",
+          "handoff",
+          "implement",
+          "implement-spec",
+          "in-your-own-words",
+          "interrogate",
+          "ketchup",
+          "ketchup-video",
+          "loop-me",
+          "pr",
+          "prototype",
+          "pstack-teach",
+          "recall",
+          "reflect",
+          "reframe",
+          "research",
+          "retro",
+          "scaffold-exercises",
+          "setup-matt-pocock-skills",
+          "setup-pre-commit",
+          "setup-pstack",
+          "setup-ts-deep-modules",
+          "sharpen",
+          "show-me-your-work",
+          "teach",
+          "to-questionnaire",
+          "to-spec",
+          "to-tickets",
+          "triage",
+          "wait-what",
+          "wayfinder",
+          "wilder-app-develop-work-flow",
+          "wizard"
+        ]
+      },
+      "principles": {
+        "keywords": ["principle", "mental model", "原则"],
+        "patterns": ["principle-*"],
+        "skills": []
+      }
+    },
+    "engineering": {
+      "architecture-design": {
+        "keywords": ["architecture", "domain", "design", "refactor", "blast-radius", "架构", "建模", "模块"],
+        "skills": [
+          "architect",
+          "arena",
+          "blast-radius",
+          "codebase-design",
+          "domain-modeling",
+          "improve-codebase-architecture",
+          "page-route-book",
+          "reverse-doc-skill",
+          "shvets-design-patterns",
+          "solution-architecture-by-wilder",
+          "statechart"
+        ]
+      },
+      "code-quality-review": {
+        "keywords": ["review", "tdd", "debug", "bug", "test", "lint", "ponytail", "评审", "测试", "调试", "重构"],
+        "patterns": ["ponytail-*"],
+        "skills": [
+          "benchmark-checklist",
+          "code-review",
+          "code-rewrite-similarity",
+          "code-simplifier",
+          "coding-standards-by-wilder",
+          "create-formal-verification-skill",
+          "create-verification-skill",
+          "diagnosing-bugs",
+          "error-handling-patterns",
+          "fast-anything",
+          "git-guardrails-claude-code",
+          "how",
+          "maintain-formal-verification-skill",
+          "maintain-verification-skill",
+          "migrate-to-shoehorn",
+          "no-comments",
+          "no-prose",
+          "ponytail",
+          "pstack-tdd",
+          "pstack-unslop",
+          "tdd",
+          "test-before-deploy",
+          "typescript-best-practices",
+          "ub-mode",
+          "why"
+        ]
+      },
+      "flutter-dart": {
+        "platforms": ["flutter"],
+        "keywords": ["flutter", "dart", "widget", "bloc", "riverpod", "isolate", "pubspec", "rive", "lottie", "掉帧", "液态玻璃"],
+        "patterns": ["flutter-*", "dart-*"],
+        "skills": [
+          "camerawesome-flutter",
+          "document-camera-frame",
+          "document-scan-flutter",
+          "figma-to-flutter-expert",
+          "freezed-production-engineering",
+          "html-to-flutter",
+          "hydrated-bloc",
+          "lottie-flutter",
+          "persian-number-utility",
+          "react-to-flutter",
+          "rive-flutter",
+          "senior-flutter-architecture",
+          "wilder-flutter-liquid-glass"
+        ]
+      },
+      "android": {
+        "platforms": ["android"],
+        "keywords": ["android", "kotlin", "gradle", "adb", "anr", "logcat", "compose", "perf", "hprof", "jank", "内存泄漏", "卡顿"],
+        "patterns": ["android-*"],
+        "skills": [
+          "android_ui_verification",
+          "apm-experience-metrics",
+          "funup-image-request-sizing",
+          "mobile-api-caching",
+          "mobile-app-shrinking-and-release-optimization",
+          "senior-mobile-architecture",
+          "wilder-android-performance-diagnosis"
+        ]
+      },
+      "ios": {
+        "platforms": ["ios"],
+        "keywords": ["ios", "swift", "swiftui", "xcode", "simulator", "testflight", "uikit"],
+        "patterns": ["ios-*"],
+        "skills": []
+      },
+      "harmonyos": {
+        "requires_platform": ["harmonyos"],
+        "explicit_tokens": ["harmonyos", "openharmony", "arkui", "arkts", "deveco", "鸿蒙"],
+        "keywords": ["harmonyos", "openharmony", "arkui", "arkts", "deveco", "鸿蒙"],
+        "patterns": ["harmonyos-*"],
+        "skills": [
+          "deveco-cli",
+          "review-harmonyos-design"
+        ]
+      }
+    },
+    "design": {
+      "systems-tokens": {
+        "keywords": ["ui", "ux", "design", "token", "theme", "figma", "pixel", "截图", "像素级", "复刻", "设计系统"],
+        "skills": [
+          "apple-design",
+          "design-md",
+          "design-system-patterns",
+          "frontend-design",
+          "impeccable",
+          "make-bot-ui",
+          "reference-replication",
+          "taste-quality-gate",
+          "ui-pixel-replication-by-wilder",
+          "ui-ux-pro-max"
+        ]
+      },
+      "stitch-motion": {
+        "keywords": ["stitch", "animation", "motion", "transition", "interaction", "动效", "交互", "动画"],
+        "patterns": ["stitch-*"],
+        "skills": [
+          "animation-vocabulary",
+          "emil-design-eng",
+          "find-animation-opportunities",
+          "improve-animations",
+          "interaction-design",
+          "review-animations",
+          "stitch"
+        ]
+      }
+    },
+    "growth": {
+      "market-intelligence": {
+        "keywords": ["market", "research", "competitor", "tam", "sam", "som", "niche", "市场调研", "赛道", "立项", "竞品"],
+        "skills": [
+          "before-you-build",
+          "competitor-profiling",
+          "competitors",
+          "customer-research",
+          "reverse-engineer-marketing",
+          "wilder-market-research"
+        ]
+      },
+      "aso-store-release": {
+        "keywords": ["aso", "store", "google play", "app store", "keyword", "ranking", "review", "release", "排名", "关键词", "评价", "评论", "发布"],
+        "skills": [
+          "app-store-compliance",
+          "app-store-optimization",
+          "app-store-review-compliance",
+          "aso",
+          "aso-agent",
+          "google-play-aso-stack",
+          "project-release",
+          "touch-release",
+          "wilder-aso",
+          "wilder-store-aso-work-flow"
+        ]
+      },
+      "monetization-retention": {
+        "keywords": ["iap", "purchase", "billing", "storekit", "paywall", "pricing", "subscription", "ga4", "funnel", "churn", "ab-test", "内购", "付费墙", "定价", "留存", "漏斗", "退款"],
+        "skills": [
+          "ab-testing",
+          "analytics",
+          "attribution",
+          "churn-prevention",
+          "conversion-tracking",
+          "cro",
+          "events",
+          "offers",
+          "onboarding",
+          "paywalls",
+          "popups",
+          "pricing",
+          "revops",
+          "signup",
+          "wilder-in-app-purchase-work-flow"
+        ]
+      },
+      "acquisition-seo-content": {
+        "keywords": ["ads", "seo", "copy", "content", "email", "sms", "social", "launch", "marketing", "writing", "投放", "买量", "广告", "文案"],
+        "patterns": ["writing-*"],
+        "skills": [
+          "ad-creative",
+          "ads",
+          "ai-seo",
+          "co-marketing",
+          "cold-email",
+          "community-marketing",
+          "content-strategy",
+          "copy-editing",
+          "copywriting",
+          "directory-submissions",
+          "emails",
+          "free-tools",
+          "image",
+          "influencer-marketing",
+          "launch",
+          "lead-magnets",
+          "link-building",
+          "marketing-council",
+          "marketing-ideas",
+          "marketing-loops",
+          "marketing-plan",
+          "marketing-psychology",
+          "product-marketing",
+          "programmatic-seo",
+          "prospecting",
+          "public-relations",
+          "referrals",
+          "sales-enablement",
+          "schema",
+          "seo-audit",
+          "site-architecture",
+          "sms",
+          "social",
+          "technical-writing",
+          "video"
+        ]
+      }
+    }
+  },
+  "synonyms": {
+    "掉帧": ["jank", "fps", "frame", "stutter", "perf"],
+    "卡顿": ["jank", "anr", "fps", "perf"],
+    "内存泄漏": ["memory", "leak", "hprof", "heap"],
+    "市场调研": ["market-research", "category", "demand", "sizing", "tam", "sam", "som"],
+    "赛道": ["market-research", "niche", "category", "competitor", "wilder-market-research"],
+    "立项": ["market-research", "before-you-build", "sizing"],
+    "竞品": ["competitor", "competitor-profiling", "market-research"],
+    "内购": ["purchase", "iap", "storekit", "billing", "paywall", "subscription"],
+    "评价": ["review", "reviews", "comment", "reply", "差评"],
+    "评论": ["review", "reviews", "comment", "reply"],
+    "复盘": ["retro", "reflect", "iteration", "feedback"],
+    "反哺": ["iteration", "reflect", "wilder-skill-iteration-work-flow"],
+    "像素级": ["pixel", "replication", "figma", "ui-pixel"],
+    "鸿蒙": ["harmonyos", "openharmony", "arkui", "deveco"],
+    "发布": ["release", "fastlane", "testflight", "rollout"],
+    "买量": ["ads", "google ads", "banner", "ua"],
+    "投放": ["ads", "google ads", "ad-creative"]
+  },
+  "conflicts": [
+    {
+      "id": "market-vs-aso",
+      "skills": [
+        "wilder-market-research",
+        "wilder-store-aso-work-flow",
+        "wilder-aso",
+        "aso",
+        "app-store-optimization",
+        "google-play-aso-stack"
+      ],
+      "rules": [
+        {
+          "when_any": ["市场调研", "赛道", "立项", "行业规模", "market-research", "tam", "sam", "som", "niche"],
+          "prefer": "wilder-market-research",
+          "suppress": ["aso", "app-store-optimization"]
+        },
+        {
+          "when_any": ["ga4", "漏斗", "订单", "退款", "评论", "评价", "asoworld", "日常查数", "看看数据"],
+          "prefer": "wilder-store-aso-work-flow",
+          "suppress": ["aso"]
+        },
+        {
+          "when_any": ["批量诊断", "实验复盘", "multi-app"],
+          "prefer": "wilder-aso"
+        }
+      ],
+      "note": "Pre-build dual-store sizing -> wilder-market-research; daily ops/GA4/reviews -> wilder-store-aso-work-flow; multi-app retro -> wilder-aso."
+    },
+    {
+      "id": "tdd-dup",
+      "skills": ["tdd", "pstack-tdd"],
+      "prefer": "tdd",
+      "note": "pstack-tdd is explicit-only."
+    },
+    {
+      "id": "teach-dup",
+      "skills": ["teach", "pstack-teach"],
+      "prefer": "teach",
+      "note": "pstack-teach is explicit-only."
+    },
+    {
+      "id": "review-lens",
+      "skills": ["code-review", "ponytail-review"],
+      "prefer": "code-review",
+      "allow_co_select": true,
+      "note": "Use code-review for Standards+Spec diff review; add ponytail-review as secondary minimalism lens."
+    },
+    {
+      "id": "android-perf",
+      "skills": [
+        "wilder-android-performance-diagnosis",
+        "android-performance",
+        "android-performance-anr-and-jank-prevention",
+        "android-performance-memory-leak-prevention"
+      ],
+      "rules": [
+        {
+          "when_any": ["泄漏", "leak", "hprof", "heap"],
+          "prefer": "android-performance-memory-leak-prevention",
+          "allow_co_select": true
+        },
+        {
+          "when_any": ["anr", "jank", "掉帧", "卡顿"],
+          "prefer": "wilder-android-performance-diagnosis",
+          "allow_co_select": true
+        }
+      ],
+      "note": "Prefer Wilder diagnosis triage first; attach specialized ANR/memory skills as companions."
+    },
+    {
+      "id": "flutter-perf",
+      "skills": [
+        "flutter-performance-jank-optimization",
+        "flutter-ui-performance-engineering",
+        "flutter-concurrency-memory-performance"
+      ],
+      "rules": [
+        {
+          "when_any": ["isolate", "memory", "leak", "内存"],
+          "prefer": "flutter-concurrency-memory-performance"
+        },
+        {
+          "when_any": ["jank", "fps", "掉帧", "frame"],
+          "prefer": "flutter-performance-jank-optimization"
+        }
+      ],
+      "note": "Frame/jank -> flutter-performance-jank-optimization; isolates/memory -> flutter-concurrency-memory-performance."
+    },
+    {
+      "id": "stitch-design-md",
+      "skills": ["design-md", "stitch-design-taste", "stitch-ui-design"],
+      "note": "Synthesize existing Stitch project -> design-md; aesthetic rules -> stitch-design-taste; Stitch prompt -> stitch-ui-design."
+    },
+    {
+      "id": "harmonyos-hard-gate",
+      "skills": ["harmonyos-design", "harmonyos-dev", "harmonyos-review", "review-harmonyos-design", "deveco-cli"],
+      "require_platform": "harmonyos",
+      "note": "Strictly forbidden for Android, Flutter, iOS, Web, and server tasks even when installed."
+    }
+  ],
+  "agents": {
+    "product": {
+      "description": "Temporary read-only product decision role dispatched by a Superpowers workflow when product facts have no unique answer.",
+      "sandbox_mode": "read-only",
+      "include_subtrees": [],
+      "include_skills": [
+        "wilder-app-develop-work-flow",
+        "wilder-in-app-purchase-work-flow",
+        "wilder-market-research",
+        "wilder-store-aso-work-flow",
+        "wilder-aso",
+        "before-you-build",
+        "competitor-profiling",
+        "page-route-book",
+        "reverse-doc-skill",
+        "app-store-optimization",
+        "google-play-aso-stack",
+        "project-release",
+        "touch-release"
+      ],
+      "exclude_skills": [],
+      "conditional_platform_domains": [],
+      "plugin_skills": [
+        "architecture-visualization:explore",
+        "architecture-visualization:dependency-impact-analyzer",
+        "architecture-visualization:flow-visualizer"
+      ],
+      "instructions_template": "agents/templates/product.md"
+    },
+    "designer": {
+      "description": "Temporary read-only design decision role dispatched by a Superpowers workflow when design facts have no unique answer.",
+      "sandbox_mode": "read-only",
+      "include_subtrees": [],
+      "include_skills": [
+        "wilder-app-develop-work-flow",
+        "wilder-in-app-purchase-work-flow",
+        "design-system-patterns",
+        "interaction-design",
+        "taste-quality-gate",
+        "design-md",
+        "stitch-design-taste",
+        "stitch-ui-design",
+        "ui-pixel-replication-by-wilder",
+        "animation-vocabulary",
+        "find-animation-opportunities",
+        "improve-animations",
+        "emil-design-eng",
+        "apple-design"
+      ],
+      "exclude_skills": [],
+      "conditional_platform_domains": [
+        {
+          "domain": "engineering/harmonyos",
+          "skills": ["harmonyos-design"],
+          "guard_file": "agents/templates/guards/harmonyos.md"
+        }
+      ],
+      "plugin_skills": [
+        "architecture-visualization:architecture-communicator",
+        "architecture-visualization:flow-visualizer",
+        "design-review:design-system-capture",
+        "design-review:ui-designer",
+        "design-review:design-md-review",
+        "design-review:design-qa",
+        "design-review:accessibility-review",
+        "design-review:ui-alignment-review",
+        "design-review:responsive-design"
+      ],
+      "instructions_template": "agents/templates/designer.md"
+    },
+    "coder": {
+      "description": "Temporary implementation role for one bounded task dispatched by a Superpowers delegation workflow.",
+      "sandbox_mode": "workspace-write",
+      "include_subtrees": [],
+      "include_skills": [
+        "wilder-app-develop-work-flow",
+        "wilder-in-app-purchase-work-flow",
+        "code-simplifier",
+        "code-rewrite-similarity",
+        "android-reverse-engineering",
+        "solution-architecture-by-wilder",
+        "coding-standards-by-wilder",
+        "error-handling-patterns",
+        "skill-writer",
+        "project-release",
+        "touch-release",
+        "emil-design-eng",
+        "apple-design"
+      ],
+      "exclude_skills": [],
+      "conditional_platform_domains": [
+        {
+          "domain": "engineering/harmonyos",
+          "skills": ["harmonyos-dev", "harmonyos-design", "deveco-cli"],
+          "guard_file": "agents/templates/guards/harmonyos.md"
+        }
+      ],
+      "plugin_skills": [
+        "superpowers:systematic-debugging",
+        "architecture-visualization:system-modeler",
+        "architecture-visualization:legacy-system-visualizer",
+        "architecture-visualization:c4model",
+        "architecture-visualization:graphviz",
+        "architecture-visualization:drawio",
+        "architecture-visualization:dependency-impact-analyzer",
+        "architecture-visualization:flow-visualizer",
+        "architecture-visualization:deployment-topology-analyzer",
+        "architecture-visualization:evolution-planner",
+        "design-review:ui-alignment-review",
+        "design-review:responsive-design",
+        "design-review:component-library-alignment"
+      ],
+      "instructions_template": "agents/templates/coder.md"
+    },
+    "reviewer": {
+      "description": "Temporary independent read-only review role dispatched by requesting-code-review or a Superpowers development workflow.",
+      "sandbox_mode": "read-only",
+      "include_subtrees": [],
+      "include_skills": [
+        "wilder-app-develop-work-flow",
+        "wilder-in-app-purchase-work-flow",
+        "code-review",
+        "review-animations",
+        "improve-animations",
+        "android_ui_verification",
+        "android-emulator-qa",
+        "android-performance",
+        "reverse-doc-skill",
+        "app-store-optimization",
+        "google-play-aso-stack",
+        "project-release",
+        "touch-release",
+        "apple-design",
+        "coding-standards-by-wilder",
+        "error-handling-patterns"
+      ],
+      "exclude_skills": [],
+      "conditional_platform_domains": [
+        {
+          "domain": "engineering/harmonyos",
+          "skills": ["harmonyos-review", "review-harmonyos-design"],
+          "guard_file": "agents/templates/guards/harmonyos.md"
+        }
+      ],
+      "plugin_skills": [
+        "superpowers:verification-before-completion",
+        "architecture-visualization:risk-quality-reviewer",
+        "architecture-visualization:architecture-health",
+        "architecture-visualization:dependency-impact-analyzer",
+        "architecture-visualization:deployment-topology-analyzer",
+        "architecture-visualization:evolution-planner",
+        "design-review:visual-regression-review",
+        "design-review:design-debt-review",
+        "design-review:design-md-review",
+        "design-review:design-qa",
+        "design-review:accessibility-review",
+        "design-review:component-library-alignment",
+        "test-android-apps:android-emulator-qa",
+        "test-android-apps:android-performance"
+      ],
+      "instructions_template": "agents/templates/reviewer.md"
+    }
+  }
+}

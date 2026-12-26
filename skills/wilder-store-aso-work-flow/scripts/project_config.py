@@ -24,6 +24,12 @@ DEFAULT_EVENT_MAPPING = {
     "purchase_success": "purchase_success",
     "purchase_success_dim": "",
     "purchase_success_val": "",
+    "purchase_error_dim": "",
+    "purchase_dispatch_event": "",
+    "billing_diagnostic_event": "",
+    "billing_stage_dim": "",
+    "billing_code_dim": "",
+    "billing_subcode_dim": "",
     "sub_purchase_success": "in_app_purchase",
 }
 
@@ -56,7 +62,7 @@ DEFAULT_CREATIVE_GUIDELINES = [
 ]
 
 DEFAULT_CVR_GUIDELINES = [
-    "长描述前 167 字符（折叠前首屏）直击核心痛点与高频使用场景，正文维持 2.0%~3.0% 核心词频。",
+    "长描述前 167 字符直击核心痛点与高频使用场景，正文覆盖真实场景，检查重复和关键词堆砌。",
     "严格保持端内付费墙条款与商店实际计费 100% 透明一致，持续监控新兴市场 PPP 定价转化率与 0 撤单健康度。",
 ]
 
@@ -73,6 +79,8 @@ class ProjectAnalyticsConfig:
     gcs_bucket: str = ""
     analytics_key_path: Path | None = None
     play_api_key_path: Path | None = None
+    asc_key_path: Path | None = None
+    asc_app_id: str = ""
     asoworld_token_env: str = "ASOWORLD_TOKEN"
     asoworld_token: str = ""
     default_region: str = "US"
@@ -239,6 +247,11 @@ def load_project_config(project_root: Path, config_arg: str = "") -> ProjectAnal
         raw.get("play_api_key_path", ""),
         ["docs/google-play-api-key.json"],
     )
+    asc_key = _resolve_optional_path(
+        project_root,
+        raw.get("asc_key_path", ""),
+        ["docs/data/credentials/app-store-connect-api-key.json", "docs/app-store-connect-api-key.json"],
+    )
 
     targets = raw.get("targets") or {"default": raw.get("app_id", "")}
     default_target = raw.get("default_target") or next(iter(targets.keys()), "default")
@@ -254,6 +267,8 @@ def load_project_config(project_root: Path, config_arg: str = "") -> ProjectAnal
         gcs_bucket=str(raw.get("gcs_bucket") or ""),
         analytics_key_path=analytics_key,
         play_api_key_path=play_key,
+        asc_key_path=asc_key,
+        asc_app_id=str(raw.get("asc_app_id") or ""),
         asoworld_token_env=str(raw.get("asoworld_token_env") or "ASOWORLD_TOKEN"),
         asoworld_token=str(raw.get("asoworld_token") or ""),
         default_region=str(raw.get("default_region") or "US"),

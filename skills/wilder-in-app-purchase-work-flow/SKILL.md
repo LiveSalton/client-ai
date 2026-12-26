@@ -1,6 +1,6 @@
 ---
 name: wilder-in-app-purchase-work-flow
-description: 一体化接入或排查应用内购支付与商店页面。涵盖商业定价建议与 App 原型诊断、三档诱饵锚定价格设计（月度基准 + 年度天花板诱饵 + 终身黄金必选档）、全球定价 Excel 审查表、税后收入目标估算与核对、Android Google Play Billing、iOS StoreKit、Flutter in_app_purchase 的商品报价、优惠与试用展示、购买恢复、acknowledge/consume/finish、会员权益和付费门禁同步、冷启动商店入口、套餐页与救急挽留浮窗适配，以及基于 Google Play Developer Monetization API 执行安全调价、快照备份与回读闭环存证。
+description: 一体化接入或排查应用内购支付与商店页面。涵盖商业定价建议与 App 原型诊断、三档诱饵锚定价格设计（月度基准 + 年度天花板诱饵 + 终身黄金必选档）、全球定价 Excel 审查表、税后收入目标估算与核对、Android Google Play Billing、iOS StoreKit、Flutter in_app_purchase 的商品报价、优惠与试用展示、购买恢复、acknowledge/consume/finish、会员权益和付费门禁同步、冷启动商店入口、套餐页与救急挽留浮窗适配，以及基于 Google Play Developer Monetization API 执行安全调价、快照备份与回读闭环存证，与基于 App Store Connect API / App Store Server API 查询 Apple 订单、退款汇总及单笔退款原因。
 ---
 
 # wilder-in-app-purchase-work-flow
@@ -102,9 +102,11 @@ python3 <skill-dir>/scripts/audit_catalog.py <skill-dir>/assets/catalog.example.
 
 ## 5. 商店配置与自动化调价运维
 
-用户要求整理、核对或审查全球／分区定价 Excel 时，按[全球定价审查表](references/pricing-review-workbook.md)生成工作簿。该流程可独立执行。已有商店实售价与测算值分别标识，仅审查表的授权不延伸至商品配置或发布。
+用户要求整理、核对或审查全球／分区定价 Excel 时，按[全球定价审查表](references/pricing-review-workbook.md)并直接对照随包双 Sheet 实战 Demo [global-pricing-review.template.xlsx](assets/global-pricing-review.template.xlsx)（完整 USB Camera 双端 192 区消费分档与定价体系，可直接按此 Demo 复刻结构或经用户确认后直接复用其分档报价体系，配合 `scripts/generate_pricing_workbook.py` 生成工作簿）。该流程可独立执行。已有商店实售价与测算值分别标识，仅审查表的授权不延伸至商品配置或发布。
 
 实际商品写入前按 [商店操作规则](references/store-operations.md) 与 [Play 调价实战手册](references/play-api-playbook.md) 执行。凭据不进入代码/日志/技能包。
+
+- **Apple 订单与退款查询（只读排查）**：排查 iOS/iPadOS/macOS 真实成单、退单分布或单笔退款原因时，先读取 [Apple 订单与退款查询手册](references/apple-orders-and-refunds.md)，再使用随包只读脚本 `scripts/query_apple_orders.py`（`--mode sales` 查 `SALES/SUMMARY` 每日汇总与 `Units < 0` 退款行；`--mode lookup` 凭 `orderId`/`transactionId` 查 `lookups`、`refund/lookup` 与 `revocationReason`；`--mode notifications` 查 V2 通知历史）。必须区分两类接口边界：汇总日报不含 `transactionId`/`orderId` 且存在 1–2 天出数延迟（`404` 不等于 0 退单），Server API 不提供全量枚举接口；缺凭据或空交易号时如实报告缺口，不臆测退款原因。
 
 默认流程为 **读取线上商品 → USD 官方换算 → 全地区差异清单 → 获授权写入 → 逐项回读**。转换接口只计算价格，不会修改线上商品；缺少币种、税额/版本等关键响应时停止生成写入计划，不回退为手算。
 
