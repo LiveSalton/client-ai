@@ -23,6 +23,8 @@ REPO_ROOT = MODE.parents[1]
 ROUTING_PATH = MODE / "routing.json"
 INDEX_PATH = MODE / "skills-index.json"
 ZH_SUMMARIES_PATH = MODE / "skill-summaries-zh.json"
+ZH_SUMMARIES_PATH = MODE / "skill-summaries-zh.json"
+DELETED_LOG_PATH = REPO_ROOT / "evolution" / "deleted-skills-log.json"
 TEMPLATE_PATH = MODE / "assets" / "tree-dashboard.html"
 STATE_DIR = Path(os.environ.get("CLIENT_AI_STATE_DIR", str(Path.home() / ".local/state/client-ai")))
 DEFAULT_HTML = STATE_DIR / "reports" / "skill-tree-dashboard.html"
@@ -33,6 +35,53 @@ DEFAULT_TELEMETRY = STATE_DIR / "telemetry/events.jsonl"
 _SKILL_PATH_RE = re.compile(r"skills/([a-zA-Z0-9_-]+)/(?:SKILL\.md|scripts/)")
 _USER_INVOCATION_RE = re.compile(r"(?<![a-zA-Z0-9_./:-])[\$/]([a-zA-Z][a-zA-Z0-9_-]{1,80})(?![a-zA-Z0-9_-])")
 _PROJECT_SCOPED_PREFIXES = ("funup-",)
+PROTECTED_SKILLS = {"wilder-mode", "ponytail", "wilder-skill-iteration-work-flow"}
+_LOW_RELEVANCE_SKILLS = {
+    "persian-number-utility": "0 次使用 · 波斯语/伊朗证件特定地区工具，无关",
+    "make-bot-ui": "0 次使用 · Grok Bot Webhook 定制页，与当前主业无关",
+    "migrate-to-shoehorn": "0 次使用 · TS 特定测试库迁移工具，无关",
+    "scaffold-exercises": "0 次使用 · 练习题脚手架工具，与研发主业无关",
+    "pstack-tdd": "0 次使用 · 与通用 tdd 重复且仅显式触发",
+    "pstack-teach": "0 次使用 · 与通用 teach 重复且仅显式触发",
+}
+_CORE_FLUTTER_SKILLS = {
+    "flutter-mobile-development", "flutter-production-engineering",
+    "flutter-performance-jank-optimization", "flutter-ui-performance-engineering",
+    "flutter-memory-leak-engineering", "flutter-concurrency-memory-performance",
+    "flutter-production-build-release", "flutter-reducing-app-size",
+    "senior-flutter-architecture", "flutter-animations", "flutter-go-router-engineering",
+}
+
+
+def _git_head_short() -> str:
+    try:
+        out = subprocess.run(["git", "-C", str(REPO_ROOT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=5)
+        return out.stdout.strip() if out.returncode == 0 else ""
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def classify_recommendation(entry: dict[str, Any]) -> tuple[str, str, str]:
+    name = entry["name"]
+    if name in PROTECTED_SKILLS or name.startswith("wilder-"):
+        return "protected", "受保护", "核心基础设施 / Wilder 自研工作流，禁止删除"
+    if entry["agent_roles"]:
+        return "keep", "建议保留", f"已被角色引用（{', '.join(entry['agent_roles'])}），不可直接删"
+    if entry["pinned"]:
+        return "keep", "建议保留", "已加入桌面常驻 / 快捷名单"
+    if entry["sessions"] > 0 and entry["status"] in ("active", "recent"):
+        return "keep", "建议保留", f"近期活跃（{entry['sessions']} 会话，最近 {entry['last_used']}）"
+    if entry["sessions"] == 0:
+        if name in _LOW_RELEVANCE_SKILLS:
+            return "recommended_remove", "建议清除", _LOW_RELEVANCE_SKILLS[name]
+        if entry["project_scoped"]:
+            return "recommended_remove", "建议清除", "0 次使用 · 旧单项目专属技能，建议迁移或清除"
+        if entry["domain"] == "growth/acquisition-seo-content":
+            return "recommended_remove", "建议清除", "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱"
+        if entry["domain"] == "engineering/flutter-dart" and name not in _CORE_FLUTTER_SKILLS:
+            return "recommended_remove", "建议清除", "0 次使用 · 细分 Flutter 第三方包封装，未命中过"
+        return "review", "按需审阅", "0 次使用 · 通用/特定场景技能，可按需决定去留"
+    return "review", "按需审阅", f"沉睡超 90 天（{entry['sessions']} 会话，最近 {entry['last_used']}）"
 
 
 def _load_json(path: Path, default: Any) -> Any:
@@ -244,28 +293,29 @@ def build_report(
             if project_scoped:
                 reasons.append("project_scoped")
 
-        skills.append(
-            {
-                "name": name,
-                "domain": e.get("domain") or dom,
-                "summary_zh": zh_summaries.get(name, ""),
-                "description": e.get("description") or "",
-                "pinned": pinned,
-                "explicit_only": bool(e.get("explicit_only")),
-                "requires_platform": req_plat,
-                "project_scoped": project_scoped,
-                "agent_roles": roles,
-                "antigravity_sessions": st["antigravity_sessions"],
-                "codex_sessions": st["codex_sessions"],
-                "telemetry_hits": st["telemetry_hits"],
-                "sessions": sessions,
-                "last_used": last_dt.strftime("%Y-%m-%d") if last_dt else None,
-                "days_since_used": age_days,
-                "status": status,
-                "prune_candidate": bool(reasons),
-                "prune_reasons": reasons,
-            }
-        )
+        row = {
+            "name": name,
+            "domain": e.get("domain") or dom,
+            "summary_zh": zh_summaries.get(name, ""),
+            "description": e.get("description") or "",
+            "pinned": pinned,
+            "explicit_only": bool(e.get("explicit_only")),
+            "requires_platform": req_plat,
+            "project_scoped": project_scoped,
+            "agent_roles": roles,
+            "antigravity_sessions": st["antigravity_sessions"],
+            "codex_sessions": st["codex_sessions"],
+            "telemetry_hits": st["telemetry_hits"],
+            "sessions": sessions,
+            "last_used": last_dt.strftime("%Y-%m-%d") if last_dt else None,
+            "days_since_used": age_days,
+            "status": status,
+            "prune_candidate": bool(reasons),
+            "prune_reasons": reasons,
+        }
+        lvl, lbl, rsn = classify_recommendation(row)
+        row.update({"recommendation": lvl, "recommendation_label": lbl, "recommendation_reason": rsn})
+        skills.append(row)
 
     skills.sort(key=lambda r: (r["domain"], -r["sessions"], r["name"]))
     summary = {
@@ -277,15 +327,22 @@ def build_report(
         "never": sum(1 for s in skills if s["status"] == "never"),
         "pinned": sum(1 for s in skills if s["pinned"]),
         "prune_candidates": sum(1 for s in skills if s["prune_candidate"]),
+        "recommended_remove": sum(1 for s in skills if s["recommendation"] == "recommended_remove"),
+        "review": sum(1 for s in skills if s["recommendation"] == "review"),
+        "keep": sum(1 for s in skills if s["recommendation"] == "keep"),
+        "protected": sum(1 for s in skills if s["recommendation"] == "protected"),
     }
+    deleted_doc = _load_json(DELETED_LOG_PATH, {"records": []}) or {"records": []}
     return {
         "generated_at": current.strftime("%Y-%m-%d %H:%M UTC"),
         "repo_root": str(REPO_ROOT),
+        "git_backup_commit": _git_head_short(),
         "active_days": active_days,
         "dormant_days": dormant_days,
         "sources": {"antigravity_files": ag_files, "codex_files": cx_files, "telemetry_events": tel_events},
         "summary": summary,
         "skills": skills,
+        "deleted_history": list(reversed(deleted_doc.get("records") or [])),
     }
 
 
