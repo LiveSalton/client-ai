@@ -23,7 +23,6 @@ REPO_ROOT = MODE.parents[1]
 ROUTING_PATH = MODE / "routing.json"
 INDEX_PATH = MODE / "skills-index.json"
 ZH_SUMMARIES_PATH = MODE / "skill-summaries-zh.json"
-ZH_SUMMARIES_PATH = MODE / "skill-summaries-zh.json"
 DELETED_LOG_PATH = REPO_ROOT / "evolution" / "deleted-skills-log.json"
 TEMPLATE_PATH = MODE / "assets" / "tree-dashboard.html"
 STATE_DIR = Path(os.environ.get("CLIENT_AI_STATE_DIR", str(Path.home() / ".local/state/client-ai")))
@@ -288,8 +287,6 @@ def build_report(
             reasons.append("never_used" if status == "never" else f"dormant_>{dormant_days}d")
             if e.get("explicit_only"):
                 reasons.append("explicit_only")
-            if "harmonyos" in req_plat:
-                reasons.append("harmonyos_only")
             if project_scoped:
                 reasons.append("project_scoped")
 

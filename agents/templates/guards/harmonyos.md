@@ -1,1 +1,0 @@
-Select harmonyos-dev, harmonyos-design, harmonyos-review, review-harmonyos-design or deveco-cli only when exact_sources, project structure or the user explicitly proves that the target is HarmonyOS/OpenHarmony. They are strictly forbidden for Android, Flutter, iOS, Web and server tasks even when installed.

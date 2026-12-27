@@ -34,13 +34,7 @@
     "ui-ux-pro-max",
     "impeccable"
   ],
-  "read_only_upstream": [
-    "harmonyos-dev",
-    "harmonyos-design",
-    "harmonyos-review",
-    "review-harmonyos-design",
-    "deveco-cli"
-  ],
+  "read_only_upstream": [],
   "external_plugins": [
     "superpowers:systematic-debugging",
     "superpowers:verification-before-completion",
@@ -50,7 +44,18 @@
   "domains": {
     "core": {
       "orchestration": {
-        "keywords": ["workflow", "router", "orchestrate", "skill", "agent", "multi-agent", "托管", "编排", "技能", "调度"],
+        "keywords": [
+          "workflow",
+          "router",
+          "orchestrate",
+          "skill",
+          "agent",
+          "multi-agent",
+          "托管",
+          "编排",
+          "技能",
+          "调度"
+        ],
         "skills": [
           "agent-harness",
           "ask-matt",
@@ -69,7 +74,20 @@
         ]
       },
       "flow-lifecycle": {
-        "keywords": ["spec", "ticket", "plan", "grill", "handoff", "retro", "reflect", "triage", "需求", "复盘", "反哺", "方案"],
+        "keywords": [
+          "spec",
+          "ticket",
+          "plan",
+          "grill",
+          "handoff",
+          "retro",
+          "reflect",
+          "triage",
+          "需求",
+          "复盘",
+          "反哺",
+          "方案"
+        ],
         "skills": [
           "bro",
           "claude-handoff",
@@ -113,14 +131,29 @@
         ]
       },
       "principles": {
-        "keywords": ["principle", "mental model", "原则"],
-        "patterns": ["principle-*"],
+        "keywords": [
+          "principle",
+          "mental model",
+          "原则"
+        ],
+        "patterns": [
+          "principle-*"
+        ],
         "skills": []
       }
     },
     "engineering": {
       "architecture-design": {
-        "keywords": ["architecture", "domain", "design", "refactor", "blast-radius", "架构", "建模", "模块"],
+        "keywords": [
+          "architecture",
+          "domain",
+          "design",
+          "refactor",
+          "blast-radius",
+          "架构",
+          "建模",
+          "模块"
+        ],
         "skills": [
           "architect",
           "arena",
@@ -136,8 +169,22 @@
         ]
       },
       "code-quality-review": {
-        "keywords": ["review", "tdd", "debug", "bug", "test", "lint", "ponytail", "评审", "测试", "调试", "重构"],
-        "patterns": ["ponytail-*"],
+        "keywords": [
+          "review",
+          "tdd",
+          "debug",
+          "bug",
+          "test",
+          "lint",
+          "ponytail",
+          "评审",
+          "测试",
+          "调试",
+          "重构"
+        ],
+        "patterns": [
+          "ponytail-*"
+        ],
         "skills": [
           "benchmark-checklist",
           "code-review",
@@ -167,9 +214,26 @@
         ]
       },
       "flutter-dart": {
-        "platforms": ["flutter"],
-        "keywords": ["flutter", "dart", "widget", "bloc", "riverpod", "isolate", "pubspec", "rive", "lottie", "掉帧", "液态玻璃"],
-        "patterns": ["flutter-*", "dart-*"],
+        "platforms": [
+          "flutter"
+        ],
+        "keywords": [
+          "flutter",
+          "dart",
+          "widget",
+          "bloc",
+          "riverpod",
+          "isolate",
+          "pubspec",
+          "rive",
+          "lottie",
+          "掉帧",
+          "液态玻璃"
+        ],
+        "patterns": [
+          "flutter-*",
+          "dart-*"
+        ],
         "skills": [
           "camerawesome-flutter",
           "document-camera-frame",
@@ -187,9 +251,26 @@
         ]
       },
       "android": {
-        "platforms": ["android"],
-        "keywords": ["android", "kotlin", "gradle", "adb", "anr", "logcat", "compose", "perf", "hprof", "jank", "内存泄漏", "卡顿"],
-        "patterns": ["android-*"],
+        "platforms": [
+          "android"
+        ],
+        "keywords": [
+          "android",
+          "kotlin",
+          "gradle",
+          "adb",
+          "anr",
+          "logcat",
+          "compose",
+          "perf",
+          "hprof",
+          "jank",
+          "内存泄漏",
+          "卡顿"
+        ],
+        "patterns": [
+          "android-*"
+        ],
         "skills": [
           "android_ui_verification",
           "apm-experience-metrics",
@@ -201,25 +282,39 @@
         ]
       },
       "ios": {
-        "platforms": ["ios"],
-        "keywords": ["ios", "swift", "swiftui", "xcode", "simulator", "testflight", "uikit"],
-        "patterns": ["ios-*"],
+        "platforms": [
+          "ios"
+        ],
+        "keywords": [
+          "ios",
+          "swift",
+          "swiftui",
+          "xcode",
+          "simulator",
+          "testflight",
+          "uikit"
+        ],
+        "patterns": [
+          "ios-*"
+        ],
         "skills": []
-      },
-      "harmonyos": {
-        "requires_platform": ["harmonyos"],
-        "explicit_tokens": ["harmonyos", "openharmony", "arkui", "arkts", "deveco", "鸿蒙"],
-        "keywords": ["harmonyos", "openharmony", "arkui", "arkts", "deveco", "鸿蒙"],
-        "patterns": ["harmonyos-*"],
-        "skills": [
-          "deveco-cli",
-          "review-harmonyos-design"
-        ]
       }
     },
     "design": {
       "systems-tokens": {
-        "keywords": ["ui", "ux", "design", "token", "theme", "figma", "pixel", "截图", "像素级", "复刻", "设计系统"],
+        "keywords": [
+          "ui",
+          "ux",
+          "design",
+          "token",
+          "theme",
+          "figma",
+          "pixel",
+          "截图",
+          "像素级",
+          "复刻",
+          "设计系统"
+        ],
         "skills": [
           "apple-design",
           "design-md",
@@ -234,8 +329,19 @@
         ]
       },
       "stitch-motion": {
-        "keywords": ["stitch", "animation", "motion", "transition", "interaction", "动效", "交互", "动画"],
-        "patterns": ["stitch-*"],
+        "keywords": [
+          "stitch",
+          "animation",
+          "motion",
+          "transition",
+          "interaction",
+          "动效",
+          "交互",
+          "动画"
+        ],
+        "patterns": [
+          "stitch-*"
+        ],
         "skills": [
           "animation-vocabulary",
           "emil-design-eng",
@@ -249,7 +355,19 @@
     },
     "growth": {
       "market-intelligence": {
-        "keywords": ["market", "research", "competitor", "tam", "sam", "som", "niche", "市场调研", "赛道", "立项", "竞品"],
+        "keywords": [
+          "market",
+          "research",
+          "competitor",
+          "tam",
+          "sam",
+          "som",
+          "niche",
+          "市场调研",
+          "赛道",
+          "立项",
+          "竞品"
+        ],
         "skills": [
           "before-you-build",
           "competitor-profiling",
@@ -260,7 +378,21 @@
         ]
       },
       "aso-store-release": {
-        "keywords": ["aso", "store", "google play", "app store", "keyword", "ranking", "review", "release", "排名", "关键词", "评价", "评论", "发布"],
+        "keywords": [
+          "aso",
+          "store",
+          "google play",
+          "app store",
+          "keyword",
+          "ranking",
+          "review",
+          "release",
+          "排名",
+          "关键词",
+          "评价",
+          "评论",
+          "发布"
+        ],
         "skills": [
           "app-store-compliance",
           "app-store-optimization",
@@ -275,7 +407,25 @@
         ]
       },
       "monetization-retention": {
-        "keywords": ["iap", "purchase", "billing", "storekit", "paywall", "pricing", "subscription", "ga4", "funnel", "churn", "ab-test", "内购", "付费墙", "定价", "留存", "漏斗", "退款"],
+        "keywords": [
+          "iap",
+          "purchase",
+          "billing",
+          "storekit",
+          "paywall",
+          "pricing",
+          "subscription",
+          "ga4",
+          "funnel",
+          "churn",
+          "ab-test",
+          "内购",
+          "付费墙",
+          "定价",
+          "留存",
+          "漏斗",
+          "退款"
+        ],
         "skills": [
           "ab-testing",
           "analytics",
@@ -295,8 +445,25 @@
         ]
       },
       "acquisition-seo-content": {
-        "keywords": ["ads", "seo", "copy", "content", "email", "sms", "social", "launch", "marketing", "writing", "投放", "买量", "广告", "文案"],
-        "patterns": ["writing-*"],
+        "keywords": [
+          "ads",
+          "seo",
+          "copy",
+          "content",
+          "email",
+          "sms",
+          "social",
+          "launch",
+          "marketing",
+          "writing",
+          "投放",
+          "买量",
+          "广告",
+          "文案"
+        ],
+        "patterns": [
+          "writing-*"
+        ],
         "skills": [
           "ad-creative",
           "ads",
@@ -338,23 +505,106 @@
     }
   },
   "synonyms": {
-    "掉帧": ["jank", "fps", "frame", "stutter", "perf"],
-    "卡顿": ["jank", "anr", "fps", "perf"],
-    "内存泄漏": ["memory", "leak", "hprof", "heap"],
-    "市场调研": ["market-research", "category", "demand", "sizing", "tam", "sam", "som"],
-    "赛道": ["market-research", "niche", "category", "competitor", "wilder-market-research"],
-    "立项": ["market-research", "before-you-build", "sizing"],
-    "竞品": ["competitor", "competitor-profiling", "market-research"],
-    "内购": ["purchase", "iap", "storekit", "billing", "paywall", "subscription"],
-    "评价": ["review", "reviews", "comment", "reply", "差评"],
-    "评论": ["review", "reviews", "comment", "reply"],
-    "复盘": ["retro", "reflect", "iteration", "feedback"],
-    "反哺": ["iteration", "reflect", "wilder-skill-iteration-work-flow"],
-    "像素级": ["pixel", "replication", "figma", "ui-pixel"],
-    "鸿蒙": ["harmonyos", "openharmony", "arkui", "deveco"],
-    "发布": ["release", "fastlane", "testflight", "rollout"],
-    "买量": ["ads", "google ads", "banner", "ua"],
-    "投放": ["ads", "google ads", "ad-creative"]
+    "掉帧": [
+      "jank",
+      "fps",
+      "frame",
+      "stutter",
+      "perf"
+    ],
+    "卡顿": [
+      "jank",
+      "anr",
+      "fps",
+      "perf"
+    ],
+    "内存泄漏": [
+      "memory",
+      "leak",
+      "hprof",
+      "heap"
+    ],
+    "市场调研": [
+      "market-research",
+      "category",
+      "demand",
+      "sizing",
+      "tam",
+      "sam",
+      "som"
+    ],
+    "赛道": [
+      "market-research",
+      "niche",
+      "category",
+      "competitor",
+      "wilder-market-research"
+    ],
+    "立项": [
+      "market-research",
+      "before-you-build",
+      "sizing"
+    ],
+    "竞品": [
+      "competitor",
+      "competitor-profiling",
+      "market-research"
+    ],
+    "内购": [
+      "purchase",
+      "iap",
+      "storekit",
+      "billing",
+      "paywall",
+      "subscription"
+    ],
+    "评价": [
+      "review",
+      "reviews",
+      "comment",
+      "reply",
+      "差评"
+    ],
+    "评论": [
+      "review",
+      "reviews",
+      "comment",
+      "reply"
+    ],
+    "复盘": [
+      "retro",
+      "reflect",
+      "iteration",
+      "feedback"
+    ],
+    "反哺": [
+      "iteration",
+      "reflect",
+      "wilder-skill-iteration-work-flow"
+    ],
+    "像素级": [
+      "pixel",
+      "replication",
+      "figma",
+      "ui-pixel"
+    ],
+    "发布": [
+      "release",
+      "fastlane",
+      "testflight",
+      "rollout"
+    ],
+    "买量": [
+      "ads",
+      "google ads",
+      "banner",
+      "ua"
+    ],
+    "投放": [
+      "ads",
+      "google ads",
+      "ad-creative"
+    ]
   },
   "conflicts": [
     {
@@ -369,17 +619,46 @@
       ],
       "rules": [
         {
-          "when_any": ["市场调研", "赛道", "立项", "行业规模", "market-research", "tam", "sam", "som", "niche"],
+          "when_any": [
+            "市场调研",
+            "赛道",
+            "立项",
+            "行业规模",
+            "market-research",
+            "tam",
+            "sam",
+            "som",
+            "niche"
+          ],
           "prefer": "wilder-market-research",
-          "suppress": ["aso", "app-store-optimization"]
+          "suppress": [
+            "aso",
+            "app-store-optimization"
+          ]
         },
         {
-          "when_any": ["ga4", "漏斗", "订单", "退款", "评论", "评价", "asoworld", "日常查数", "看看数据"],
+          "when_any": [
+            "ga4",
+            "漏斗",
+            "订单",
+            "退款",
+            "评论",
+            "评价",
+            "asoworld",
+            "日常查数",
+            "看看数据"
+          ],
           "prefer": "wilder-store-aso-work-flow",
-          "suppress": ["aso"]
+          "suppress": [
+            "aso"
+          ]
         },
         {
-          "when_any": ["批量诊断", "实验复盘", "multi-app"],
+          "when_any": [
+            "批量诊断",
+            "实验复盘",
+            "multi-app"
+          ],
           "prefer": "wilder-aso"
         }
       ],
@@ -387,19 +666,28 @@
     },
     {
       "id": "tdd-dup",
-      "skills": ["tdd", "pstack-tdd"],
+      "skills": [
+        "tdd",
+        "pstack-tdd"
+      ],
       "prefer": "tdd",
       "note": "pstack-tdd is explicit-only."
     },
     {
       "id": "teach-dup",
-      "skills": ["teach", "pstack-teach"],
+      "skills": [
+        "teach",
+        "pstack-teach"
+      ],
       "prefer": "teach",
       "note": "pstack-teach is explicit-only."
     },
     {
       "id": "review-lens",
-      "skills": ["code-review", "ponytail-review"],
+      "skills": [
+        "code-review",
+        "ponytail-review"
+      ],
       "prefer": "code-review",
       "allow_co_select": true,
       "note": "Use code-review for Standards+Spec diff review; add ponytail-review as secondary minimalism lens."
@@ -414,12 +702,22 @@
       ],
       "rules": [
         {
-          "when_any": ["泄漏", "leak", "hprof", "heap"],
+          "when_any": [
+            "泄漏",
+            "leak",
+            "hprof",
+            "heap"
+          ],
           "prefer": "android-performance-memory-leak-prevention",
           "allow_co_select": true
         },
         {
-          "when_any": ["anr", "jank", "掉帧", "卡顿"],
+          "when_any": [
+            "anr",
+            "jank",
+            "掉帧",
+            "卡顿"
+          ],
           "prefer": "wilder-android-performance-diagnosis",
           "allow_co_select": true
         }
@@ -435,11 +733,21 @@
       ],
       "rules": [
         {
-          "when_any": ["isolate", "memory", "leak", "内存"],
+          "when_any": [
+            "isolate",
+            "memory",
+            "leak",
+            "内存"
+          ],
           "prefer": "flutter-concurrency-memory-performance"
         },
         {
-          "when_any": ["jank", "fps", "掉帧", "frame"],
+          "when_any": [
+            "jank",
+            "fps",
+            "掉帧",
+            "frame"
+          ],
           "prefer": "flutter-performance-jank-optimization"
         }
       ],
@@ -447,14 +755,12 @@
     },
     {
       "id": "stitch-design-md",
-      "skills": ["design-md", "stitch-design-taste", "stitch-ui-design"],
+      "skills": [
+        "design-md",
+        "stitch-design-taste",
+        "stitch-ui-design"
+      ],
       "note": "Synthesize existing Stitch project -> design-md; aesthetic rules -> stitch-design-taste; Stitch prompt -> stitch-ui-design."
-    },
-    {
-      "id": "harmonyos-hard-gate",
-      "skills": ["harmonyos-design", "harmonyos-dev", "harmonyos-review", "review-harmonyos-design", "deveco-cli"],
-      "require_platform": "harmonyos",
-      "note": "Strictly forbidden for Android, Flutter, iOS, Web, and server tasks even when installed."
     }
   ],
   "agents": {
@@ -507,13 +813,7 @@
         "apple-design"
       ],
       "exclude_skills": [],
-      "conditional_platform_domains": [
-        {
-          "domain": "engineering/harmonyos",
-          "skills": ["harmonyos-design"],
-          "guard_file": "agents/templates/guards/harmonyos.md"
-        }
-      ],
+      "conditional_platform_domains": [],
       "plugin_skills": [
         "architecture-visualization:architecture-communicator",
         "architecture-visualization:flow-visualizer",
@@ -547,13 +847,7 @@
         "apple-design"
       ],
       "exclude_skills": [],
-      "conditional_platform_domains": [
-        {
-          "domain": "engineering/harmonyos",
-          "skills": ["harmonyos-dev", "harmonyos-design", "deveco-cli"],
-          "guard_file": "agents/templates/guards/harmonyos.md"
-        }
-      ],
+      "conditional_platform_domains": [],
       "plugin_skills": [
         "superpowers:systematic-debugging",
         "architecture-visualization:system-modeler",
@@ -594,13 +888,7 @@
         "error-handling-patterns"
       ],
       "exclude_skills": [],
-      "conditional_platform_domains": [
-        {
-          "domain": "engineering/harmonyos",
-          "skills": ["harmonyos-review", "review-harmonyos-design"],
-          "guard_file": "agents/templates/guards/harmonyos.md"
-        }
-      ],
+      "conditional_platform_domains": [],
       "plugin_skills": [
         "superpowers:verification-before-completion",
         "architecture-visualization:risk-quality-reviewer",

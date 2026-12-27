@@ -27,7 +27,7 @@ def _expand_subtree(subtree: str, routing: dict[str, Any], all_skills: list[str]
     cfg = ((routing.get("domains") or {}).get(dname) or {}).get(sname)
     if cfg is None:
         raise ValueError(f"unknown subtree '{subtree}'")
-    if "harmonyos" in (cfg.get("requires_platform") or []):
+    if cfg.get("requires_platform"):
         raise ValueError(f"guarded subtree '{subtree}' cannot be used in include_subtrees")
     explicit = set(cfg.get("skills") or [])
     patterns = cfg.get("patterns") or []
@@ -38,7 +38,7 @@ def _guarded_skills(routing: dict[str, Any]) -> set[str]:
     out: set[str] = set()
     for subs in (routing.get("domains") or {}).values():
         for cfg in subs.values():
-            if "harmonyos" in (cfg.get("requires_platform") or []):
+            if cfg.get("requires_platform"):
                 out.update(cfg.get("skills") or [])
                 for pat in cfg.get("patterns") or []:
                     for p in SKILLS_ROOT.iterdir():
@@ -78,7 +78,7 @@ def render_role(role: str, cfg: dict[str, Any], routing: dict[str, Any], repo_ro
 
     for sk in cfg.get("include_skills") or []:
         if sk in guarded:
-            errors.append(f"[{role}] guarded HarmonyOS skill '{sk}' forbidden in include_skills (use conditional_platform_domains)")
+            errors.append(f"[{role}] guarded platform skill '{sk}' forbidden in include_skills (use conditional_platform_domains)")
         elif sk not in all_set:
             errors.append(f"[{role}] missing local skill: '{sk}'")
         elif sk not in allowed:
@@ -116,7 +116,10 @@ def render_role(role: str, cfg: dict[str, Any], routing: dict[str, Any], repo_ro
 
     body = tpl_path.read_text(encoding="utf-8").strip()
     body = body.replace("{{ALLOWED_SKILLS}}", ", ".join(allowed))
-    body = body.replace("{{HARMONYOS_GUARD}}", "\n".join(guard_blocks)).replace("\n\n\n", "\n\n")
+    if "{{PLATFORM_GUARDS}}" in body:
+        body = body.replace("{{PLATFORM_GUARDS}}", "\n".join(guard_blocks)).replace("\n\n\n", "\n\n")
+    elif guard_blocks:
+        body = body + "\n\n" + "\n".join(guard_blocks)
 
     desc = json.dumps(cfg["description"], ensure_ascii=False)
     sandbox = json.dumps(cfg["sandbox_mode"], ensure_ascii=False)

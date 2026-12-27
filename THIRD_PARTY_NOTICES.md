@@ -1,8 +1,6 @@
 # Third-party notices
 
-`client-ai` redistributes pinned upstream Skill snapshots. The five HarmonyOS
-documentation snapshots are listed in `docs/harmonyos-skills-provenance.md`;
-the other snapshots are listed below.
+`client-ai` redistributes pinned upstream Skill snapshots listed below.
 
 | Upstream | Imported Skills | Distributed License Files |
 |---|---|---|
@@ -14,9 +12,6 @@ the other snapshots are listed below.
 | AmolPardeshi99/android-performance-skills (commit `57617b6b1d5a706144cf1f6c8aba6409b22e97c6`) | 2 Android performance Skills | `skills/android-performance-anr-and-jank-prevention/LICENSE` (Apache-2.0) |
 | ariaramin/flutter-skills (commit `17d516b0c3a035a37f188f5abf79d0a477715110`) | 72 Flutter and Dart Skills | `skills/flutter-production-engineering/LICENSE` (MIT) |
 | Google Stitch CLI (`@google/stitch` version `0.13.0`) | `stitch` (bundled design skill) | `skills/stitch/LICENSE` (Apache-2.0) |
-| CoreyLyn/harmonyos-skills | `harmonyos-dev`, `harmonyos-review` | each Skill directory `LICENSE` |
-| dososo/HarmonyOS-Design | `harmonyos-design`, `review-harmonyos-design` | each Skill directory `LICENSE`, `NOTICE` |
-| OpenHarmony-SIG/deveco-cli | `deveco-cli` | Skill directory `LICENSE` |
 | nextlevelbuilder/ui-ux-pro-max-skill | `ui-ux-pro-max` | Skill directory `LICENSE` |
 | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/913b9028f33948979784d5fe012f604d42eb9b7c/skills) | 53 marketing Skills | `skills/marketingskills/LICENSE` |
 | simonwong/skills | `code-simplifier` | Skill frontmatter and upstream README declare MIT |

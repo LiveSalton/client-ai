@@ -46,7 +46,7 @@ def classify_skill(skill_name: str, routing: dict[str, Any]) -> tuple[str | None
 
 
 def detect_cwd_platforms(cwd: Path) -> set[str]:
-    """4 non-recursive stat checks to infer active repo platform(s)."""
+    """3 non-recursive stat checks to infer active repo platform(s)."""
     detected: set[str] = set()
     if (cwd / "pubspec.yaml").exists():
         detected.add("flutter")
@@ -54,8 +54,6 @@ def detect_cwd_platforms(cwd: Path) -> set[str]:
         detected.add("android")
     if (cwd / "Podfile").exists() or (cwd / "ios/Runner.xcodeproj").exists() or any(cwd.glob("*.xcodeproj")):
         detected.add("ios")
-    if (cwd / "build-profile.json5").exists() or (cwd / "oh-package.json5").exists():
-        detected.add("harmonyos")
     return detected
 
 
@@ -146,7 +144,7 @@ def score_entry(entry: dict[str, Any], raw_terms: set[str], terms: set[str], boo
     total += boosts.get(entry.get("domain") or "", 0)
     if name.startswith(OWNER_PREFIX):
         total += 3
-    if active_platforms and "harmonyos" not in active_platforms:
+    if active_platforms:
         if name.startswith("ios-") and "ios" not in active_platforms:
             total -= 8
         elif name.startswith("android-") and "android" not in active_platforms:
@@ -236,8 +234,6 @@ def search_skills(
     else:
         active_platforms = detect_cwd_platforms(cwd or Path.cwd())
 
-    harmonyos_tokens = {"harmonyos", "openharmony", "arkui", "arkts", "deveco", "鸿蒙"}
-    harmonyos_allowed = ("harmonyos" in active_platforms) or bool(harmonyos_tokens & terms)
     role_allow = allowed_skills_for_role(role, routing, index) if role else None
     boosts = _infer_subtree_boosts(terms, routing)
 
@@ -250,7 +246,8 @@ def search_skills(
         entry_domain = entry.get("domain") or dom or ""
         if domain and not entry_domain.startswith(domain):
             continue
-        if "harmonyos" in (entry.get("requires_platform") or req_plat) and not harmonyos_allowed:
+        effective_req = entry.get("requires_platform") or req_plat
+        if effective_req and not (set(effective_req) & active_platforms):
             continue
         if entry.get("explicit_only") and not include_explicit and name.casefold() not in raw_terms:
             continue

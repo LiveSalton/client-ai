@@ -17,11 +17,11 @@
       "last_verified": "2026-12-26"
     },
     {
-      "id": "h-harmonyos-isolation",
-      "scope": "engineering/harmonyos",
-      "rule": "Never select or apply HarmonyOS skills unless HarmonyOS/OpenHarmony is explicitly proven by prompt or project markers.",
-      "source": "agents/codex templates + routing.json hard gate",
-      "last_verified": "2026-12-26"
+      "id": "h-skill-audit-cn-and-checkpoint",
+      "scope": "core/orchestration",
+      "rule": "Skill inventory and pruning dashboards must include plain-Chinese purpose summaries and explicit keep/remove recommendations; create a local git checkpoint before pruning skills and never auto-push.",
+      "source": "reflect + operator preference",
+      "last_verified": "2026-12-27"
     }
   ]
 }

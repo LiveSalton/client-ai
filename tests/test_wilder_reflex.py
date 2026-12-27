@@ -73,13 +73,15 @@ class WilderReflexTests(unittest.TestCase):
         self.assertEqual("suppressed_rejected", r3["status"])
 
     def test_read_only_upstream_reroutes_to_routing_json(self):
+        custom_routing = self.root / "routing.json"
+        custom_routing.write_text(json.dumps({"read_only_upstream": ["upstream-demo"]}), encoding="utf-8")
         res = reflex.add_item(
             kind="skill_gap",
-            target="skills/harmonyos-dev/SKILL.md",
-            evidence="Keep HarmonyOS scoped",
+            target="skills/upstream-demo/SKILL.md",
+            evidence="Keep upstream scoped",
             queue_path=self.queue,
             ledger_path=self.ledger,
-            routing_path=self.routing,
+            routing_path=custom_routing,
         )
         self.assertEqual("skills/wilder-mode/routing.json#conflicts", res["item"]["target"])
         self.assertIn("read_only_upstream", res["item"]["note"])

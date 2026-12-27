@@ -25,12 +25,17 @@ class CompileAgentsTests(unittest.TestCase):
             self.assertEqual([], errs_b)
             self.assertEqual(a, b)
 
-    def test_harmonyos_rejected_in_include_skills(self):
+    def test_guarded_platform_skill_rejected_in_include_skills(self):
         routing = json.loads((REPO / "skills/wilder-mode/routing.json").read_text(encoding="utf-8"))
-        bad_cfg = copy.deepcopy(routing["agents"]["coder"])
-        bad_cfg["include_skills"].append("harmonyos-dev")
-        _, errors = compile_agents.render_role("coder", bad_cfg, routing, REPO)
-        self.assertTrue(any("guarded HarmonyOS skill" in e for e in errors))
+        test_routing = copy.deepcopy(routing)
+        test_routing["domains"]["engineering"]["customos"] = {
+            "requires_platform": ["customos"],
+            "skills": ["customos-dev"],
+        }
+        bad_cfg = copy.deepcopy(test_routing["agents"]["coder"])
+        bad_cfg["include_skills"].append("customos-dev")
+        _, errors = compile_agents.render_role("coder", bad_cfg, test_routing, REPO)
+        self.assertTrue(any("guarded platform skill" in e for e in errors))
 
     def test_unallowlisted_external_plugin_rejected(self):
         routing = json.loads((REPO / "skills/wilder-mode/routing.json").read_text(encoding="utf-8"))

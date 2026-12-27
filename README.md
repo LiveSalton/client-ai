@@ -39,11 +39,6 @@ client-ai/
     ├── review-animations/
     ├── error-handling-patterns/
     ├── marketingskills/       # 上游 Marketing Skills 的许可证
-    ├── harmonyos-dev/
-    ├── harmonyos-review/
-    ├── harmonyos-design/
-    ├── review-harmonyos-design/
-    ├── deveco-cli/
     ├── android_ui_verification/
     ├── android-reverse-engineering/
     ├── app-store-optimization/
@@ -245,21 +240,6 @@ python3 skills/link-client-skills --scope both --skills wilder-in-app-purchase-w
 ```
 
 Product 和 Designer 仅解决 `superpowers:brainstorming` 暴露的未决决策；Coder 仅在并行、SDD 或其他明确委派点创建；Reviewer 仅在 `superpowers:requesting-code-review`、SDD、用户明确审查要求或大型/高风险任务确需独立判断时创建。`superpowers:verification-before-completion` 由当前执行者使用，本身不创建 Reviewer。
-
-HarmonyOS 专项能力同样只在角色已被创建后按任务选择：
-
-| 角色 | Skill | 使用条件 |
-| --- | --- | --- |
-| Designer | `harmonyos-design` | 已创建 Designer 且存在 HarmonyOS 设计决策 |
-| Coder | `harmonyos-dev` | 已委派 HarmonyOS 实现 |
-| Coder | `harmonyos-design` | 把已确认设计映射为 ArkUI |
-| Coder | `deveco-cli` | 工具存在且具体命令获项目授权 |
-| Reviewer | `harmonyos-review` | 调用项目已经启用独立 HarmonyOS 审查 |
-| Reviewer | `review-harmonyos-design` | 审查范围包含 HarmonyOS UI、交互、适配、无障碍或动效 |
-
-五个 HarmonyOS Skill 也随全量分发安装。是否调用仍由任务范围决定，Android、Flutter、iOS、Web 和服务端任务不调用这些 HarmonyOS Skill。
-
-固定版本、导入范围和完整性规则见 [HarmonyOS Skill 来源记录](docs/harmonyos-skills-provenance.md)，分发许可证见 [第三方通知](THIRD_PARTY_NOTICES.md)。项目专属的 `harmonyos-development` 和 `optimizer-parity` 不属于共享资产。
 
 #### Android 性能与设备验证
 

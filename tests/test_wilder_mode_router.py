@@ -25,27 +25,17 @@ class WilderModeRouterTests(unittest.TestCase):
         res = catalog.search_skills(["GA4", "退款", "评论"], limit=5, cwd=Path("/tmp"))
         self.assertEqual("wilder-store-aso-work-flow", res["results"][0]["name"])
 
-    def test_harmonyos_hard_gate_blocks_flutter_and_android(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "pubspec.yaml").write_text("name: demo\n")
-            res = catalog.search_skills(["design", "review"], limit=20, cwd=root)
-            for row in res["results"]:
-                self.assertFalse(row["name"].startswith("harmonyos-"))
-                self.assertNotEqual("deveco-cli", row["name"])
-
-            res_android = catalog.search_skills(["design", "review"], platform="android", limit=20, cwd=Path("/tmp"))
-            for row in res_android["results"]:
-                self.assertFalse(row["name"].startswith("harmonyos-"))
-                self.assertNotEqual("deveco-cli", row["name"])
-
-    def test_harmonyos_allowed_when_marker_present(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "build-profile.json5").write_text("{}\n")
-            res = catalog.search_skills(["ArkUI", "design"], limit=10, cwd=root)
-            names = [r["name"] for r in res["results"]]
-            self.assertIn("harmonyos-design", names)
+    def test_harmonyos_removed_from_routing_and_skills(self):
+        routing = json.loads((REPO / "skills/wilder-mode/routing.json").read_text(encoding="utf-8"))
+        self.assertNotIn("harmonyos", routing["domains"]["engineering"])
+        for name in (
+            "harmonyos-dev",
+            "harmonyos-design",
+            "harmonyos-review",
+            "review-harmonyos-design",
+            "deveco-cli",
+        ):
+            self.assertFalse((REPO / "skills" / name).exists(), name)
 
     def test_explicit_only_hidden_by_default(self):
         res = catalog.search_skills(["principle"], limit=10, cwd=Path("/tmp"))

@@ -1,4 +1,59 @@
 {
   "schema_version": 1,
-  "records": []
+  "records": [
+    {
+      "id": "del-20261227-095258",
+      "deleted_at": "2026-12-27 09:52 UTC",
+      "git_backup_commit": "b773f6a",
+      "count": 5,
+      "skills": [
+        {
+          "name": "harmonyos-dev",
+          "domain": "engineering/harmonyos",
+          "summary_zh": "【仅限鸿蒙】开发、调试和重构原生 ArkTS/ArkUI Stage 模型应用。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "harmonyos-design",
+          "domain": "engineering/harmonyos",
+          "summary_zh": "【仅限鸿蒙】审视、设计或改进 HarmonyOS/OpenHarmony ArkUI 界面与交互。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "harmonyos-review",
+          "domain": "engineering/harmonyos",
+          "summary_zh": "【仅限鸿蒙】审查 ArkTS/ArkUI 仓库中的正确性、安全与生命周期缺陷。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "review-harmonyos-design",
+          "domain": "engineering/harmonyos",
+          "summary_zh": "【仅限鸿蒙】严格审查 ArkUI 界面的导航、多端适配、动效与无障碍缺陷。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "deveco-cli",
+          "domain": "engineering/harmonyos",
+          "summary_zh": "鸿蒙专用 CLI（仅限 HarmonyOS 项目）：建工程、构建、调试、真机/模拟器与文档查询。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        }
+      ],
+      "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout b773f6a -- skills/harmonyos-dev skills/harmonyos-design skills/harmonyos-review skills/review-harmonyos-design skills/deveco-cli"
+    }
+  ]
 }
