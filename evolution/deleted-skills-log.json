@@ -54,6 +54,285 @@
         }
       ],
       "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout b773f6a -- skills/harmonyos-dev skills/harmonyos-design skills/harmonyos-review skills/review-harmonyos-design skills/deveco-cli"
+    },
+    {
+      "id": "del-20261227-095732",
+      "deleted_at": "2026-12-27 09:57 UTC",
+      "git_backup_commit": "49b371b",
+      "count": 30,
+      "skills": [
+        {
+          "name": "ad-creative",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "撰写和评审 Google、Meta、TikTok 等平台的广告创意文案与卖点角度，应对素材疲劳。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "co-marketing",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "策划联合营销与品牌合作（筛选伙伴、拆解分工与线索归属）。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "cold-email",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "撰写和优化 B2B 冷邮件外联话术与跟进节奏，排查回复率低的原因。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "community-marketing",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "从零搭建和运营线上社区（Discord/Slack 等），提升成员活跃度。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "content-strategy",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "规划内容主题集群与编辑日历，解决发了文章却没有转化的问题。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "copy-editing",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "在不推倒重写的前提下润色、精简和校对已有文案。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "copywriting",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "撰写或重写首页、落地页、定价页与功能页的核心标题和转化文案。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "directory-submissions",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "把产品提交到 SaaS/AI/MCP 与评测导航目录，评估收录价值与效果。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "emails",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "设计和优化自动化邮件序列（欢迎、引导、培育、转化与召回）。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "free-tools",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "策划和评估“免费小工具引流”（计算器、评测器、生成器等）是否值得做。",
+          "recommendation": "keep",
+          "reason": "近期活跃（1 会话，最近 2026-12-27）",
+          "sessions": 1,
+          "last_used": "2026-12-27"
+        },
+        {
+          "name": "influencer-marketing",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "筛选达人/KOL 合作、报价与授权范围评估，复盘投放效果。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "launch",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "规划产品或功能发布节奏（Product Hunt、内测、预热与上线检查）。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "lead-magnets",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "设计用于获取线索的免费资料包（清单、模板、表单门槛设置）。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "link-building",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "规划外链与品牌提及策略以提升 SEO 排名与 AI 引用。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "marketing-ideas",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "为软件产品提供低预算获客点子与增长创意。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "marketing-loops",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "设计可按周期或事件触发、由 AI 自动执行的日常营销检查任务。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "marketing-psychology",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "把消费心理学偏误与说服机制用到产品、文案与定价上。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "programmatic-seo",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "用模板与数据批量构建 SEO 页面（地区/对比/集成/目录页）并控质量。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "prospecting",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "寻找和筛选潜在外联客户，识别真实需求信号并排序。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "public-relations",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "策划媒体公关、新闻稿、采访话术与危机沟通。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "referrals",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "设计老带新推荐、分销联盟与口碑裂变激励机制。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "sales-enablement",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "制作销售支撑物料（演示稿、一页纸、异议应答与案例）。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "schema",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "添加和校验 JSON-LD 结构化数据（商品、评分、FAQ 等）以提升搜索展示。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "site-architecture",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "规划或重组网站信息架构、页面层级、URL 与内链结构。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "sms",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "规划短信/MMS/WhatsApp 营销（弃购召回、促销触发与合规性）。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "social",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "规划 X/Instagram/TikTok/LinkedIn 等社媒自然内容选题与排期。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "video",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "用 AI 或代码制作产品演示与宣传视频，并选定最佳生成方案。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "writing-beats",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "把零散素材编排成有起承转合的叙事节拍，先铺垫术语再推进。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "writing-fragments",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "写作探索阶段：先不设结构地疯狂收集原始灵感碎片。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "writing-shape",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "写作收束阶段：把原始素材逐段雕琢成结构完整的文章。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 偏 Web/B2B 营销长尾，与客户端主业关联弱",
+          "sessions": 0,
+          "last_used": null
+        }
+      ],
+      "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout 49b371b -- skills/ad-creative skills/co-marketing skills/cold-email skills/community-marketing skills/content-strategy skills/copy-editing skills/copywriting skills/directory-submissions skills/emails skills/free-tools skills/influencer-marketing skills/launch skills/lead-magnets skills/link-building skills/marketing-ideas skills/marketing-loops skills/marketing-psychology skills/programmatic-seo skills/prospecting skills/public-relations skills/referrals skills/sales-enablement skills/schema skills/site-architecture skills/sms skills/social skills/video skills/writing-beats skills/writing-fragments skills/writing-shape"
     }
   ]
 }

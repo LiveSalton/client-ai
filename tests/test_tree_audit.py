@@ -46,7 +46,7 @@ class TreeAuditTests(unittest.TestCase):
             lines = [
                 {"type": "USER_INPUT", "created_at": now.isoformat(), "content": "<SKILL> /Users/x/skills/reframe/SKILL.md </SKILL>"},
                 {"type": "PLANNER_RESPONSE", "created_at": old.isoformat(), "tool_calls": [{"Path": "/Users/x/skills/seo-audit/SKILL.md"}]},
-                {"type": "GENERIC", "created_at": now.isoformat(), "content": "skills/cold-email/SKILL.md"},
+                {"type": "GENERIC", "created_at": now.isoformat(), "content": "skills/tdd/SKILL.md"},
             ]
             log.write_text("\n".join(json.dumps(x) for x in lines) + "\n")
             rep = tree_audit.build_report(ag_dir=root / "ag", codex_dir=None, telemetry_file=None, now=now)
@@ -56,7 +56,7 @@ class TreeAuditTests(unittest.TestCase):
             self.assertFalse(by_name["reframe"]["prune_candidate"])
             self.assertEqual("dormant", by_name["seo-audit"]["status"])
             self.assertTrue(by_name["seo-audit"]["prune_candidate"])
-            self.assertEqual(0, by_name["cold-email"]["antigravity_sessions"])
+            self.assertEqual(0, by_name["tdd"]["antigravity_sessions"])
 
     def test_pinned_and_agent_bound_never_prune_candidates(self):
         rep = tree_audit.build_report(ag_dir=None, codex_dir=None, telemetry_file=None)

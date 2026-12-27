@@ -465,41 +465,14 @@
           "writing-*"
         ],
         "skills": [
-          "ad-creative",
           "ads",
           "ai-seo",
-          "co-marketing",
-          "cold-email",
-          "community-marketing",
-          "content-strategy",
-          "copy-editing",
-          "copywriting",
-          "directory-submissions",
-          "emails",
-          "free-tools",
           "image",
-          "influencer-marketing",
-          "launch",
-          "lead-magnets",
-          "link-building",
           "marketing-council",
-          "marketing-ideas",
-          "marketing-loops",
           "marketing-plan",
-          "marketing-psychology",
           "product-marketing",
-          "programmatic-seo",
-          "prospecting",
-          "public-relations",
-          "referrals",
-          "sales-enablement",
-          "schema",
           "seo-audit",
-          "site-architecture",
-          "sms",
-          "social",
-          "technical-writing",
-          "video"
+          "technical-writing"
         ]
       }
     }
