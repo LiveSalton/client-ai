@@ -1,0 +1,4 @@
+interface:
+  display_name: "wilder-android-perf"
+  short_description: "Android Play Vitals 线上崩溃/ANR 导出、真机 FPS 掉帧与 HPROF 内存泄漏实证诊断"
+  default_prompt: "使用 $wilder-android-perf 按症状分流拉取线上 Play Vitals 堆栈，或在真机采集多轮 gfxinfo/atrace 帧数据与强制 GC 后 HPROF，实证定位瓶颈并同机闭环复测。"

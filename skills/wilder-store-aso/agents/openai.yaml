@@ -1,0 +1,4 @@
+interface:
+  display_name: "wilder-store-aso"
+  short_description: "双端商店日常查数、多 App 批量 ASO 与实验复盘、挖词审文案、评论回复与买量"
+  default_prompt: "使用 $wilder-store-aso 执行应用商店日常查数、多 App 批量 ASO 诊断或实验复盘、关键词挖掘、评论拟稿回复及可视化报告生成。"

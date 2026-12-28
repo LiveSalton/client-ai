@@ -1,4 +1,0 @@
-interface:
-  display_name: "Wilder ASO"
-  short_description: "为单个或多个 App 统一执行 ASO 诊断、文案优化和实验复盘"
-  default_prompt: "使用 $wilder-aso 逐个检查指定应用，给出优先市场、核心用户、商店优化建议和验证指标。"

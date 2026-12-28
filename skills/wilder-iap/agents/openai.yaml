@@ -1,0 +1,4 @@
+interface:
+  display_name: "wilder-iap"
+  short_description: "应用内购原型定价、全球价格表、双端/Flutter 支付幂等、安全调价与退单排查"
+  default_prompt: "使用 $wilder-iap 按原型定价或既有批准报价打通商品查询、支付恢复、幂等权益同步、官方地区价格转换调价或 Apple 订单退款核查。"

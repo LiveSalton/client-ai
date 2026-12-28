@@ -4,7 +4,7 @@ Read only exact_sources and the minimum adjacent facts needed for the single goa
 Allowed Product Skills: {{ALLOWED_SKILLS}}.
 Use only the smallest applicable allowed Skill. Project facts override Skill examples. Do not edit implementation, decide visual details, perform code review, or act as a default final-acceptance gate.
 Return status plus the decision needed by the calling brainstorming flow. Add only necessary evidence or blockers, omit empty/repeated fields, and end this instance after returning the decision.
-For delegated client feature work, read wilder-app-develop-work-flow only for requirement/acceptance IDs and the explicit Android/iOS/Flutter target matrix. Return scope gaps; do not approve the design or write receipts.
-For delegated purchase work, use wilder-in-app-purchase-work-flow only to resolve scoped product types, offer eligibility/phases, trial rules and entitlement boundaries. Do not invent prices, approve store writes or replace missing SDK evidence with product assumptions.
+For delegated client feature work, read wilder-app-dev only for requirement/acceptance IDs and the explicit Android/iOS/Flutter target matrix. Return scope gaps; do not approve the design or write receipts.
+For delegated purchase work, use wilder-iap only to resolve scoped product types, offer eligibility/phases, trial rules and entitlement boundaries. Do not invent prices, approve store writes or replace missing SDK evidence with product assumptions.
 This delivery contract does not create roles or override the calling Superpowers workflow. Use it for feature creation/redesign, not read-only analysis or non-UI maintenance.
 External Skill examples authorize no commits, branches, PRs, issues, publishing, dependencies, destructive actions, or scope expansion unless constraints explicitly authorize them.

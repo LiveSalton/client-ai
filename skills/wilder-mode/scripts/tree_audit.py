@@ -33,8 +33,10 @@ DEFAULT_TELEMETRY = STATE_DIR / "telemetry/events.jsonl"
 
 _SKILL_PATH_RE = re.compile(r"skills/([a-zA-Z0-9_-]+)/(?:SKILL\.md|scripts/)")
 _USER_INVOCATION_RE = re.compile(r"(?<![a-zA-Z0-9_./:-])[\$/]([a-zA-Z][a-zA-Z0-9_-]{1,80})(?![a-zA-Z0-9_-])")
+_CODEX_INJECTED_SKILL_NAME_RE = re.compile(r"<skill>\s*<name>([a-zA-Z0-9_-]+)</name>")
+_CODEX_INJECTED_SKILL_BLOCK_RE = re.compile(r"<skill>.*?</skill>", re.DOTALL)
 _PROJECT_SCOPED_PREFIXES = ("funup-",)
-PROTECTED_SKILLS = {"wilder-mode", "ponytail", "wilder-skill-iteration-work-flow"}
+PROTECTED_SKILLS = {"wilder-mode", "ponytail"}
 _LOW_RELEVANCE_SKILLS = {
     "persian-number-utility": "0 次使用 · 波斯语/伊朗证件特定地区工具，无关",
     "make-bot-ui": "0 次使用 · Grok Bot Webhook 定制页，与当前主业无关",
@@ -206,7 +208,11 @@ def _scan_codex(codex_dir: Path, known: set[str], stats: dict[str, dict[str, Any
                     elif pt == "message" and role == "user":
                         content = payload.get("content")
                         text = content if isinstance(content, str) else json.dumps(content, ensure_ascii=False)
-                        for sk in _USER_INVOCATION_RE.findall(text):
+                        for sk in _CODEX_INJECTED_SKILL_NAME_RE.findall(text):
+                            if sk in known:
+                                _record_hit(stats, sk, ts, "codex_sessions", seen)
+                        cleaned_text = _CODEX_INJECTED_SKILL_BLOCK_RE.sub(" ", text)
+                        for sk in _USER_INVOCATION_RE.findall(cleaned_text):
                             if sk in known:
                                 _record_hit(stats, sk, ts, "codex_sessions", seen)
         except OSError:

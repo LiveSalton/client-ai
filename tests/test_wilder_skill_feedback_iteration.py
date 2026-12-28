@@ -9,7 +9,7 @@ import unittest
 
 SCRIPT = Path(os.environ.get("SKILL_AUDIT_SCRIPT", str(
     Path(__file__).resolve().parents[1] /
-    "skills/wilder-skill-iteration-work-flow/scripts/audit_skill.py")))
+    "skills/wilder-mode/scripts/audit_skill.py")))
 spec = importlib.util.spec_from_file_location("skill_audit", SCRIPT)
 audit = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(audit)

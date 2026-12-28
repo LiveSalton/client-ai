@@ -31,11 +31,11 @@ description: Dual-store (Google Play + App Store) mobile app market intelligence
 3. **非英语大区本土词（BR / MX / IN / DE / JP 等）**：验跨区空档与本地化门槛。
 
 ### Step 3: 双端自动化实测采集（并行执行）
-从技能真实目录定位脚本（复用同级 `wilder-store-aso-work-flow` 的 Google Play 与 ASO World 脚本，配合本技能的 iOS 脚本）：
+从技能真实目录定位脚本（复用同级 `wilder-store-aso` 的 Google Play 与 ASO World 脚本，配合本技能的 iOS 脚本）：
 
 ```bash
 # 1) Google Play 双区/多区精确安装量、折合日均下载、重上架过滤与近24月新包增速
-python3 ~/.agents/skills/wilder-store-aso-work-flow/scripts/category_demand_probe.py \
+python3 ~/.agents/skills/wilder-store-aso/scripts/category_demand_probe.py \
   --queries "head kw:US:en_US,niche kw:US:en_US,local kw:BR:pt_BR" \
   --top 8 --json --out temp/market-research/<slug>/<YYYY-MM-DD>/gp_probe.json
 
@@ -47,7 +47,7 @@ python3 ~/.agents/skills/wilder-market-research/scripts/ios_market_probe.py \
   --top 10 --json --out temp/market-research/<slug>/<YYYY-MM-DD>/ios_probe.json
 
 # 3) （可选）若已配置 ASOWORLD_TOKEN，补充关键词热度 hot 与 Top 竞品词缺口
-python3 ~/.agents/skills/wilder-store-aso-work-flow/scripts/asoworld_keyword_intel.py rank \
+python3 ~/.agents/skills/wilder-store-aso/scripts/asoworld_keyword_intel.py rank \
   --app-id <top_gp_pkg> --region US --words "head kw,niche kw" \
   --output temp/market-research/<slug>/<YYYY-MM-DD>/asoworld_rank.json
 ```
@@ -70,11 +70,11 @@ python3 ~/.agents/skills/wilder-store-aso-work-flow/scripts/asoworld_keyword_int
 
 ## 跨技能协作路由
 
-- **Google Play 实测脚本与异常过滤规则**：复用 `../wilder-store-aso-work-flow/scripts/category_demand_probe.py` 与 `../wilder-store-aso-work-flow/reference/category-demand-sizing.md`。
+- **Google Play 实测脚本与异常过滤规则**：复用 `../wilder-store-aso/scripts/category_demand_probe.py` 与 `../wilder-store-aso/reference/category-demand-sizing.md`。
 - **深度单品竞品建档（网站/定价/SEO）**：联动 `../competitor-profiling/SKILL.md`。
 - **完整商业计划市场测算细则**：遵循 `../marketing-plan/references/market-sizing.md` 的三角验证与置信度规则。
 - **立项前风险预演（Pre-mortem）**：联动 `../before-you-build/SKILL.md`。
-- **上线后日常查数与 ASO 执行**：转交 `../wilder-store-aso-work-flow/SKILL.md` 或 `../wilder-aso/SKILL.md`。
+- **上线后日常查数与 ASO 执行**：转交 `../wilder-store-aso/SKILL.md`。
 
 ## 渐进式参考文档
 

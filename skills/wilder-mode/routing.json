@@ -3,19 +3,16 @@
   "pinned_global": [
     "wilder-mode",
     "ask-matt",
-    "wilder-app-develop-work-flow",
-    "wilder-in-app-purchase-work-flow",
-    "wilder-skill-iteration-work-flow",
-    "wilder-store-aso-work-flow",
+    "wilder-app-dev",
+    "wilder-iap",
+    "wilder-store-aso",
     "wilder-market-research",
-    "wilder-aso",
-    "wilder-android-performance-diagnosis",
-    "wilder-flutter-liquid-glass",
+    "wilder-android-perf",
     "ponytail",
     "diagnosing-bugs",
     "code-review",
     "tdd",
-    "ui-pixel-replication-by-wilder",
+    "wilder-replication",
     "reflect",
     "retro",
     "bro",
@@ -69,8 +66,7 @@
           "skill-writer",
           "software-factory",
           "swarm",
-          "wilder-mode",
-          "wilder-skill-iteration-work-flow"
+          "wilder-mode"
         ]
       },
       "flow-lifecycle": {
@@ -125,7 +121,7 @@
           "triage",
           "wait-what",
           "wayfinder",
-          "wilder-app-develop-work-flow",
+          "wilder-app-dev",
           "wizard"
         ]
       },
@@ -162,7 +158,6 @@
           "improve-codebase-architecture",
           "page-route-book",
           "reverse-doc-skill",
-          "solution-architecture-by-wilder",
           "statechart"
         ]
       },
@@ -188,7 +183,6 @@
           "code-review",
           "code-rewrite-similarity",
           "code-simplifier",
-          "coding-standards-by-wilder",
           "create-formal-verification-skill",
           "create-verification-skill",
           "diagnosing-bugs",
@@ -238,8 +232,7 @@
           "lottie-flutter",
           "persian-number-utility",
           "rive-flutter",
-          "senior-flutter-architecture",
-          "wilder-flutter-liquid-glass"
+          "senior-flutter-architecture"
         ]
       },
       "android": {
@@ -270,7 +263,7 @@
           "mobile-api-caching",
           "mobile-app-shrinking-and-release-optimization",
           "senior-mobile-architecture",
-          "wilder-android-performance-diagnosis"
+          "wilder-android-perf"
         ]
       },
       "ios": {
@@ -314,34 +307,9 @@
           "frontend-design",
           "impeccable",
           "make-bot-ui",
-          "reference-replication",
           "taste-quality-gate",
-          "ui-pixel-replication-by-wilder",
-          "ui-ux-pro-max"
-        ]
-      },
-      "stitch-motion": {
-        "keywords": [
-          "stitch",
-          "animation",
-          "motion",
-          "transition",
-          "interaction",
-          "动效",
-          "交互",
-          "动画"
-        ],
-        "patterns": [
-          "stitch-*"
-        ],
-        "skills": [
-          "animation-vocabulary",
-          "emil-design-eng",
-          "find-animation-opportunities",
-          "improve-animations",
-          "interaction-design",
-          "review-animations",
-          "stitch"
+          "ui-ux-pro-max",
+          "wilder-replication"
         ]
       }
     },
@@ -390,12 +358,10 @@
           "app-store-optimization",
           "app-store-review-compliance",
           "aso",
-          "aso-agent",
           "google-play-aso-stack",
           "project-release",
           "touch-release",
-          "wilder-aso",
-          "wilder-store-aso-work-flow"
+          "wilder-store-aso"
         ]
       },
       "monetization-retention": {
@@ -433,7 +399,7 @@
           "pricing",
           "revops",
           "signup",
-          "wilder-in-app-purchase-work-flow"
+          "wilder-iap"
         ]
       },
       "acquisition-seo-content": {
@@ -545,7 +511,7 @@
     "反哺": [
       "iteration",
       "reflect",
-      "wilder-skill-iteration-work-flow"
+      "wilder-mode"
     ],
     "像素级": [
       "pixel",
@@ -576,8 +542,7 @@
       "id": "market-vs-aso",
       "skills": [
         "wilder-market-research",
-        "wilder-store-aso-work-flow",
-        "wilder-aso",
+        "wilder-store-aso",
         "aso",
         "app-store-optimization",
         "google-play-aso-stack"
@@ -613,7 +578,7 @@
             "日常查数",
             "看看数据"
           ],
-          "prefer": "wilder-store-aso-work-flow",
+          "prefer": "wilder-store-aso",
           "suppress": [
             "aso"
           ]
@@ -624,10 +589,10 @@
             "实验复盘",
             "multi-app"
           ],
-          "prefer": "wilder-aso"
+          "prefer": "wilder-store-aso"
         }
       ],
-      "note": "Pre-build dual-store sizing -> wilder-market-research; daily ops/GA4/reviews -> wilder-store-aso-work-flow; multi-app retro -> wilder-aso."
+      "note": "Pre-build dual-store sizing -> wilder-market-research; daily ops/GA4/reviews/multi-app retro -> wilder-store-aso."
     },
     {
       "id": "tdd-dup",
@@ -660,7 +625,7 @@
     {
       "id": "android-perf",
       "skills": [
-        "wilder-android-performance-diagnosis",
+        "wilder-android-perf",
         "android-performance",
         "android-performance-anr-and-jank-prevention",
         "android-performance-memory-leak-prevention"
@@ -683,7 +648,7 @@
             "掉帧",
             "卡顿"
           ],
-          "prefer": "wilder-android-performance-diagnosis",
+          "prefer": "wilder-android-perf",
           "allow_co_select": true
         }
       ],
@@ -717,15 +682,6 @@
         }
       ],
       "note": "Frame/jank -> flutter-performance-jank-optimization; isolates/memory -> flutter-concurrency-memory-performance."
-    },
-    {
-      "id": "stitch-design-md",
-      "skills": [
-        "design-md",
-        "stitch-design-taste",
-        "stitch-ui-design"
-      ],
-      "note": "Synthesize existing Stitch project -> design-md; aesthetic rules -> stitch-design-taste; Stitch prompt -> stitch-ui-design."
     }
   ],
   "agents": {
@@ -734,11 +690,10 @@
       "sandbox_mode": "read-only",
       "include_subtrees": [],
       "include_skills": [
-        "wilder-app-develop-work-flow",
-        "wilder-in-app-purchase-work-flow",
+        "wilder-app-dev",
+        "wilder-iap",
         "wilder-market-research",
-        "wilder-store-aso-work-flow",
-        "wilder-aso",
+        "wilder-store-aso",
         "before-you-build",
         "competitor-profiling",
         "page-route-book",
@@ -762,19 +717,12 @@
       "sandbox_mode": "read-only",
       "include_subtrees": [],
       "include_skills": [
-        "wilder-app-develop-work-flow",
-        "wilder-in-app-purchase-work-flow",
+        "wilder-app-dev",
+        "wilder-iap",
         "design-system-patterns",
-        "interaction-design",
         "taste-quality-gate",
         "design-md",
-        "stitch-design-taste",
-        "stitch-ui-design",
-        "ui-pixel-replication-by-wilder",
-        "animation-vocabulary",
-        "find-animation-opportunities",
-        "improve-animations",
-        "emil-design-eng",
+        "wilder-replication",
         "apple-design"
       ],
       "exclude_skills": [],
@@ -797,18 +745,15 @@
       "sandbox_mode": "workspace-write",
       "include_subtrees": [],
       "include_skills": [
-        "wilder-app-develop-work-flow",
-        "wilder-in-app-purchase-work-flow",
+        "wilder-app-dev",
+        "wilder-iap",
         "code-simplifier",
         "code-rewrite-similarity",
         "android-reverse-engineering",
-        "solution-architecture-by-wilder",
-        "coding-standards-by-wilder",
         "error-handling-patterns",
         "skill-writer",
         "project-release",
         "touch-release",
-        "emil-design-eng",
         "apple-design"
       ],
       "exclude_skills": [],
@@ -835,11 +780,9 @@
       "sandbox_mode": "read-only",
       "include_subtrees": [],
       "include_skills": [
-        "wilder-app-develop-work-flow",
-        "wilder-in-app-purchase-work-flow",
+        "wilder-app-dev",
+        "wilder-iap",
         "code-review",
-        "review-animations",
-        "improve-animations",
         "android_ui_verification",
         "android-emulator-qa",
         "android-performance",
@@ -849,7 +792,6 @@
         "project-release",
         "touch-release",
         "apple-design",
-        "coding-standards-by-wilder",
         "error-handling-patterns"
       ],
       "exclude_skills": [],

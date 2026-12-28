@@ -25,7 +25,7 @@ HABITS_PATH = EVOLUTION_DIR / "operator-habits.json"
 TELEMETRY_PATH = Path(
     os.environ.get("CLIENT_AI_STATE_DIR", str(Path.home() / ".local/state/client-ai"))
 ) / "telemetry" / "events.jsonl"
-AUDIT_SCRIPT = REPO_ROOT / "skills/wilder-skill-iteration-work-flow/scripts/audit_skill.py"
+AUDIT_SCRIPT = MODE / "scripts/audit_skill.py"
 MAX_PENDING = 30
 MAX_HABITS = 25
 DECAY_DAYS = 60

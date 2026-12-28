@@ -26,6 +26,7 @@ class TreeAuditTests(unittest.TestCase):
                 {"type": "response_item", "timestamp": now_iso, "payload": {"type": "custom_tool_call", "name": "exec", "input": "cat skills/wilder-market-research/SKILL.md"}},
                 {"type": "response_item", "timestamp": now_iso, "payload": {"type": "function_call", "name": "read", "arguments": "skills/wilder-market-research/scripts/ios_market_probe.py"}},
                 {"type": "response_item", "timestamp": now_iso, "payload": {"type": "message", "role": "user", "content": "use $tdd here"}},
+                {"type": "response_item", "timestamp": now_iso, "payload": {"type": "message", "role": "user", "content": "<skill>\n<name>poteto-help</name>\n| Row | `/make-bot-ui` `/pricing` |\n</skill>"}},
             ]
             (cx / "s1.jsonl").write_text("\n".join(json.dumps(x) for x in lines) + "\n")
             rep = tree_audit.build_report(ag_dir=None, codex_dir=cx, telemetry_file=None)
@@ -33,6 +34,8 @@ class TreeAuditTests(unittest.TestCase):
             self.assertEqual(0, by_name["ads"]["codex_sessions"])
             self.assertEqual(0, by_name["pricing"]["codex_sessions"])
             self.assertEqual(0, by_name["ab-testing"]["codex_sessions"])
+            self.assertEqual(1, by_name["poteto-help"]["codex_sessions"])
+            self.assertEqual(0, by_name["make-bot-ui"]["codex_sessions"])
             self.assertEqual(1, by_name["wilder-market-research"]["codex_sessions"])
             self.assertEqual(1, by_name["tdd"]["codex_sessions"])
 

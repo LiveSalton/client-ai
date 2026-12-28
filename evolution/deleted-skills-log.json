@@ -477,6 +477,177 @@
         }
       ],
       "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout 42a3b64 -- skills/migrate-to-shoehorn"
+    },
+    {
+      "id": "del-20261228-064417",
+      "deleted_at": "2026-12-28 06:44 UTC",
+      "git_backup_commit": "e632468",
+      "count": 11,
+      "skills": [
+        {
+          "name": "emil-design-eng",
+          "domain": "design/stitch-motion",
+          "summary_zh": "高质感 UI 打磨与微动效设计工程理念（组件细节、反馈手感）。",
+          "recommendation": "keep",
+          "reason": "近期活跃（2 会话，最近 2026-12-20）",
+          "sessions": 2,
+          "last_used": "2026-12-20"
+        },
+        {
+          "name": "stitch-design-taste",
+          "domain": "design/stitch-motion",
+          "summary_zh": "为 Google Stitch 提炼反平庸的高品质 DESIGN.md 设计系统。",
+          "recommendation": "keep",
+          "reason": "近期活跃（2 会话，最近 2026-12-24）",
+          "sessions": 2,
+          "last_used": "2026-12-24"
+        },
+        {
+          "name": "interaction-design",
+          "domain": "design/stitch-motion",
+          "summary_zh": "梳理 UI 操作反馈、加载/空/错/成功态、禁用/选中态与重试恢复交互。",
+          "recommendation": "keep",
+          "reason": "近期活跃（1 会话，最近 2026-12-20）",
+          "sessions": 1,
+          "last_used": "2026-12-20"
+        },
+        {
+          "name": "animation-vocabulary",
+          "domain": "design/stitch-motion",
+          "summary_zh": "把模糊的动效描述反查成专业术语（如弹出回弹、共享元素转场）。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "find-animation-opportunities",
+          "domain": "design/stitch-motion",
+          "summary_zh": "只读扫描代码或界面，找出真正值得加动效的地方并拒绝无意义动画。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "improve-animations",
+          "domain": "design/stitch-motion",
+          "summary_zh": "以高级动效顾问视角扫描代码并输出分优先级的动效改进计划。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "review-animations",
+          "domain": "design/stitch-motion",
+          "summary_zh": "按高标准工艺线审查动画和动效代码，默认严格挑刺。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "stitch-ui-design",
+          "domain": "design/stitch-motion",
+          "summary_zh": "编写高效的 Google Stitch AI 界面生成提示词。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "stitch",
+          "domain": "design/stitch-motion",
+          "summary_zh": "调用 Stitch MCP 实现应用到设计稿转换、生成页面/变体与上传。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "coding-standards-by-wilder",
+          "domain": "engineering/code-quality-review",
+          "summary_zh": "通用简洁编码规范，覆盖可读性、命名、错误处理、测试与结构维护。",
+          "recommendation": "keep",
+          "reason": "近期活跃（2 会话，最近 2026-12-28）",
+          "sessions": 2,
+          "last_used": "2026-12-28"
+        },
+        {
+          "name": "solution-architecture-by-wilder",
+          "domain": "engineering/architecture-design",
+          "summary_zh": "设计或调整系统架构，评估权衡、扩展性、组件边界与数据流。",
+          "recommendation": "keep",
+          "reason": "近期活跃（2 会话，最近 2026-12-28）",
+          "sessions": 2,
+          "last_used": "2026-12-28"
+        }
+      ],
+      "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout e632468 -- skills/emil-design-eng skills/stitch-design-taste skills/interaction-design skills/animation-vocabulary skills/find-animation-opportunities skills/improve-animations skills/review-animations skills/stitch-ui-design skills/stitch skills/coding-standards-by-wilder skills/solution-architecture-by-wilder"
+    },
+    {
+      "id": "merge-20261228-064851",
+      "deleted_at": "2026-12-28 06:48 UTC",
+      "git_backup_commit": "e632468",
+      "count": 6,
+      "skills": [
+        {
+          "name": "wilder-skill-iteration-work-flow",
+          "domain": "core/orchestration",
+          "summary_zh": "已并入 wilder-mode（audit_skill.py + feedback-and-replay.md）",
+          "recommendation": "consolidated",
+          "reason": "已并入 wilder-mode（audit_skill.py + feedback-and-replay.md）",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "wilder-flutter-liquid-glass",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "已并入 wilder-app-dev（Flutter 液态玻璃组件包与高刷验收）",
+          "recommendation": "consolidated",
+          "reason": "已并入 wilder-app-dev（Flutter 液态玻璃组件包与高刷验收）",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "wilder-aso",
+          "domain": "growth/aso-store-release",
+          "summary_zh": "已并入 wilder-store-aso（inventory.py + 多 App 批量诊断与实验复盘）",
+          "recommendation": "consolidated",
+          "reason": "已并入 wilder-store-aso（inventory.py + 多 App 批量诊断与实验复盘）",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "aso-agent",
+          "domain": "growth/aso-store-release",
+          "summary_zh": "已并入 wilder-store-aso（aso_agent.py 多渠道挖词与 check-copy）",
+          "recommendation": "consolidated",
+          "reason": "已并入 wilder-store-aso（aso_agent.py 多渠道挖词与 check-copy）",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "ui-pixel-replication-by-wilder",
+          "domain": "design/systems-tokens",
+          "summary_zh": "已与 reference-replication 合并升级为 wilder-replication",
+          "recommendation": "consolidated",
+          "reason": "已与 reference-replication 合并升级为 wilder-replication",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "reference-replication",
+          "domain": "design/systems-tokens",
+          "summary_zh": "已与 ui-pixel-replication-by-wilder 合并升级为 wilder-replication",
+          "recommendation": "consolidated",
+          "reason": "已与 ui-pixel-replication-by-wilder 合并升级为 wilder-replication",
+          "sessions": 0,
+          "last_used": null
+        }
+      ],
+      "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout e632468 -- skills/wilder-skill-iteration-work-flow skills/wilder-flutter-liquid-glass skills/wilder-aso skills/aso-agent skills/ui-pixel-replication-by-wilder skills/reference-replication skills/wilder-app-develop-work-flow skills/wilder-in-app-purchase-work-flow skills/wilder-store-aso-work-flow skills/wilder-android-performance-diagnosis"
     }
   ]
 }

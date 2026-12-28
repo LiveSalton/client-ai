@@ -1,0 +1,4 @@
+interface:
+  display_name: "wilder-replication"
+  short_description: "Figma/截图视觉像素级复刻与参考工程全链路复刻总入口"
+  default_prompt: "使用 $wilder-replication 按输入源选择视觉像素复刻（ASCII 线稿 + UI Blueprint + 置信度门禁）或参考工程复刻（Reference Packet v3 双校验），先完成提案/契约确认再进入最小还原实现与审查。"

@@ -17,7 +17,7 @@
 
 ## 2. 双端实测脚本与指标口径
 
-### 2.1 Google Play 侧（复用 `wilder-store-aso-work-flow/scripts/category_demand_probe.py`）
+### 2.1 Google Play 侧（复用 `wilder-store-aso/scripts/category_demand_probe.py`）
 - **核心指标**：`exact_installs`（详情页内嵌下载计数）、`released_on`、`updated_on`、`rating`、`reviews_label`、`daily_avg = exact_installs / max(1, age_days)`、`newcomers`（近 24 个月上线新包）。
 - **必须保留的两条异常过滤规则**：
   1. `relist_or_date_reset`：`released_on == updated_on` 且 `age_days <= 180` 且 `exact_installs >= 100,000` → 视为老包重上架/日期重置，剔除出新包增速榜。
@@ -37,7 +37,7 @@
 - **抓取稳定性**：优先用 `curl -sL --max-time 12` 拉取 `itunes.apple.com` 与 `rss.marketingtools.apple.com`，避免 Python `urllib` 遇到 Apple chunked 响应报 `IncompleteRead`。
 
 ### 2.3 关键词热度补充（可选）
-- 若环境或项目已配置 `ASOWORLD_TOKEN`，调用 `wilder-store-aso-work-flow/scripts/asoworld_keyword_intel.py rank` 补查核心词 `hot` 热度；未配置时在报告中标为「未配置（跳过）」，不填零。
+- 若环境或项目已配置 `ASOWORLD_TOKEN`，调用 `wilder-store-aso/scripts/asoworld_keyword_intel.py rank` 补查核心词 `hot` 热度；未配置时在报告中标为「未配置（跳过）」，不填零。
 
 ### 2.4 原始快照落盘
 - 每次正式调研将脚本 JSON 原始输出落盘至：

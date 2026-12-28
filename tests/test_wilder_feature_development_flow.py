@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-SKILL = REPO / "skills/wilder-app-develop-work-flow"
+SKILL = REPO / "skills/wilder-app-dev"
 SCRIPT = SKILL / "scripts/feature_flow.py"
 spec = importlib.util.spec_from_file_location("feature_flow", SCRIPT)
 flow = importlib.util.module_from_spec(spec)
@@ -182,10 +182,10 @@ class FeatureFlowTests(unittest.TestCase):
     def test_existing_linker_discovers_and_distributes_skill_and_roles(self):
         result = subprocess.run([sys.executable, str(REPO / "skills/link-client-skills"),
                                  "--project-root", str(self.root),
-                                 "--skills", "wilder-app-develop-work-flow", "--codex-agents", "all"],
+                                 "--skills", "wilder-app-dev", "--codex-agents", "all"],
                                 capture_output=True, text=True)
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        target = self.root / ".agents/skills/wilder-app-develop-work-flow"
+        target = self.root / ".agents/skills/wilder-app-dev"
         self.assertTrue(target.is_symlink())
         self.assertEqual(SKILL, target.resolve())
         for role in ("product", "designer", "coder", "reviewer"):

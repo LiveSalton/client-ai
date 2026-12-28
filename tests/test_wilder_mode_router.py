@@ -23,7 +23,7 @@ class WilderModeRouterTests(unittest.TestCase):
 
     def test_golden_daily_store_query(self):
         res = catalog.search_skills(["GA4", "退款", "评论"], limit=5, cwd=Path("/tmp"))
-        self.assertEqual("wilder-store-aso-work-flow", res["results"][0]["name"])
+        self.assertEqual("wilder-store-aso", res["results"][0]["name"])
 
     def test_harmonyos_removed_from_routing_and_skills(self):
         routing = json.loads((REPO / "skills/wilder-mode/routing.json").read_text(encoding="utf-8"))

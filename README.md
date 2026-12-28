@@ -21,31 +21,26 @@ client-ai/
 ├── rules/                   # 预留：通用规则、项目规则或工具规则
 └── skills/
     ├── link-client-skills   # 将本仓库 skill 链接到目标 AI 工具目录的脚本
-    ├── wilder-app-develop-work-flow/
-    ├── wilder-in-app-purchase-work-flow/
-    ├── wilder-skill-iteration-work-flow/
-    ├── wilder-store-aso-work-flow/
+    ├── wilder-mode/
+    ├── wilder-market-research/
+    ├── wilder-app-dev/
+    ├── wilder-replication/
+    ├── wilder-iap/
+    ├── wilder-store-aso/
+    ├── wilder-android-perf/
     ├── agent-harness/
     ├── multi-agent-collaboration/
     ├── before-you-build/
     ├── design-system-patterns/
-    ├── interaction-design/
     ├── taste-quality-gate/
-    ├── animation-vocabulary/
     ├── apple-design/
-    ├── emil-design-eng/
-    ├── find-animation-opportunities/
-    ├── improve-animations/
-    ├── review-animations/
     ├── error-handling-patterns/
     ├── marketingskills/       # 上游 Marketing Skills 的许可证
     ├── android_ui_verification/
     ├── android-reverse-engineering/
     ├── app-store-optimization/
-    ├── aso-agent/
     ├── code-simplifier/
     ├── code-rewrite-similarity/
-    ├── coding-standards-by-wilder/
     ├── design-md/
     ├── frontend-design/
     ├── impeccable/
@@ -53,14 +48,10 @@ client-ai/
     ├── google-play-aso-stack/
     ├── project-release/
     ├── reverse-doc-skill/
-    ├── solution-architecture-by-wilder/
     ├── skill-writer/
     ├── find-skills/
-    ├── stitch-design-taste/
-    ├── stitch-ui-design/
     ├── touch-release/
-    ├── ui-ux-pro-max/
-    └── ui-pixel-replication-by-wilder/
+    └── ui-ux-pro-max/
 ```
 
 ## 核心功能
@@ -199,29 +190,29 @@ codex plugin add design-review@client-ai
 
 ### 功能交付的设计先行门禁
 
-**wilder-app-develop-work-flow**（`wilder-app-develop-work-flow`）是共享功能交付约束，不替换下面的Superpowers编排。新增或重做客户端功能时，先在原交互框架内完成Web高保真稿，实际启动并保持预览服务、验证页面与资源并交付可点击链接，用户确认后才对照实现目标Android/iOS/Flutter；已有明确平台范围优先，未交付端不能静默跳过。主题、组件与图标使用同一契约，设计/源码变动使旧检查失效，源码完成与运行验收分别记录。
+**wilder-app-dev**（`wilder-app-dev`）是共享功能交付约束（含 Flutter 液态玻璃组件移植），不替换下面的Superpowers编排。新增或重做客户端功能时，先在原交互框架内完成Web高保真稿，实际启动并保持预览服务、验证页面与资源并交付可点击链接，用户确认后才对照实现目标Android/iOS/Flutter；已有明确平台范围优先，未交付端不能静默跳过。主题、组件与图标使用同一契约，设计/源码变动使旧检查失效，源码完成与运行验收分别记录。
 
-四个Codex角色模板都已接入相应职责；只读角色仍不写产物，不因本技能自动创建子agent。技能包提供Python标准库检查器、模板和参考规范，可直接显式调用`$wilder-app-develop-work-flow`。检查器校验记录/哈希，不能认证用户原话、截图或运行结果，也不是所有宿主的写入拦截hook。
+四个Codex角色模板都已接入相应职责；只读角色仍不写产物，不因本技能自动创建子agent。技能包提供Python标准库检查器、模板和参考规范，可直接显式调用`$wilder-app-dev`。检查器校验记录/哈希，不能认证用户原话、截图或运行结果，也不是所有宿主的写入拦截hook。
 
 ```bash
 # 将本技能分发到 Codex 和 Antigravity 的全局与项目目录，并链接项目的 Codex 角色。
-python3 skills/link-client-skills --scope both --skills wilder-app-develop-work-flow --codex-agents all --dry-run
+python3 skills/link-client-skills --scope both --skills wilder-app-dev --codex-agents all --dry-run
 # 去掉--dry-run实际链接；活动会话需要重载，未链接角色模板的内置agent不会被替换。
 ```
 
-技能及使用方法见[wilder-app-develop-work-flow](skills/wilder-app-develop-work-flow/SKILL.md)。构建、安装、测试变更和发布仍由用户/项目授权；已有设计批准适用当前版本时不重复申请。
+技能及使用方法见[wilder-app-dev](skills/wilder-app-dev/SKILL.md)。构建、安装、测试变更和发布仍由用户/项目授权；已有设计批准适用当前版本时不重复申请。
 
 ### 内购支付与商店页面一体化
 
-`wilder-in-app-purchase-work-flow` 覆盖 Google Play Billing、StoreKit 和 Flutter 内购的商品报价、优惠阶段、购买/恢复、完成交易与会员权益，以及商店页面布局和交互。复用现有支付所有者；新建或重做页面时衔接 Web 先行流程，纯支付修复不强制重做设计。`paywalls` 继续负责转化建议。
+`wilder-iap` 覆盖 Google Play Billing、StoreKit 和 Flutter 内购的商品报价、优惠阶段、购买/恢复、完成交易与会员权益，以及商店页面布局和交互。复用现有支付所有者；新建或重做页面时衔接 Web 先行流程，纯支付修复不强制重做设计。`paywalls` 继续负责转化建议。
 
-可直接调用 `$wilder-in-app-purchase-work-flow`。随包提供接入清单、平台规则、验收矩阵和脱敏报价校验器；校验器只做静态一致性检查，不验证真实商店来源、不授权支付。Product/Designer/Coder/Reviewer 已按各自职责接入，未改变角色创建规则。
+可直接调用 `$wilder-iap`。随包提供接入清单、平台规则、验收矩阵和脱敏报价校验器；校验器只做静态一致性检查，不验证真实商店来源、不授权支付。Product/Designer/Coder/Reviewer 已按各自职责接入，未改变角色创建规则。
 
 ```bash
-python3 skills/link-client-skills --scope both --skills wilder-in-app-purchase-work-flow --codex-agents all --dry-run
+python3 skills/link-client-skills --scope both --skills wilder-iap --codex-agents all --dry-run
 ```
 
-技能入口见 [wilder-in-app-purchase-work-flow](skills/wilder-in-app-purchase-work-flow/SKILL.md)。不默认安装支付依赖或修改商店商品；具体平台、价格、试用与页面采用项目规则。活动会话需重新加载才能发现新技能。
+技能入口见 [wilder-iap](skills/wilder-iap/SKILL.md)。不默认安装支付依赖或修改商店商品；具体平台、价格、试用与页面采用项目规则。活动会话需重新加载才能发现新技能。
 
 ### 4. Superpowers 主导的按需多角色编排
 
@@ -282,9 +273,13 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 
 | Skill | 用途 |
 | --- | --- |
-| `wilder-app-develop-work-flow` | wilder-app-develop-work-flow：Web设计先行，启动并验证预览服务、交付链接，确认后同步客户端；统一组件、主题、图标与分阶段证据。 |
-| `wilder-in-app-purchase-work-flow` | 内购支付与商店页面一体化：真实报价/折扣、购买恢复、交易确认、会员权益和多端适配。 |
-| `wilder-skill-iteration-work-flow` | 结合会话落地经验对指定 Skill 执行最小改动反哺迭代、清理无用冗余并完成代码与泄漏审计。 |
+| `wilder-mode` | L0 逻辑树总管家：意图与技术栈路由、热度盘点与安全清理、阶段边界自我进化与 G1-G5 技能迭代审计。 |
+| `wilder-market-research` | 立项前双端（Google Play + App Store）市场情报调研、新包增速、三角规模测算与 Go/Fix/Kill。 |
+| `wilder-app-dev` | Web 设计先行与预览服务交付、多端同步实现验收、主题图标及 Flutter 液态玻璃组件移植。 |
+| `wilder-replication` | 证据闭环复刻总入口：合并 Figma/截图视觉像素级复刻与参考工程全链路复刻。 |
+| `wilder-iap` | 应用内购全链路：原型定价、192 区价格表、双端/Flutter 支付幂等、官方换算调价与退单核查。 |
+| `wilder-store-aso` | 双端商店日常查数、多 App 批量 ASO 与实验复盘、多源挖词审文案、评论回复、CSL 与买量。 |
+| `wilder-android-perf` | Android 稳定性与性能实证诊断：线上 Play Vitals 导出、真机 FPS 掉帧与 HPROF 内存泄漏断链。 |
 | `agent-harness` | 为项目生成 `AGENTS.md` 入口和 `doc/` 协作文档体系。 |
 | `multi-agent-collaboration` | Superpowers 决定委派后使用的轻量角色适配器，负责选择 Product、Designer、Coder 或 Reviewer 并传递有界上下文。 |
 | `before-you-build` | 在新产品、MVP、Agent 工作流或重大功能开工前做产品风险预检。 |
@@ -312,7 +307,6 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 | Skill | 用途 |
 | --- | --- |
 | `design-system-patterns` | 将设计事实映射为组件、token、资源和命名约束。 |
-| `interaction-design` | 定义交互流、状态表、反馈、取消、重试和恢复行为。 |
 | `taste-quality-gate` | 对新视觉、重设计、首屏、订阅页等做最终视觉质量检查。 |
 | `error-handling-patterns` | 处理网络、文件、权限、系统 API、计费、广告、并发和生命周期等失败路径。 |
 
@@ -320,30 +314,21 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 
 | Skill | 用途 |
 | --- | --- |
-| `coding-standards-by-wilder` | 跨项目通用编码规范，覆盖命名、状态、错误处理、测试和结构组织。 |
 | `code-simplifier` | 简化最近修改的代码，保持行为并提升可读性和可维护性。 |
 | `code-rewrite-similarity` | 按功能重写项目并检查新旧代码相似度。 |
 
 `code-simplifier` 来自 [simonwong/skills](https://github.com/simonwong/skills)，固定到提交 `c722e47d2e89ec01038bdad8dc829ca18e076c3f`，许可证为 MIT。本仓库允许 Codex 在任务匹配时自动调用。
 
-### 规划、架构与流程
-
-| Skill | 用途 |
-| --- | --- |
-| `solution-architecture-by-wilder` | 设计或调整系统架构时，梳理职责、接口、数据流和权衡。 |
-
-### UI、Stitch 与设计
+### UI 与设计系统
 
 | Skill | 用途 |
 | --- | --- |
 | `ui-ux-pro-max` | 基于上游设计数据和检索脚本，为 Web、移动端和桌面端任务提供 UI/UX 方向、设计系统和实现建议。 |
 | `frontend-design` | 为新 UI 或现有 UI 重塑提供有辨识度的视觉方向、排版、布局、动效和自我审查原则。 |
 | `impeccable` | 为 Web、iOS 和 Android 界面提供设计规划、UX 审查、质量审计、视觉打磨及浏览器迭代工作流。 |
+| `apple-design` | Apple 风格的界面、手势、物理动效和设计原则，面向 Web 实现。 |
 | `design-md` | 分析 Stitch 项目并生成语义化 `DESIGN.md`。 |
-| `stitch-design-taste` | 为 Google Stitch 生成高质量视觉风格约束和设计系统提示。 |
-| `stitch-ui-design` | 编写 Google Stitch UI/UX 设计提示词。 |
-| `stitch` | Google Stitch CLI 0.13.0 自带的设计技能。用 `npm install -g @google/stitch@0.13.0` 安装 CLI，运行 `stitch login` 登录，再用 `link-client-skills --skills stitch` 将技能分发给 Codex 和 Antigravity。 |
-| `ui-pixel-replication-by-wilder` | 统一处理 Figma、截图、CSS 的 UI 像素级复刻和校验。 |
+| `wilder-replication` | 统一处理 Figma/截图/CSS 的 UI 像素级复刻及参考工程全链路复刻与校验。 |
 
 `ui-ux-pro-max` 来源于 [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)，当前纳入上游 `v2.13.0` 生成的 Universal / Agent Standard 版本（commit `f23267105ad1f4ccd94af45d382584ad45b586f7`）。本仓库只纳入主 Skill 及其必要数据、脚本，不展开上游其它独立子 Skill；链接到 `.agents/skills` 后即可使用。
 
@@ -353,18 +338,7 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 
 通过 `link-client-skills --scope project --skills impeccable` 分发到目标项目后，可使用 `$impeccable audit`、`$impeccable critique` 或 `$impeccable polish`。缺少可用引擎时，启动器按 `scripts/VERSION`（本次为 `0.1.15`）下载并校验对应引擎，保存到用户缓存；本仓库集中管理 Skill 资产，自动检测 hooks 和浏览器扩展由目标项目按需配置。
 
-### 动效与设计工程
-
-| Skill | 用途 |
-| --- | --- |
-| `emil-design-eng` | UI 精修、组件设计和动效决策的综合设计工程原则。 |
-| `review-animations` | 按严格标准独立审查现有动效实现。 |
-| `improve-animations` | 只读审计整个代码库的动效，并生成可执行改进计划。 |
-| `find-animation-opportunities` | 发现真正值得增加动效的位置，并拒绝无意义动效。 |
-| `animation-vocabulary` | 把模糊动效描述映射为准确术语。 |
-| `apple-design` | Apple 风格的界面、手势、物理动效和设计原则，面向 Web 实现。 |
-
-以上 6 个 Skill 来自 [emilkowalski/skills](https://github.com/emilkowalski/skills)，固定到提交 `6bf24434f7730ad169077756cf9c7cd7bd675fc6`，许可证为 MIT。正文和辅助文件保持上游内容；仅将 `review-animations` 的非标准顶层字段无损下沉到 `metadata` 以通过 Codex 校验。`multi-agent-collaboration` 只负责角色路由；Android/Flutter 不得照搬其中的 CSS、WAAPI 或 React 实现。
+`apple-design` 来自 [emilkowalski/skills](https://github.com/emilkowalski/skills)，固定到提交 `6bf24434f7730ad169077756cf9c7cd7bd675fc6`，许可证为 MIT；Android/Flutter 不得照搬其中的 CSS、WAAPI 或 React 实现。
 
 ### 移动端专项
 
@@ -374,13 +348,10 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 | `android-reverse-engineering` | 对 APK、XAPK、JAR 或 AAR 做反编译、接口提取和调用链分析。 |
 | [`funup-image-request-sizing`](skills/funup-image-request-sizing/SKILL.md) | 确定 Funup Android 图片加载宽高，核对 OSS 下载规格、Glide 解码目标及尺寸清单。 |
 | `app-store-optimization` | App Store 和 Google Play 的 ASO 研究、优化与跟踪。 |
-| `aso-agent` | 面向任意 Android 应用的多渠道 Google Play 关键词研究、证据审计、文案检查与变化对比。 |
 | `google-play-aso-stack` | Google Play 商店元数据、素材、实验、本地化和评价策略专项。 |
-| `wilder-store-aso-work-flow` | 跨项目通用的应用商店日常数据分析、关键词热度排位归因、GA4 漏斗诊断与可视化报告生成。 |
+| `wilder-store-aso` | 跨项目通用的应用商店日常数据分析、多 App 批量 ASO 与实验复盘、多源关键词挖掘与文案校验（`aso_agent.py`）、GA4 漏斗诊断、评论回复与可视化报告生成。 |
 | `project-release` | 按项目事实编排版本检查、构建、发布和发布后验证。 |
 | `touch-release` | 移动端发布流水线、Fastlane、签名、CI 和 beta 分发。 |
-
-`aso-agent` 从本机 `/Users/salton/.codex/skills/aso-agent/` 导入，保留 `SKILL.md`、`agents/openai.yaml`、`references/` 和 Python 标准库脚本，排除缓存文件。可通过 `link-client-skills --scope project --agents codex --skills aso-agent` 分发到目标项目。
 
 ### 营销与增长专项
 
@@ -397,17 +368,17 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 
 #### 多个 App 共用一套 ASO 流程
 
-用 [wilder-aso](skills/wilder-aso/SKILL.md) 统一流程。每个项目单独维护产品定位 `.agents/product-marketing.md` 和分析配置 `docs/aso/store-analytics.json`。同仓多品牌可用 `.agents/brands/<target>/product-marketing.md`。每个版本单独核对包名、商店与 GA4 数据流。
+用 [wilder-store-aso](skills/wilder-store-aso/SKILL.md) 统一流程。每个项目单独维护产品定位 `.agents/product-marketing.md` 和分析配置 `docs/aso/store-analytics.json`。同仓多品牌可用 `.agents/brands/<target>/product-marketing.md`。每个版本单独核对包名、商店与 GA4 数据流。
 
 | 场景 | Codex 示例，Antigravity 将开头的 `$` 改成 `/` |
 | --- | --- |
-| 首次建档 | `$wilder-aso 为当前应用初始化 ASO，复用已有配置，建立产品定位，标出待核实项。` |
-| 多项目盘点 | `$wilder-aso 只盘点 ~/codeGit 下已配置的项目，列出应用、版本和数据缺口。` |
-| 每周诊断 | `$wilder-aso 对 ~/codeGit 下已配置的应用做只读周诊断，按优先级排序，每个应用只选一项实验。` |
-| 单应用优化 | `$wilder-aso 优化当前应用的美国区 Google Play，交付英文文案、前三张截图方案和实验计划，仅本地草稿。` |
-| 复盘 | `$wilder-aso 复盘上轮实验，比较安装转化和首次核心操作完成率，给出是否保留的依据。` |
+| 首次建档 | `$wilder-store-aso 为当前应用初始化 ASO，复用已有配置，建立产品定位，标出待核实项。` |
+| 多项目盘点 | `$wilder-store-aso 只盘点 ~/codeGit 下已配置的项目，列出应用、版本和数据缺口。` |
+| 每周诊断 | `$wilder-store-aso 对 ~/codeGit 下已配置的应用做只读周诊断，按优先级排序，每个应用只选一项实验。` |
+| 单应用优化 | `$wilder-store-aso 优化当前应用的美国区 Google Play，交付英文文案、前三张截图方案和实验计划，仅本地草稿。` |
+| 复盘 | `$wilder-store-aso 复盘上轮实验，比较安装转化和首次核心操作完成率，给出是否保留的依据。` |
 
-本地清单可用 `python3 ~/.agents/skills/wilder-aso/scripts/inventory.py --parent ~/codeGit` 查看。仅扫描直属子目录。也可传多个项目路径，包括尚未配置分析的应用。实时指标需要相应商店及 GA4 读取权限。
+本地清单可用 `python3 ~/.agents/skills/wilder-store-aso/scripts/inventory.py --parent ~/codeGit` 查看。仅扫描直属子目录。也可传多个项目路径，包括尚未配置分析的应用。实时指标需要相应商店及 GA4 读取权限。
 
 ## 使用建议
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "wilder-app-dev"
+  short_description: "Web 预览先行的客户端多端功能交付与 Flutter 液态玻璃组件移植"
+  default_prompt: "使用 $wilder-app-dev 基于现有设计体系先完成 Web 高保真交互稿，启动并保持预览服务、验证页面并提供可点击链接，再按批准版本实现目标客户端（含 Flutter 液态玻璃组件移植）并逐阶段验证。"

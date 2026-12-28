@@ -12,7 +12,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "wilder-in-app-purchase-work-flow"
+SKILL = ROOT / "skills" / "wilder-iap"
 SCRIPT = SKILL / "scripts" / "audit_catalog.py"
 SPEC = importlib.util.spec_from_file_location("iap_audit", SCRIPT)
 AUDIT = importlib.util.module_from_spec(SPEC)
