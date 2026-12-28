@@ -1341,6 +1341,483 @@
         }
       ],
       "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout cea58e6 -- skills/principle-attack-the-premise skills/principle-boundary-discipline skills/principle-build-the-lever skills/principle-encode-lessons-in-structure skills/principle-exhaust-the-design-space skills/principle-experience-first skills/principle-explain-the-number skills/principle-fix-root-causes skills/principle-foundational-thinking skills/principle-guard-the-context-window skills/principle-laziness-protocol skills/principle-make-operations-idempotent skills/principle-migrate-callers-then-delete-legacy-apis skills/principle-minimize-reader-load skills/principle-model-the-domain skills/principle-never-block-on-the-human skills/principle-outcome-oriented-execution skills/principle-prove-it-works skills/principle-redesign-from-first-principles skills/principle-separate-before-serializing-shared-state skills/principle-sequence-verifiable-units skills/principle-subtract-before-you-add skills/principle-test-behavior-not-implementation skills/principle-type-system-discipline"
+    },
+    {
+      "id": "del-20261228-080749",
+      "deleted_at": "2026-12-28 08:07 UTC",
+      "git_backup_commit": "83548bd",
+      "count": 52,
+      "skills": [
+        {
+          "name": "claude-handoff",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "把当前对话打包交接给一个全新的后台代理继续执行。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "grill-me",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "无状态连续追问，把模糊方案或想法逼问清晰（不写本地文档）。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "grilling",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "底层高强度追问原语，用来压测计划、决策或思路里的漏洞。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "handoff",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "把当前对话浓缩成便携的交接文档，方便换代理或换目录续做。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "implement",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "按已确认的规格说明或工单逐项落地实现代码。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "implement-spec",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "将 /to-spec 与 /to-tickets 产出的任务图并行落地实现到集成支线。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "ketchup",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "用大白话和小图帮你快速补课：上次发言到现在对话里发生了什么。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "ketchup-video",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "像 /ketchup 一样帮你补课，额外生成一段带字幕的简短幻灯片视频。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "loop-me",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "在当前工作区里通过连续追问，帮你明确要搭建的工作流规格。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "pr",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "生成结构清晰的 PR 描述（最小可视化、前后证据、可逆性判断）。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "recall",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "从近期对话历史、实时状态与共享记录中快速恢复工作上下文。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "research",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "针对高可信一手信源做深度调研，把带引用的报告写进仓库 Markdown。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "setup-pre-commit",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "为仓库配置 Husky、lint-staged、类型检查与测试的提交前钩子。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "setup-ts-deep-modules",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "在 TypeScript 仓库接入 dependency-cruiser 强制执行深模块边界。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "teach",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "在当前工作区里手把手教你一个新概念或新技能。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "to-questionnaire",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "当你无法独自回答某项决策时，生成一份发给别人的调研问卷。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "to-spec",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "把当前已讨论清楚的对话直接沉淀为正式 Spec 规格文档。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "to-tickets",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "把方案或 Spec 拆成带阻塞依赖关系的垂直切片任务工单。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "wait-what",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "上一条回复没讲明白时，喊停让 AI 换种更清楚的方式重新讲一遍。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "wayfinder",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "面对跨多会话的超大模糊项目，用决策工单地图一步步拨开迷雾。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "wizard",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "生成交互式 Bash 向导脚本，引导人工完成凭证、部署等必须人手的步骤。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "chief-of-staff",
+          "domain": "core/orchestration",
+          "summary_zh": "在单次长会话里统筹多个子代理，推进一个较长的复杂目标。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "find-skills",
+          "domain": "core/orchestration",
+          "summary_zh": "帮你发现、搜索并安装适合当前任务的第三方 Agent 技能。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "software-factory",
+          "domain": "core/orchestration",
+          "summary_zh": "提供“软件工厂”设计的共享语言（任务编排与外部服务对接）。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "make-bot-ui",
+          "domain": "design/systems-tokens",
+          "summary_zh": "构建通过 Webhook 唤醒 Grok Bot 的自定义前端页面与按钮。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · Grok Bot Webhook 定制页，与当前主业无关",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "mobile-api-caching",
+          "domain": "engineering/android",
+          "summary_zh": "为 iOS/Android/Flutter/RN 设计、调试和度量生产级 API 数据缓存。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "senior-mobile-architecture",
+          "domain": "engineering/android",
+          "summary_zh": "资深级 iOS/Android/跨端移动应用架构设计与审查指导。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "codebase-design",
+          "domain": "engineering/architecture-design",
+          "summary_zh": "提供“深模块”设计词汇（接口、边界、接缝、内聚），用于改善模块结构。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "domain-modeling",
+          "domain": "engineering/architecture-design",
+          "summary_zh": "打磨项目领域术语表（GLOSSARY.md）并把关键架构决定沉淀为 ADR。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "improve-codebase-architecture",
+          "domain": "engineering/architecture-design",
+          "summary_zh": "扫描仓库中的架构深化机会，生成可视化 HTML 报告供选型讨论。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "statechart",
+          "domain": "engineering/architecture-design",
+          "summary_zh": "用 TLC 检查 TLA+ 模型或 Lean 4 证明并画成 Mermaid 状态与最短反例图。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "code-rewrite-similarity",
+          "domain": "engineering/code-quality-review",
+          "summary_zh": "按功能重写项目并检测新旧代码相似度（clean-room 风格审查）。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "create-formal-verification-skill",
+          "domain": "engineering/code-quality-review",
+          "summary_zh": "为最怕出 Bug 且测试难覆盖的核心代码生成项目级形式化验证技能。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "create-verification-skill",
+          "domain": "engineering/code-quality-review",
+          "summary_zh": "生成项目专属的端到端用户操作验证技能（跨语言/平台）。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "maintain-formal-verification-skill",
+          "domain": "engineering/code-quality-review",
+          "summary_zh": "代码变更后把项目形式化验证模型与用例同步拉齐。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "maintain-verification-skill",
+          "domain": "engineering/code-quality-review",
+          "summary_zh": "定期维护项目端到端验证技能与功能地图，确保真实可跑。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "git-guardrails-claude-code",
+          "domain": "engineering/code-quality-review",
+          "summary_zh": "配置钩子拦截危险 Git 命令（强推、hard reset、删分支等）。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "no-prose",
+          "domain": "engineering/code-quality-review",
+          "summary_zh": "审查给 Agent 看的长篇散文说明，把可强制规则转为代码/测试并瘦身。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "typescript-best-practices",
+          "domain": "engineering/code-quality-review",
+          "summary_zh": "读写 .ts/.tsx 文件时的 TypeScript 最佳实践规范。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "ponytail-audit",
+          "domain": "engineering/code-quality-review",
+          "summary_zh": "全仓质量审计（Bug、安全、并发风险、缺测点与可删并代码），按优先级排序。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "ponytail-debt",
+          "domain": "engineering/code-quality-review",
+          "summary_zh": "一键列出仓库里所有 `shortcut:` 技术债标记，只读不改。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "ponytail-gain",
+          "domain": "engineering/code-quality-review",
+          "summary_zh": "展示 ponytail 模式在基准测试中的代码/成本/速度节省数据。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "ponytail-help",
+          "domain": "engineering/code-quality-review",
+          "summary_zh": "ponytail 档位、技能与命令速查表。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "ponytail-review",
+          "domain": "engineering/code-quality-review",
+          "summary_zh": "只读审查本次改动是否正确、安全、可维护以及是否有冗余行。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "competitors",
+          "domain": "growth/market-intelligence",
+          "summary_zh": "编写或审查竞品对比页与替代方案页（如 X vs Y、X 替代品）。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "customer-research",
+          "domain": "growth/market-intelligence",
+          "summary_zh": "执行和提炼用户调研、评价与原话反馈，区分可靠结论与过度推断。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "conversion-tracking",
+          "domain": "growth/monetization-retention",
+          "summary_zh": "配置和排查 Google Ads、Meta、GA4、TikTok 转化回传，修复漏报或重复上报。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "cro",
+          "domain": "growth/monetization-retention",
+          "summary_zh": "优化页面或表单转化率，诊断用户为什么不转化及优先改哪一项。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "events",
+          "domain": "growth/monetization-retention",
+          "summary_zh": "策划或参与线下活动、展会、网络研讨会并评估投入产出比。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "offers",
+          "domain": "growth/monetization-retention",
+          "summary_zh": "优化产品优惠包装（价值叠加、赠品、保障与合理紧迫感）。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "revops",
+          "domain": "growth/monetization-retention",
+          "summary_zh": "设计营收运营体系（线索评分、阶段流转与销售市场对齐）。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "signup",
+          "domain": "growth/monetization-retention",
+          "summary_zh": "优化注册与试用开通流程，删减冗余字段并降低中途流失。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        }
+      ],
+      "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout 83548bd -- skills/claude-handoff skills/grill-me skills/grilling skills/handoff skills/implement skills/implement-spec skills/ketchup skills/ketchup-video skills/loop-me skills/pr skills/recall skills/research skills/setup-pre-commit skills/setup-ts-deep-modules skills/teach skills/to-questionnaire skills/to-spec skills/to-tickets skills/wait-what skills/wayfinder skills/wizard skills/chief-of-staff skills/find-skills skills/software-factory skills/make-bot-ui skills/mobile-api-caching skills/senior-mobile-architecture skills/codebase-design skills/domain-modeling skills/improve-codebase-architecture skills/statechart skills/code-rewrite-similarity skills/create-formal-verification-skill skills/create-verification-skill skills/maintain-formal-verification-skill skills/maintain-verification-skill skills/git-guardrails-claude-code skills/no-prose skills/typescript-best-practices skills/ponytail-audit skills/ponytail-debt skills/ponytail-gain skills/ponytail-help skills/ponytail-review skills/competitors skills/customer-research skills/conversion-tracking skills/cro skills/events skills/offers skills/revops skills/signup"
     }
   ]
 }

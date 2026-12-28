@@ -15,11 +15,9 @@
 | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/913b9028f33948979784d5fe012f604d42eb9b7c/skills) | 53 marketing Skills | `skills/marketingskills/LICENSE` |
 | simonwong/skills | `code-simplifier` | Skill frontmatter and upstream README declare MIT |
 | anthropics/skills | `frontend-design` | `skills/frontend-design/LICENSE.txt` (Apache 2.0) |
-| vercel-labs/skills (commit `13e4063a1cf913f5606d57d42ab83a86f5001e04`) | `find-skills` | `skills/find-skills/LICENSE` (MIT) |
-| DietrichGebert/ponytail (version `5.3.3`, commit `ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10`) | `ponytail` and five companion Skills, adapted Antigravity rule | `skills/ponytail/LICENSE` (MIT) |
+| DietrichGebert/ponytail (version `5.3.3`, commit `ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10`) | `ponytail` and adapted Antigravity rule | `skills/ponytail/LICENSE` (MIT) |
 | pbakaus/impeccable (version `4.6.0`, commit `5bf0a069dc857e1b5f4b090e004d9d5b231416ca`) | `impeccable` | `skills/impeccable/LICENSE` (Apache-2.0), `skills/impeccable/NOTICE.md` (includes platform reference attribution) |
-| mattpocock/skills (commit `5863806dd4e15c63174bee4e7515a4256792ecfa`) | 38 engineering and productivity Skills | `skills/mattpocock-skills/LICENSE` (MIT) |
-| mattpocock/skills (commit `bbadaa631c37af594e5a05c9cefacd9956136b18`) | `software-factory` | `skills/mattpocock-skills/LICENSE` (MIT) |
+| mattpocock/skills (commit `5863806dd4e15c63174bee4e7515a4256792ecfa`) | selected engineering and productivity Skills | `skills/mattpocock-skills/LICENSE` (MIT) |
 
 These notices cover the redistributed upstream Skill snapshots only. Local
 role routing, repository documentation, and installation behavior are

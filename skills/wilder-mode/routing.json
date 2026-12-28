@@ -57,14 +57,11 @@
           "agent-harness",
           "ask-matt",
           "automate-me",
-          "chief-of-staff",
           "figure-it-out",
-          "find-skills",
           "multi-agent-collaboration",
           "poteto-help",
           "poteto-mode",
           "skill-writer",
-          "software-factory",
           "swarm",
           "wilder-mode"
         ]
@@ -86,43 +83,22 @@
         ],
         "skills": [
           "bro",
-          "claude-handoff",
           "correct",
           "funup-work-flow",
-          "grill-me",
           "grill-with-docs",
-          "grilling",
-          "handoff",
-          "implement",
-          "implement-spec",
           "in-your-own-words",
           "interrogate",
-          "ketchup",
-          "ketchup-video",
-          "loop-me",
-          "pr",
           "prototype",
           "pstack-teach",
-          "recall",
           "reflect",
           "reframe",
-          "research",
           "retro",
           "setup-matt-pocock-skills",
-          "setup-pre-commit",
           "setup-pstack",
-          "setup-ts-deep-modules",
           "sharpen",
           "show-me-your-work",
-          "teach",
-          "to-questionnaire",
-          "to-spec",
-          "to-tickets",
           "triage",
-          "wait-what",
-          "wayfinder",
-          "wilder-app-dev",
-          "wizard"
+          "wilder-app-dev"
         ]
       }
     },
@@ -142,12 +118,8 @@
           "architect",
           "arena",
           "blast-radius",
-          "codebase-design",
-          "domain-modeling",
-          "improve-codebase-architecture",
           "page-route-book",
-          "reverse-doc-skill",
-          "statechart"
+          "reverse-doc-skill"
         ]
       },
       "code-quality-review": {
@@ -164,30 +136,19 @@
           "调试",
           "重构"
         ],
-        "patterns": [
-          "ponytail-*"
-        ],
         "skills": [
           "benchmark-checklist",
           "code-review",
-          "code-rewrite-similarity",
           "code-simplifier",
-          "create-formal-verification-skill",
-          "create-verification-skill",
           "diagnosing-bugs",
           "error-handling-patterns",
           "fast-anything",
-          "git-guardrails-claude-code",
           "how",
-          "maintain-formal-verification-skill",
-          "maintain-verification-skill",
           "no-comments",
-          "no-prose",
           "ponytail",
           "pstack-tdd",
           "pstack-unslop",
           "tdd",
-          "typescript-best-practices",
           "ub-mode",
           "why"
         ]
@@ -242,9 +203,7 @@
           "android_ui_verification",
           "apm-experience-metrics",
           "funup-image-request-sizing",
-          "mobile-api-caching",
           "mobile-app-shrinking-and-release-optimization",
-          "senior-mobile-architecture",
           "wilder-android-perf"
         ]
       },
@@ -288,7 +247,6 @@
           "design-system-patterns",
           "frontend-design",
           "impeccable",
-          "make-bot-ui",
           "taste-quality-gate",
           "ui-ux-pro-max",
           "wilder-replication"
@@ -313,8 +271,6 @@
         "skills": [
           "before-you-build",
           "competitor-profiling",
-          "competitors",
-          "customer-research",
           "reverse-engineer-marketing",
           "wilder-market-research"
         ]
@@ -371,16 +327,10 @@
           "analytics",
           "attribution",
           "churn-prevention",
-          "conversion-tracking",
-          "cro",
-          "events",
-          "offers",
           "onboarding",
           "paywalls",
           "popups",
           "pricing",
-          "revops",
-          "signup",
           "wilder-iap"
         ]
       },
@@ -586,25 +536,6 @@
       "note": "pstack-tdd is explicit-only."
     },
     {
-      "id": "teach-dup",
-      "skills": [
-        "teach",
-        "pstack-teach"
-      ],
-      "prefer": "teach",
-      "note": "pstack-teach is explicit-only."
-    },
-    {
-      "id": "review-lens",
-      "skills": [
-        "code-review",
-        "ponytail-review"
-      ],
-      "prefer": "code-review",
-      "allow_co_select": true,
-      "note": "Use code-review for Standards+Spec diff review; add ponytail-review as secondary minimalism lens."
-    },
-    {
       "id": "android-perf",
       "skills": [
         "wilder-android-perf",
@@ -730,7 +661,6 @@
         "wilder-app-dev",
         "wilder-iap",
         "code-simplifier",
-        "code-rewrite-similarity",
         "android-reverse-engineering",
         "error-handling-patterns",
         "skill-writer",
