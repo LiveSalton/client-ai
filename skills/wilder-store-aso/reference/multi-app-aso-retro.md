@@ -13,7 +13,7 @@ python3 ~/.agents/skills/wilder-store-aso/scripts/inventory.py --parent ~/codeGi
 
 - 每个项目分别读取自身规则，逐项核对应用 ID（Android 包名与 iOS Bundle ID 分开确认）、版本、平台、国家、语言、商店链接、GA4 数据流和核心成功事件，禁止用默认目标替代缺失目标。
 - 复用项目的 `docs/aso/store-analytics.json` 或旧版 `.store-analytics.json`；仅当用户明确要求初始化时才运行 `scripts/run.sh --init-config`。
-- 多项目批处理使用 `--no-open --no-snapshot-update` 与隔离目录 `--output-dir <项目>/temp/aso/<目标>/<平台>/<市场>/<批次>`；某项权限或数据缺失时仅跳过受影响采集并记录缺口。
+- 多项目批处理使用 `--no-snapshot-update` 与隔离目录 `--output-dir <项目>/temp/aso/<目标>/<平台>/<市场>/<批次>`；某项权限或数据缺失时仅跳过受影响采集并记录缺口。
 
 ## 2. 确定核心用户与 7 日基线
 

@@ -22,6 +22,20 @@
       "rule": "Skill inventory and pruning dashboards must include plain-Chinese purpose summaries and explicit keep/remove recommendations; create a local git checkpoint before pruning skills and never auto-push.",
       "source": "reflect + operator preference",
       "last_verified": "2026-12-27"
+    },
+    {
+      "id": "h-no-unsolicited-browser-popups",
+      "scope": "global",
+      "rule": "Data querying and analytics scripts must report results directly in chat and write files silently; never auto-start web servers or auto-open browser report pages unless explicitly requested.",
+      "source": "reflect + wilder-store-aso correction",
+      "last_verified": "2026-12-28"
+    },
+    {
+      "id": "h-all-skills-visible-and-auto-invocable",
+      "scope": "core/orchestration",
+      "rule": "Keep all cataloged skills globally symlinked (--profile all) and allow both manual and AI auto-invocation; do not hide skills behind disable-model-invocation: true.",
+      "source": "reflect + operator preference",
+      "last_verified": "2026-12-28"
     }
   ]
 }

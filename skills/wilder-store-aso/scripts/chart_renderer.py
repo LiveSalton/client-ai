@@ -3,8 +3,7 @@
 Project-agnostic Visual Chart & Multi-Format Exporter for `wilder-store-aso` (Module 4).
 Generates:
 1. 4 Pure-Python High-DPI Vector SVG Charts (`charts/*.svg`)
-2. Standalone Interactive HTML Dashboard (`daily-dashboard.html`)
-3. Multi-sheet Reusable Excel Workbook (`analytics-data.xlsx`)
+2. Multi-sheet Reusable Excel Workbook (`analytics-data.xlsx`)
 """
 
 from __future__ import annotations
@@ -190,124 +189,6 @@ def render_global_locales_svg(global_serp: dict[str, Any]) -> str:
     parts.append("</svg>")
     return "\n".join(parts)
 
-
-def render_html_dashboard(bundle: dict[str, Any], svgs: dict[str, str]) -> str:
-    meta = bundle["meta"]
-    ga4_s = bundle["ga4_summary"]
-    g_serp = bundle["global_serp"]
-    gcs = bundle["gcs"]
-    us_top = next((k for k in bundle["us_keywords"] if k.get("curr_rank")), None)
-    us_kpi = f"#{us_top['curr_rank']} ({us_top['keyword']})" if us_top else "N/A"
-    proj_name = meta.get("project_name", meta.get("app_id", "App"))
-
-    serp_trs = [
-        f'<tr data-tier="{_esc(r["tier"])}">'
-        f'<td><strong>{_esc(r["flag"])} {_esc(r["country_cn"])}</strong> (<code>{_esc(r["locale"])}</code>)</td>'
-        f'<td><strong>{_esc("#" + str(r["best_rank"]) if r.get("best_rank") else "未入前30")}</strong></td>'
-        f'<td>{_esc(r["main_query"])} ({"#" + str(r["main_rank"]) if r.get("main_rank") else "-"})</td>'
-        f'<td>{_esc(r["alt_query"])} ({"#" + str(r["alt_rank"]) if r.get("alt_rank") else "-"})</td>'
-        f'<td>{_esc(r["shift_label"])}</td>'
-        f'<td>{_esc(r["top1_competitor"])}</td>'
-        f'<td>{r["english_noise_pct"]}%</td></tr>'
-        for r in g_serp.get("rows", [])
-    ]
-    attr_lis = "".join(f'<li><strong>{_esc(a["tag"])}</strong>：{_esc(a["detail"])}</li>' for a in bundle.get("attributions", []))
-    gcs_lbl = f"最新至 {_esc(gcs.get('latest_date', 'N/A'))}" if gcs.get("status") == "ok" else "未配置 GCS"
-    opt_recs = bundle.get("optimization_recommendations") or {}
-    wg = opt_recs.get("window_gate") or {}
-    prio_colors = {"P0": ("#FFF1F2", "#BE123C"), "P1": ("#FFFBEB", "#B45309"), "P2": ("#ECFDF5", "#047857")}
-    opt_trs = [
-        f'<tr><td><span style="background:{prio_colors.get(a["priority"], ("#F1F5F9", "#334155"))[0]};color:{prio_colors.get(a["priority"], ("#F1F5F9", "#334155"))[1]};padding:2px 8px;border-radius:6px;font-weight:700;">{_esc(a["priority"])}</span></td>'
-        f'<td><strong>{_esc(a["dimension"])}</strong></td><td>{_esc(a["evidence"])}</td><td>{_esc(a["action"])}</td></tr>'
-        for a in opt_recs.get("prioritized_actions", [])
-    ]
-    rmap_lis = "".join(
-        f'<li><strong>{_esc(s["phase"])} · {_esc(s["title"])}</strong>：{_esc(s["detail"])}</li>'
-        for s in opt_recs.get("roadmap", [])
-    )
-    opt_card = (
-        f'<div class="card"><h3 style="margin-top:0;">可执行优化建议与分阶段路线图</h3>'
-        f'<div style="background:#F8FAFC;border-left:4px solid #0EA5E9;padding:10px 14px;border-radius:6px;margin-bottom:12px;font-size:13px;">'
-        f'<strong>{_esc(wg.get("status_label", ""))}</strong> — {_esc(wg.get("rule_summary", ""))}</div>'
-        f'<table><thead><tr><th style="width:64px;">优先级</th><th style="width:180px;">优化维度</th><th>实证依据</th><th>具体可执行动作</th></tr></thead>'
-        f'<tbody>{"".join(opt_trs)}</tbody></table>'
-        + (f'<h4 style="margin:16px 0 8px;">三阶段执行节奏（Roadmap）</h4><ul style="line-height:1.7;margin:0;">{rmap_lis}</ul>' if rmap_lis else "")
-        + "</div>"
-    ) if opt_recs else ""
-
-    return f"""<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>{_esc(proj_name)} 应用商店日常数据分析看板 — {_esc(meta['report_date'])}</title>
-<style>
-  body {{ font-family: {FONT_STACK}; background: #F8FAFC; color: #0F172A; margin: 0; padding: 24px; }}
-  .wrap {{ max-width: 1080px; margin: 0 auto; }}
-  .hdr {{ display: flex; justify-content: space-between; align-items: center; background: #FFF; padding: 20px 24px; border-radius: 14px; border: 1px solid #E2E8F0; margin-bottom: 18px; }}
-  .btn {{ background: #2563EB; color: #FFF; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }}
-  .headline {{ background: #EFF6FF; border-left: 4px solid #2563EB; padding: 14px 18px; border-radius: 8px; margin-bottom: 18px; font-weight: 600; }}
-  .kpis {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }}
-  .kpi {{ background: #FFF; padding: 16px; border-radius: 12px; border: 1px solid #E2E8F0; }}
-  .kpi .lbl {{ font-size: 12px; color: #64748B; }}
-  .kpi .val {{ font-size: 22px; font-weight: 800; color: #1E293B; margin-top: 6px; }}
-  .card {{ background: #FFF; padding: 20px; border-radius: 14px; border: 1px solid #E2E8F0; margin-bottom: 18px; overflow-x: auto; }}
-  .card svg {{ max-width: 100%; height: auto; display: block; }}
-  table {{ width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }}
-  th, td {{ border-bottom: 1px solid #E2E8F0; padding: 9px 10px; text-align: left; }}
-  th {{ background: #F8FAFC; color: #475569; }}
-  .filters button {{ margin-right: 8px; padding: 5px 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFF; cursor: pointer; }}
-  @media print {{ body {{ background: #FFF; padding: 0; }} .no-print {{ display: none; }} }}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="hdr">
-    <div>
-      <h1 style="margin:0;font-size:20px;">{_esc(proj_name)} 应用商店日常数据分析看板 ({_esc(meta['report_date'])})</h1>
-      <div style="font-size:12px;color:#64748B;margin-top:4px;">Package: {_esc(meta['app_id'])} | Generated: {_esc(meta['generated_at'])}</div>
-    </div>
-    <button class="btn no-print" onclick="window.print()">导出 PDF / 打印报告</button>
-  </div>
-  <div class="headline">核心结论：{_esc(bundle['executive_headline'])}</div>
-  <div class="kpis">
-    <div class="kpi"><div class="lbl">{_esc(meta['region'])} 核心热词排位</div><div class="val">{_esc(us_kpi)}</div></div>
-    <div class="kpi"><div class="lbl">完整日 DAU ({_esc(ga4_s['curr_full_day'])})</div><div class="val">{ga4_s['dau_curr']} 人 ({_esc(ga4_s['dau_dod_pct'])})</div></div>
-    <div class="kpi"><div class="lbl">全球 Top 10 语种阵营</div><div class="val">{g_serp['top10_count']} / {g_serp['total_locales']} 国</div></div>
-    <div class="kpi"><div class="lbl">窗口付费成交 / 当期撤单</div><div class="val">{ga4_s['total_purchases_window']} 笔 / {ga4_s.get('voided_window', ga4_s['voided_total'])} 撤单</div></div>
-  </div>
-  <div class="card">{svgs.get('us_keywords', '')}</div>
-  <div class="card">{svgs.get('dau_trend', '')}</div>
-  <div class="card">{svgs.get('funnel', '')}</div>
-  <div class="card">{svgs.get('global_locales', '')}</div>
-  <div class="card">
-    <h3 style="margin-top:0;">全球多语种实时排位与 Top 1 竞品明细</h3>
-    <div class="filters no-print">
-      <button onclick="filterRows('all')">全部 ({g_serp['total_locales']})</button>
-      <button onclick="filterRows('top10')">Top 10 冻结保护 ({g_serp['top10_count']})</button>
-      <button onclick="filterRows('top20')">#11-#20 临界冲榜 ({g_serp['top11_20_count']})</button>
-      <button onclick="filterRows('weak')">待重构市场 ({g_serp['weak_count']})</button>
-    </div>
-    <table id="serpTable">
-      <thead><tr><th>国家/语种</th><th>最优排位</th><th>主词排位</th><th>副词排位</th><th>排位变动</th><th>当地 Top 1 竞品</th><th>描述英文杂音率</th></tr></thead>
-      <tbody>{''.join(serp_trs)}</tbody>
-    </table>
-  </div>
-  <div class="card">
-    <h3 style="margin-top:0;">波动自动归因与 GCS 官方基准 ({gcs_lbl})</h3>
-    <ul style="line-height:1.7;">{attr_lis}</ul>
-  </div>
-  {opt_card}
-</div>
-<script>
-function filterRows(tier) {{
-  document.querySelectorAll('#serpTable tbody tr').forEach(tr => {{
-    tr.style.display = (tier === 'all' || tr.dataset.tier === tier) ? '' : 'none';
-  }});
-}}
-</script>
-</body>
-</html>"""
 
 
 def export_excel_workbook(bundle: dict[str, Any], out_path: Path, event_mapping: dict[str, str] | None = None) -> bool:

@@ -96,12 +96,12 @@ Bootstrap any repository automatically:
 | `--start-date` / `--end-date` | *(auto)* | Explicit GA4 date range `YYYY-MM-DD`. Marks `is_partial_end_day=true` when `end_date == today`. |
 | `--baseline` | *(auto prior snapshot)* | Historical SERP snapshot JSON for $\Delta$ comparison. |
 | `--from-bundle` | `""` | Reload an existing `analytics-bundle.json` with 0 network calls and re-export reports/charts. |
-| `--export-formats` | `html,svg,json,xlsx` | Comma-separated output formats to generate (`daily-report.md` removed). |
-| `--output-dir` | `<STORE_HUB>/temp/<app-id>/<YYYY-MM-DD>/reports/<platform>/versions/<HHMMSS>` (or `<project>/temp/aso/daily_reports/<YYYY-MM-DD>` if no hub) | Explicit output folder (relative to `--project-root` or absolute). When a shared Store Hub is used without `--output-dir`, reports and snapshots stay inside `<STORE_HUB>` and update `current`, `<app-id>/latest`, and the hub index automatically. |
-| `--store-hub` | *(auto: `WILDER_STORE_HUB`, `<parent>/store-hub`, `~/codeGit/store-hub`, `~/.local/share/wilder-store-hub`, legacy `<project>/store`)* | Override the shared multi-app Store Hub directory (`WILDER_STORE_HUB` env var also supported). |
+| `--export-formats` | `json,xlsx,svg` | Comma-separated output formats to generate (HTML dashboard retired from defaults). |
+| `--output-dir` | `<STORE_HUB>/temp/<app-id>/<YYYY-MM-DD>/reports/<platform>/versions/<HHMMSS>` (or `<project>/temp/aso/daily_reports/<YYYY-MM-DD>` if no hub) | Explicit output folder (relative to `--project-root` or absolute). When a shared Store Hub archive folder is used without `--output-dir`, reports and snapshots stay silently inside `<STORE_HUB>` and update `current` and `<app-id>/latest` symlinks. |
+| `--store-hub` | *(auto: `WILDER_STORE_HUB`, `<parent>/store-hub`, `~/codeGit/store-hub`, `~/.local/share/wilder-store-hub`, legacy `<project>/store`)* | Override the shared multi-app data archive directory (`WILDER_STORE_HUB` env var also supported). |
 | `--no-snapshot-update` | `False` | Do not write a new snapshot into `<STORE_HUB>/temp/<app-id>/snapshots/` (or `temp/aso/snapshots/` when no hub). |
-| `--no-open` | `False` | Skip auto-starting/opening the shared Store Hub website (`http://127.0.0.1:<port>/app.html?id=<app-id>&date=<YYYY-MM-DD>&platform=<platform>`) in the system browser (`NO_OPEN_STORE=1` also disables it). |
-| `--json-stdout` | `False` | Output structured JSON summary to stdout (also skips auto-opening the store website). |
+| `--no-open` | `False` | Deprecated compatibility no-op (browser auto-open is permanently disabled). |
+| `--json-stdout` | `False` | Output structured JSON summary to stdout. |
 
 Optional `event_mapping.purchase_error_dim` selects an existing GA4 custom dimension for purchase error details; optional `purchase_dispatch_event`, `billing_diagnostic_event`, `billing_stage_dim`, `billing_code_dim`, and `billing_subcode_dim` configure preflight dispatch rejections and underlying billing stage/code diagnostics. `collect_details` inspects GA4 `metadata` first to separate unregistered custom dimensions from empty results instead of silently dropping or failing the whole report. Each supplementary query writes its own status under `report_details.queries`. Missing or failed queries must not be treated as zero. Daily purchase results are GA4 events, while paid orders and Apple refunds require separate sources. Historical bundles may not contain the new detail fields.
 

@@ -55,6 +55,10 @@ Every daily analysis reconciles up to four independent data layers configured vi
 - **Title-Demotion Cross-Field Fallback**: Before intentionally removing any ranked keyword from `title`, verify that the exact phrase still appears in `short_description` and `full_description` (unless explicitly retired) so its search ranking does not cliff-drop to unranked.
 
 ### Dimension B: Copy Hygiene & Keyword Density
+- **Canonical Multi-Locale Title Structure & Cross-Field Zero-Duplication Rule**:
+  1. **Unified `<Primary Name>: <Differentiated Non-Repeating Subtitle>` Pattern**: Across all non-frozen locales, `title` (`<= 30` chars) MUST place the **product brand / local primary category head noun** before the colon (`:`), followed by **standalone high-intent single words carrying the core differentiator modifier** (e.g., `Batch` / `批量` / `一括` / `em Lote` / `Пакетно` + core action/target). Never invert (`Subtitle: Name`), omit the primary noun in favor of bare verb phrases, or drop the core differentiator modifier.
+  2. **Zero Internal Word/Stem Duplication in `title`**: Never repeat exact words, singular/plural stems (e.g., `App` + `Apps`), or two-character CJK roots inside a 30-char title.
+  3. **Zero Primary Keyword Repetition Between `title` and `short_description` + Immediate Fallback**: `short_description` (`<= 80` chars) MUST NOT parrot `title` head keywords; front-load complementary action synonyms and secondary high-volume category roots. Whenever the 30-char budget squeezes a generic target noun (e.g., `Apps` / `Aplicaciones` / `Приложений`) out of `title` to preserve `<Primary Name> + <Core Differentiator (Batch)> + <Action>`, immediately anchor that exact target noun in the first 1–2 words of `short_description` so combined `Title + Short` indexing stays complete.
 - **Metadata Source Auto-Discovery**: Audits either `docs/<target>/ASO_METADATA_DRAFT.json`, `docs/store_listing_metadata.json`, OR standard Fastlane directories (`{docs/fastlane,fastlane,android/fastlane}/metadata/android/<locale>/{title,short_description,full_description}.txt`).
 ### Listing validation
 

@@ -21,10 +21,7 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
-import urllib.request
-import webbrowser
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -68,20 +65,6 @@ def _load_json(path: Path | None) -> dict[str, Any]:
         return json.loads(path.read_text(encoding="utf-8"))
     except Exception:
         return {}
-
-def _is_local_http_ok(url: str) -> bool:
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    try:
-        with opener.open(url, timeout=1.5) as resp:
-            return getattr(resp, "status", 0) == 200
-    except Exception:
-        return False
-
-def _launch_browser(target: str) -> None:
-    if sys.platform == "darwin" and shutil.which("open"):
-        subprocess.Popen(["open", target], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    else:
-        webbrowser.open(target)
 
 def _resolve_store_hub(project_root: Path, cli_hub: str = "") -> Path | None:
     """Discover the shared multi-app Store Hub directory (CLI > env > sibling/global > project-local)."""
@@ -172,61 +155,6 @@ def _atomic_dir_symlink(link: Path, target: Path) -> None:
     tmp.symlink_to(target.resolve(), target_is_directory=True)
     tmp.replace(link)
 
-def _sync_store_hub_index(store_hub: Path) -> None:
-    sync_py = store_hub / "scripts/sync_and_build.py"
-    if not sync_py.is_file():
-        return
-    try:
-        subprocess.run(
-            [sys.executable, "-B", str(sync_py), "--skip-fetch"],
-            cwd=str(store_hub),
-            capture_output=True,
-            text=True,
-            timeout=20,
-        )
-    except Exception:
-        pass
-
-def _open_store_hub_site(
-    store_hub: Path | None,
-    out_dir: Path,
-    *,
-    hub_app_id: str = "",
-    report_date: str = "",
-    hub_platform: str = "android",
-    registered: bool = False,
-    internal_hub_call: bool = False,
-) -> str | None:
-    if internal_hub_call or store_hub is None:
-        return None
-    if os.environ.get("NO_OPEN_STORE", "").strip().lower() in ("1", "true", "yes"):
-        return None
-    restart_sh = store_hub / "scripts/restart_server.sh"
-    if restart_sh.is_file():
-        info = _load_json(store_hub / ".runtime/server.json")
-        port = info.get("port") if isinstance(info.get("port"), int) and 1 <= info.get("port") <= 65535 else 8787
-        base_url = f"http://127.0.0.1:{port}/"
-        if not _is_local_http_ok(base_url):
-            res = subprocess.run(["bash", str(restart_sh)], cwd=str(store_hub), capture_output=True, text=True, timeout=30)
-            if res.returncode != 0:
-                err = (res.stderr or res.stdout or "").strip().splitlines()
-                raise RuntimeError(err[-1] if err else f"restart_server.sh exited {res.returncode}")
-            m = re.search(r"http://127\.0\.0\.1:\d+/", res.stdout or "")
-            if m:
-                base_url = m.group(0)
-        if registered and hub_app_id and report_date:
-            url = f"{base_url}app.html?id={hub_app_id}&date={report_date}&platform={hub_platform}"
-        else:
-            url = base_url
-        _launch_browser(url)
-        return url
-    for html_rel in ("site/index.html", "index.html"):
-        html_file = store_hub / html_rel
-        if html_file.is_file():
-            _launch_browser(str(html_file))
-            return str(html_file)
-    return None
-
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Multi-Project Standardized Daily Store Data Analytics Runner")
     p.add_argument("--project-root", default="", help="Target app repository root (defaults to git root of CWD)")
@@ -250,11 +178,11 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--end-date", default="")
     p.add_argument("--baseline", default="")
     p.add_argument("--from-bundle", default="")
-    p.add_argument("--export-formats", default="html,svg,json,xlsx")
+    p.add_argument("--export-formats", default="json,xlsx,svg")
     p.add_argument("--output-dir", default="")
-    p.add_argument("--store-hub", default="", help="Shared multi-app Store Hub directory (defaults to WILDER_STORE_HUB or ~/codeGit/store-hub)")
+    p.add_argument("--store-hub", default="", help="Shared multi-app data archive directory (defaults to WILDER_STORE_HUB or ~/codeGit/store-hub)")
     p.add_argument("--no-snapshot-update", action="store_true")
-    p.add_argument("--no-open", action="store_true", help="Do not auto-open shared Store Hub website")
+    p.add_argument("--no-open", action="store_true", help="Deprecated compatibility no-op (browser auto-open is permanently disabled)")
     p.add_argument("--json-stdout", action="store_true")
     return p.parse_args()
 
@@ -299,10 +227,6 @@ def main() -> None:
     else:
         out_dir = project_root / "temp/aso/daily_reports" / report_date
     out_dir.mkdir(parents=True, exist_ok=True)
-    # Internal calls from store-hub/scripts/sync_and_build.py pass --output-dir inside store_hub.
-    internal_hub_call = bool(
-        explicit_out_dir and store_hub is not None and out_dir.resolve().is_relative_to(store_hub.resolve())
-    )
 
     if args.from_bundle:
         bp = Path(args.from_bundle).expanduser()
@@ -448,7 +372,6 @@ def main() -> None:
     if hub_report_parent is not None and store_hub is not None:
         _atomic_dir_symlink(hub_report_parent / "current", out_dir)
         _atomic_dir_symlink(store_hub / "temp" / hub_app_id / "latest", out_dir)
-        _sync_store_hub_index(store_hub)
     else:
         latest_link = out_dir.parent / "latest"
         if out_dir.parent == latest_link.parent and out_dir.name != "latest":
@@ -458,34 +381,17 @@ def main() -> None:
                 shutil.rmtree(latest_link)
             os.symlink(out_dir.name, latest_link)
 
-    store_opened: str | None = None
-    if not args.no_open and not args.json_stdout:
-        try:
-            store_opened = _open_store_hub_site(
-                store_hub,
-                out_dir,
-                hub_app_id=hub_app_id,
-                report_date=report_date,
-                hub_platform=hub_platform,
-                registered=hub_registered,
-                internal_hub_call=internal_hub_call,
-            )
-        except Exception as exc:
-            print(f"[WARN] Store 网站自动打开已跳过: {exc}", file=sys.stderr)
-
     opt_out = bundle.get("optimization_recommendations", {})
     if args.json_stdout:
         print(json.dumps({"project": bundle["meta"]["project_name"], "headline": bundle["executive_headline"], "optimization_recommendations": opt_out, "artifacts": bundle["artifacts"]}, ensure_ascii=False, indent=2))
     else:
         print(f"=== Store Data Analytics Complete [{bundle['meta']['project_name']}] ({bundle['meta']['report_date']}) ===")
-        print("数据及来源状态请查阅生成的日报。")
+        print("数据及来源状态请查阅对话汇总与本地结构化产物。")
         if opt_out.get("window_gate"):
             print(f"窗口门禁: {opt_out['window_gate'].get('status_label', '')} | 优化动作: {len(opt_out.get('prioritized_actions', []))} 项")
         print("生成产物:")
         for k, v in bundle["artifacts"].items():
             print(f"  - {k}: {v}")
-        if store_opened:
-            print(f"  - store_site: {store_opened}")
 
 
 if __name__ == "__main__":

@@ -41,6 +41,14 @@ class ReportTests(unittest.TestCase):
         self.assertIn("| 2026-12-14 | — | — | — | — | 3 | 0 | 待核 |", report)
         self.assertIn("取消原因、失败底层原因和收入需独立数据", report)
 
+    def test_analytics_runner_never_auto_opens_browser_or_defaults_html(self):
+        runner_src = (Path(__file__).resolve().parents[1] / "scripts/analytics_runner.py").read_text(encoding="utf-8")
+        self.assertNotIn("webbrowser", runner_src)
+        self.assertNotIn("subprocess", runner_src)
+        self.assertNotIn("_launch_browser", runner_src)
+        self.assertNotIn("_open_store_hub_site", runner_src)
+        self.assertIn('--export-formats", default="json,xlsx,svg"', runner_src)
+
 
 if __name__ == "__main__":
     unittest.main()

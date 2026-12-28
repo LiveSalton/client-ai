@@ -24,7 +24,7 @@ python3 ~/.agents/skills/wilder-mode/scripts/catalog.py --role reviewer --platfo
 
 ## 2. 执行、盘点与安全退役
 
-- 逐项遵循选中技能的方法与项目规则；写入、发布、提审前须获用户确认。修改前建立基线，完成后用真实命令/画面/数据验收，区分已验证结果、证据位置与待验证项。
+- 逐项遵循选中技能的方法与项目规则；写入、发布、提审前须获用户确认。修改前建立基线，完成后用真实命令/画面/数据验收，区分已验证结果、证据位置与待验证项。数据分析与查数类脚本默认静默落盘并在对话中汇报，未经明确要求严禁自动启动本地网页或调用 `open` 弹浏览器。
 - 角色权限变更统一改 `routing.json` 后运行 `scripts/compile_agents.py --write`（`--check` 防漂移）。
 - **技能热度盘点、LRU 容量评估与看板**：运行 `python3 ~/.agents/skills/wilder-mode/scripts/tree_audit.py --summary --lru --lru-capacity 100` 或 `--html`（及 `prune_skills.py --serve --port 18765`），按 **LRU（最近最少使用）算法**融合 Antigravity、Codex 与路由遥测最后访问时间戳排出 `Rank 1(MRU)..N(LRU)`，对核心/角色绑定技能免自动淘汰并顺延标出超出容量上限（默认 `100`）的队尾淘汰候选；批量清理前先做本地 git checkpoint（不自动 push），删除后自动以 `--profile all` 同步全端软链保持剩余技能 100% 可见。
 - **退役已绑定角色或耦合配置的技能**：按 `routing.json` → `agents/templates` → `compile_agents.py --write` → 刷新索引与全端软链（含 `~/.claude/skills`、`~/.codex/skills`）→ 跑单测与 `audit_skill.py` 闭环执行。
