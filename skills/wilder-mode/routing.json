@@ -112,7 +112,6 @@
           "reframe",
           "research",
           "retro",
-          "scaffold-exercises",
           "setup-matt-pocock-skills",
           "setup-pre-commit",
           "setup-pstack",
@@ -163,7 +162,6 @@
           "improve-codebase-architecture",
           "page-route-book",
           "reverse-doc-skill",
-          "shvets-design-patterns",
           "solution-architecture-by-wilder",
           "statechart"
         ]
@@ -200,14 +198,12 @@
           "how",
           "maintain-formal-verification-skill",
           "maintain-verification-skill",
-          "migrate-to-shoehorn",
           "no-comments",
           "no-prose",
           "ponytail",
           "pstack-tdd",
           "pstack-unslop",
           "tdd",
-          "test-before-deploy",
           "typescript-best-practices",
           "ub-mode",
           "why"
@@ -235,16 +231,12 @@
           "dart-*"
         ],
         "skills": [
-          "camerawesome-flutter",
-          "document-camera-frame",
-          "document-scan-flutter",
           "figma-to-flutter-expert",
           "freezed-production-engineering",
           "html-to-flutter",
           "hydrated-bloc",
           "lottie-flutter",
           "persian-number-utility",
-          "react-to-flutter",
           "rive-flutter",
           "senior-flutter-architecture",
           "wilder-flutter-liquid-glass"

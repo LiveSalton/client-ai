@@ -333,6 +333,150 @@
         }
       ],
       "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout 49b371b -- skills/ad-creative skills/co-marketing skills/cold-email skills/community-marketing skills/content-strategy skills/copy-editing skills/copywriting skills/directory-submissions skills/emails skills/free-tools skills/influencer-marketing skills/launch skills/lead-magnets skills/link-building skills/marketing-ideas skills/marketing-loops skills/marketing-psychology skills/programmatic-seo skills/prospecting skills/public-relations skills/referrals skills/sales-enablement skills/schema skills/site-architecture skills/sms skills/social skills/video skills/writing-beats skills/writing-fragments skills/writing-shape"
+    },
+    {
+      "id": "del-20261227-100456",
+      "deleted_at": "2026-12-27 10:04 UTC",
+      "git_backup_commit": "42a3b64",
+      "count": 11,
+      "skills": [
+        {
+          "name": "camerawesome-flutter",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "在 Flutter 中集成、配置、优化或调试 camerawesome 相机与录像插件。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "dart-args-production-cli",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "用 package:args 设计、审查、调试和测试生产级 Dart/Flutter CLI 命令行工具。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "dart-flutter-equatable-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "在 Dart/Flutter 中用 Equatable 等方案规范实现值相等比较。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "dart-meta",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "在 Dart/Flutter 代码中正确使用 package:meta 注解提升静态检查质量。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "document-camera-frame",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "集成、调试和维护 document_camera_frame Flutter 文档取景框相机插件。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "document-scan-flutter",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "集成、调试和维护 document_scan Flutter 文档边角检测扫描插件。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-animations-production-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用官方 animations 包实现和迁移生产级 Flutter 转场动效。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-confetti-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "在 Flutter 中安全、高性能地集成 confetti 庆祝撒花效果。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "react-to-flutter",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "将现有 React Web 应用或组件迁移为地道生产级 Flutter 代码。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "shvets-design-patterns",
+          "domain": "engineering/architecture-design",
+          "summary_zh": "选型、实现或重构 22 种 GoF 经典面向对象设计模式。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "test-before-deploy",
+          "domain": "engineering/code-quality-review",
+          "summary_zh": "上线前测试与发布就绪度检查清单（基于 34 类上线前测试分类）。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        }
+      ],
+      "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout 42a3b64 -- skills/camerawesome-flutter skills/dart-args-production-cli skills/dart-flutter-equatable-engineering skills/dart-meta skills/document-camera-frame skills/document-scan-flutter skills/flutter-animations-production-engineering skills/flutter-confetti-engineering skills/react-to-flutter skills/shvets-design-patterns skills/test-before-deploy"
+    },
+    {
+      "id": "del-20261227-100517",
+      "deleted_at": "2026-12-27 10:05 UTC",
+      "git_backup_commit": "42a3b64",
+      "count": 1,
+      "skills": [
+        {
+          "name": "scaffold-exercises",
+          "domain": "core/flow-lifecycle",
+          "summary_zh": "搭建带题目、解答与讲解且通过 lint 校验的练习目录结构。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 练习题脚手架工具，与研发主业无关",
+          "sessions": 0,
+          "last_used": null
+        }
+      ],
+      "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout 42a3b64 -- skills/scaffold-exercises"
+    },
+    {
+      "id": "del-20261227-100639",
+      "deleted_at": "2026-12-27 10:06 UTC",
+      "git_backup_commit": "42a3b64",
+      "count": 1,
+      "skills": [
+        {
+          "name": "migrate-to-shoehorn",
+          "domain": "engineering/code-quality-review",
+          "summary_zh": "把 TypeScript 测试里的 `as` 类型断言迁移到 @total-typescript/shoehorn。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · TS 特定测试库迁移工具，无关",
+          "sessions": 0,
+          "last_used": null
+        }
+      ],
+      "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout 42a3b64 -- skills/migrate-to-shoehorn"
     }
   ]
 }
