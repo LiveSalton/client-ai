@@ -46,7 +46,6 @@
   "flutter-reducing-app-size": "测量并缩减 Flutter 应用安装包与下载体积。",
   "flutter-ui-performance-engineering": "诊断和优化 Flutter 界面流畅度、重建开销与渲染卡顿。",
   "frontend-design": "为新建或重塑前端界面提供鲜明的审美方向、排版与视觉决策指导。",
-  "funup-image-request-sizing": "【项目专属】排查和迁移 Funup Android 的 WfGlide/OssUtils 图片宽高与体积。",
   "funup-work-flow": "【项目专属】Funup 双端发版日志生成与 Android APMPlus 日志回捞解码。",
   "google-play-aso-stack": "串联 Google Play ASO 审计、选词、元数据、截图与商店实验流程。",
   "grill-with-docs": "边连续追问边沉淀本地术语表（GLOSSARY.md）和 ADR 决策记录。",

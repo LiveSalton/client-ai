@@ -346,7 +346,6 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 | --- | --- |
 | `android_ui_verification` | 旧版兼容入口，Reviewer 默认优先使用 `android-emulator-qa`。 |
 | `android-reverse-engineering` | 对 APK、XAPK、JAR 或 AAR 做反编译、接口提取和调用链分析。 |
-| [`funup-image-request-sizing`](skills/funup-image-request-sizing/SKILL.md) | 确定 Funup Android 图片加载宽高，核对 OSS 下载规格、Glide 解码目标及尺寸清单。 |
 | `app-store-optimization` | App Store 和 Google Play 的 ASO 研究、优化与跟踪。 |
 | `google-play-aso-stack` | Google Play 商店元数据、素材、实验、本地化和评价策略专项。 |
 | `wilder-store-aso` | 跨项目通用的应用商店日常数据分析、多 App 批量 ASO 与实验复盘、多源关键词挖掘与文案校验（`aso_agent.py`）、GA4 漏斗诊断、评论回复与可视化报告生成。 |

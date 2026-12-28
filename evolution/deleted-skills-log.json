@@ -1818,6 +1818,24 @@
         }
       ],
       "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout 83548bd -- skills/claude-handoff skills/grill-me skills/grilling skills/handoff skills/implement skills/implement-spec skills/ketchup skills/ketchup-video skills/loop-me skills/pr skills/recall skills/research skills/setup-pre-commit skills/setup-ts-deep-modules skills/teach skills/to-questionnaire skills/to-spec skills/to-tickets skills/wait-what skills/wayfinder skills/wizard skills/chief-of-staff skills/find-skills skills/software-factory skills/make-bot-ui skills/mobile-api-caching skills/senior-mobile-architecture skills/codebase-design skills/domain-modeling skills/improve-codebase-architecture skills/statechart skills/code-rewrite-similarity skills/create-formal-verification-skill skills/create-verification-skill skills/maintain-formal-verification-skill skills/maintain-verification-skill skills/git-guardrails-claude-code skills/no-prose skills/typescript-best-practices skills/ponytail-audit skills/ponytail-debt skills/ponytail-gain skills/ponytail-help skills/ponytail-review skills/competitors skills/customer-research skills/conversion-tracking skills/cro skills/events skills/offers skills/revops skills/signup"
+    },
+    {
+      "id": "del-20261228-081127",
+      "deleted_at": "2026-12-28 08:11 UTC",
+      "git_backup_commit": "9cb699f",
+      "count": 1,
+      "skills": [
+        {
+          "name": "funup-image-request-sizing",
+          "domain": "engineering/android",
+          "summary_zh": "【项目专属】排查和迁移 Funup Android 的 WfGlide/OssUtils 图片宽高与体积。",
+          "recommendation": "keep",
+          "reason": "近期活跃（2 会话，最近 2026-12-28）",
+          "sessions": 2,
+          "last_used": "2026-12-28"
+        }
+      ],
+      "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout 9cb699f -- skills/funup-image-request-sizing"
     }
   ]
 }
