@@ -14,7 +14,7 @@ In client-ai, the pstack versions of `tdd`, `teach`, and `unslop` are installed 
 
 ## Non-negotiables
 
-The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf SKILL.md you read this session.
+The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose matching `principle-<slug>` entry in [references/principles.md](references/principles.md) you read this session.
 
 The remaining triggers live only here:
 
@@ -32,7 +32,7 @@ The remaining triggers live only here:
 
 ## Principles
 
-Read the leaf skill in full for any principle you apply. Each entry names when it applies. Each leaf is the **principle-<title>** skill, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its name.
+Read the matching `principle-<title>` section in [references/principles.md](references/principles.md) in full for any principle you apply (all 24 former `principle-*` leaf cards are bundled verbatim there). Each entry below names when it applies, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its slug.
 
 **Core**
 

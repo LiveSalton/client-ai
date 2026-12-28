@@ -16,7 +16,6 @@
 | simonwong/skills | `code-simplifier` | Skill frontmatter and upstream README declare MIT |
 | anthropics/skills | `frontend-design` | `skills/frontend-design/LICENSE.txt` (Apache 2.0) |
 | vercel-labs/skills (commit `13e4063a1cf913f5606d57d42ab83a86f5001e04`) | `find-skills` | `skills/find-skills/LICENSE` (MIT) |
-| madteacher/mad-agents-skills (commit `2fb67e384c6d91f32025bd96400d33b73f21bdc7`) | `flutter-animations` | `skills/flutter-animations/LICENSE` (MIT) |
 | DietrichGebert/ponytail (version `5.3.3`, commit `ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10`) | `ponytail` and five companion Skills, adapted Antigravity rule | `skills/ponytail/LICENSE` (MIT) |
 | pbakaus/impeccable (version `4.6.0`, commit `5bf0a069dc857e1b5f4b090e004d9d5b231416ca`) | `impeccable` | `skills/impeccable/LICENSE` (Apache-2.0), `skills/impeccable/NOTICE.md` (includes platform reference attribution) |
 | mattpocock/skills (commit `5863806dd4e15c63174bee4e7515a4256792ecfa`) | 38 engineering and productivity Skills | `skills/mattpocock-skills/LICENSE` (MIT) |

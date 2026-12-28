@@ -289,6 +289,8 @@ rg -n "versionName|versionCode|CFBundleShortVersionString|CURRENT_PROJECT_VERSIO
 - changelog 是否存在、长度是否合规。
 - package id 或 bundle id。
 - 签名配置或 key 是否存在。
+- 合并后的正式包（AAB/APK）清单权限与上一正式版做增量 diff，拦截误残留或未申报的敏感权限（如 `READ_MEDIA_VIDEO`、`MANAGE_EXTERNAL_STORAGE`）。
+- 若本版变更了广告 SDK 或广告开关，核对 Play Console「应用内容 → 广告 / 广告 ID」声明与安装包一致。
 - production 轨道保护变量。
 - 复制其他项目后残留的标记。
 - 本地 release record。

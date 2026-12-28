@@ -1116,6 +1116,231 @@
         }
       ],
       "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout c388a41 -- skills/dart-flutter-ffi-systems-engineering skills/figma-to-flutter-expert skills/flutter-animations skills/flutter-app-hardening-reverse-engineering skills/flutter-app-icon-engineering skills/flutter-app-links-deep-link-engineering skills/flutter-application-security-engineering skills/flutter-caching skills/flutter-concurrency-memory-performance skills/flutter-dart-package-engineering skills/flutter-design-system-from-design-md skills/flutter-dio-cache-interceptor-engineering skills/flutter-dio-engineering skills/flutter-doc-scanner skills/flutter-drift-persistence-engineering skills/flutter-expert-tips skills/flutter-firebase-analytics skills/flutter-firebase-core-engineering skills/flutter-firebase-messaging skills/flutter-get-it-injectable-dependency-injection skills/flutter-hive-persistence-engineering skills/flutter-image-performance skills/flutter-image-picker-production-engineering skills/flutter-lints-static-analysis-engineering skills/flutter-local-notifications-production-engineering skills/flutter-motion-engineering skills/flutter-multi-environment skills/flutter-native-splash-engineering skills/flutter-package-plugin-selection skills/flutter-path-provider-production-storage skills/flutter-permission-handler-engineering skills/flutter-pinput skills/flutter-plugin-style-architecture skills/flutter-pro-image-editor-engineering skills/flutter-production-logging skills/flutter-secure-storage-security-engineering skills/flutter-sentry-engineering skills/flutter-share-plus-engineering skills/flutter-skeletonizer-engineering skills/flutter-squadron-concurrency-engineering skills/flutter-supabase-engineering skills/flutter-svg-engineering skills/flutter-url-launcher-engineering skills/flutter-video-player-production-engineering skills/flutter-webview-production-engineering skills/freezed-production-engineering skills/html-to-flutter skills/hydrated-bloc skills/lottie-flutter skills/persian-number-utility skills/rive-flutter"
+    },
+    {
+      "id": "del-20261228-080404",
+      "deleted_at": "2026-12-28 08:04 UTC",
+      "git_backup_commit": "cea58e6",
+      "count": 24,
+      "skills": [
+        {
+          "name": "principle-attack-the-premise",
+          "domain": "core/principles",
+          "summary_zh": "同一前提下两次修复都失败时，停下来先验证前提本身是否正确。",
+          "recommendation": "keep",
+          "reason": "近期活跃（1 会话，最近 2026-12-19）",
+          "sessions": 1,
+          "last_used": "2026-12-19"
+        },
+        {
+          "name": "principle-boundary-discipline",
+          "domain": "core/principles",
+          "summary_zh": "把校验与防御集中在系统边界（CLI/配置/网络/外部 API），信任内部。",
+          "recommendation": "keep",
+          "reason": "近期活跃（2 会话，最近 2026-12-22）",
+          "sessions": 2,
+          "last_used": "2026-12-22"
+        },
+        {
+          "name": "principle-build-the-lever",
+          "domain": "core/principles",
+          "summary_zh": "非平凡任务优先造工具（脚本/生成器/检查器）来完成和证明。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "principle-encode-lessons-in-structure",
+          "domain": "core/principles",
+          "summary_zh": "同一个纠正写第二遍时，把它固化成 lint、元数据或运行时检查。",
+          "recommendation": "keep",
+          "reason": "近期活跃（1 会话，最近 2026-12-20）",
+          "sessions": 1,
+          "last_used": "2026-12-20"
+        },
+        {
+          "name": "principle-exhaust-the-design-space",
+          "domain": "core/principles",
+          "summary_zh": "面对无先例的 UI 或架构难题时，先做 2-3 个原型横向对比。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "principle-experience-first",
+          "domain": "core/principles",
+          "summary_zh": "产品与 UX 权衡时优先用户体验，宁少而精、不堆粗糙功能。",
+          "recommendation": "keep",
+          "reason": "近期活跃（5 会话，最近 2026-12-20）",
+          "sessions": 5,
+          "last_used": "2026-12-20"
+        },
+        {
+          "name": "principle-explain-the-number",
+          "domain": "core/principles",
+          "summary_zh": "汇报或采信任何性能/数据指标前，先核清分母、口径与可比性。",
+          "recommendation": "keep",
+          "reason": "近期活跃（4 会话，最近 2026-12-16）",
+          "sessions": 4,
+          "last_used": "2026-12-16"
+        },
+        {
+          "name": "principle-fix-root-causes",
+          "domain": "core/principles",
+          "summary_zh": "调试必须一路追到首个出错点修根因，不靠补丁式兜底掩盖。",
+          "recommendation": "keep",
+          "reason": "近期活跃（2 会话，最近 2026-12-23）",
+          "sessions": 2,
+          "last_used": "2026-12-23"
+        },
+        {
+          "name": "principle-foundational-thinking",
+          "domain": "core/principles",
+          "summary_zh": "写逻辑前先想清核心数据结构、并发共享状态与先后顺序。",
+          "recommendation": "keep",
+          "reason": "近期活跃（4 会话，最近 2026-12-20）",
+          "sessions": 4,
+          "last_used": "2026-12-20"
+        },
+        {
+          "name": "principle-guard-the-context-window",
+          "domain": "core/principles",
+          "summary_zh": "上下文快满时把大块工作甩给子代理，主线程只留精炼摘要。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "principle-laziness-protocol",
+          "domain": "core/principles",
+          "summary_zh": "重构和写代码时偏爱删减与最小改动，杜绝没必要的抽象层。",
+          "recommendation": "keep",
+          "reason": "近期活跃（45 会话，最近 2026-12-28）",
+          "sessions": 45,
+          "last_used": "2026-12-28"
+        },
+        {
+          "name": "principle-make-operations-idempotent",
+          "domain": "core/principles",
+          "summary_zh": "把命令和流程做成可重入幂等的，崩溃重试也能收敛到同一状态。",
+          "recommendation": "keep",
+          "reason": "近期活跃（11 会话，最近 2026-12-24）",
+          "sessions": 11,
+          "last_used": "2026-12-24"
+        },
+        {
+          "name": "principle-migrate-callers-then-delete-legacy-apis",
+          "domain": "core/principles",
+          "summary_zh": "引入新内部 API 时同步迁完调用方并删旧接口，不留长期兼容包袱。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "principle-minimize-reader-load",
+          "domain": "core/principles",
+          "summary_zh": "审视难读代码时减少跳转层数和隐式状态，折叠单调用者薄包装。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "principle-model-the-domain",
+          "domain": "core/principles",
+          "summary_zh": "状态复杂或分支满天飞时，用清晰领域模型消除跨文件重复假设。",
+          "recommendation": "keep",
+          "reason": "近期活跃（1 会话，最近 2026-12-15）",
+          "sessions": 1,
+          "last_used": "2026-12-15"
+        },
+        {
+          "name": "principle-never-block-on-the-human",
+          "domain": "core/principles",
+          "summary_zh": "可逆且无风险的事别反复问用户确认，直接推进并汇报。",
+          "recommendation": "keep",
+          "reason": "近期活跃（1 会话，最近 2026-12-18）",
+          "sessions": 1,
+          "last_used": "2026-12-18"
+        },
+        {
+          "name": "principle-outcome-oriented-execution",
+          "domain": "core/principles",
+          "summary_zh": "有明确阶段的迁移直接朝目标架构收敛，不为过渡态堆兼容代码。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "principle-prove-it-works",
+          "domain": "core/principles",
+          "summary_zh": "宣称完成前必须在真实产物上验证，不靠猜测或代理指标。",
+          "recommendation": "keep",
+          "reason": "近期活跃（12 会话，最近 2026-12-24）",
+          "sessions": 12,
+          "last_used": "2026-12-24"
+        },
+        {
+          "name": "principle-redesign-from-first-principles",
+          "domain": "core/principles",
+          "summary_zh": "把新需求融入旧设计时从第一性原理重新理顺，不硬打补丁。",
+          "recommendation": "keep",
+          "reason": "近期活跃（7 会话，最近 2026-12-24）",
+          "sessions": 7,
+          "last_used": "2026-12-24"
+        },
+        {
+          "name": "principle-separate-before-serializing-shared-state",
+          "domain": "core/principles",
+          "summary_zh": "多代理并行写同一文件/分支前先物理隔离，而不是硬加锁排队。",
+          "recommendation": "keep",
+          "reason": "近期活跃（2 会话，最近 2026-12-24）",
+          "sessions": 2,
+          "last_used": "2026-12-24"
+        },
+        {
+          "name": "principle-sequence-verifiable-units",
+          "domain": "core/principles",
+          "summary_zh": "把多步改动拆成各自可验证的小单元，稳步叠加推进。",
+          "recommendation": "keep",
+          "reason": "近期活跃（3 会话，最近 2026-12-20）",
+          "sessions": 3,
+          "last_used": "2026-12-20"
+        },
+        {
+          "name": "principle-subtract-before-you-add",
+          "domain": "core/principles",
+          "summary_zh": "新增或重构前先清掉死代码、冗余校验与废弃引用，再往干净地基上加。",
+          "recommendation": "keep",
+          "reason": "近期活跃（5 会话，最近 2026-12-24）",
+          "sessions": 5,
+          "last_used": "2026-12-24"
+        },
+        {
+          "name": "principle-test-behavior-not-implementation",
+          "domain": "core/principles",
+          "summary_zh": "测试只断言用户可见行为，重构内部实现时测试不该无故变红。",
+          "recommendation": "keep",
+          "reason": "近期活跃（3 会话，最近 2026-12-23）",
+          "sessions": 3,
+          "last_used": "2026-12-23"
+        },
+        {
+          "name": "principle-type-system-discipline",
+          "domain": "core/principles",
+          "summary_zh": "在静态类型语言里让非法状态无法表达，减少运行时防御。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        }
+      ],
+      "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout cea58e6 -- skills/principle-attack-the-premise skills/principle-boundary-discipline skills/principle-build-the-lever skills/principle-encode-lessons-in-structure skills/principle-exhaust-the-design-space skills/principle-experience-first skills/principle-explain-the-number skills/principle-fix-root-causes skills/principle-foundational-thinking skills/principle-guard-the-context-window skills/principle-laziness-protocol skills/principle-make-operations-idempotent skills/principle-migrate-callers-then-delete-legacy-apis skills/principle-minimize-reader-load skills/principle-model-the-domain skills/principle-never-block-on-the-human skills/principle-outcome-oriented-execution skills/principle-prove-it-works skills/principle-redesign-from-first-principles skills/principle-separate-before-serializing-shared-state skills/principle-sequence-verifiable-units skills/principle-subtract-before-you-add skills/principle-test-behavior-not-implementation skills/principle-type-system-discipline"
     }
   ]
 }

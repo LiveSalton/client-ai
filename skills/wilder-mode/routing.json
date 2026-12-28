@@ -124,17 +124,6 @@
           "wilder-app-dev",
           "wizard"
         ]
-      },
-      "principles": {
-        "keywords": [
-          "principle",
-          "mental model",
-          "原则"
-        ],
-        "patterns": [
-          "principle-*"
-        ],
-        "skills": []
       }
     },
     "engineering": {

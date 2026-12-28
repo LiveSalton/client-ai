@@ -38,8 +38,10 @@ class WilderModeRouterTests(unittest.TestCase):
             self.assertFalse((REPO / "skills" / name).exists(), name)
 
     def test_explicit_only_hidden_by_default(self):
-        res = catalog.search_skills(["principle"], limit=10, cwd=Path("/tmp"))
+        res = catalog.search_skills(["jargon", "terminology", "blind"], limit=10, cwd=Path("/tmp"))
         self.assertTrue(all(not r["explicit_only"] for r in res["results"]))
+        res_direct = catalog.search_skills(["reframe"], limit=5, cwd=Path("/tmp"))
+        self.assertEqual("reframe", res_direct["results"][0]["name"])
 
     def test_unmounted_skill_returns_canonical_path(self):
         res = catalog.search_skills(["flutter-mobile-development"], limit=3, cwd=Path("/tmp"))

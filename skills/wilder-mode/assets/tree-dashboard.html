@@ -264,7 +264,7 @@
   let DATA = JSON.parse(document.getElementById("audit-data").textContent);
 
   const DOMAIN_META = {
-    core: { label: "Core 核心流程", desc: "总管家调度、需求到交付生命周期、工程原则卡" },
+    core: { label: "Core 核心流程", desc: "总管家调度、需求到交付生命周期" },
     engineering: { label: "Engineering 研发工程", desc: "架构设计、代码评审、Flutter / Android / iOS" },
     design: { label: "Design 设计动效", desc: "设计系统、DESIGN.md、像素级复刻与交互动效" },
     growth: { label: "Growth 市场增长", desc: "双端市场调研、ASO、内购商业化、买量与 SEO" },
@@ -273,7 +273,6 @@
   const SUBTREE_CN = {
     "core/orchestration": "总管家、多代理编排与技能治理",
     "core/flow-lifecycle": "需求澄清、拆解、实现、交接与复盘",
-    "core/principles": "底层工程原则卡（仅点名触发）",
     "engineering/architecture-design": "系统架构、领域建模与多方案设计",
     "engineering/code-quality-review": "代码评审、TDD、调试、反臃肿与测试",
     "engineering/flutter-dart": "Flutter / Dart 细分库与工程实践（多为备查）",
