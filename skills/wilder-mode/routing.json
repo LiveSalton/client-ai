@@ -225,13 +225,6 @@
           "dart-*"
         ],
         "skills": [
-          "figma-to-flutter-expert",
-          "freezed-production-engineering",
-          "html-to-flutter",
-          "hydrated-bloc",
-          "lottie-flutter",
-          "persian-number-utility",
-          "rive-flutter",
           "senior-flutter-architecture"
         ]
       },
@@ -659,7 +652,7 @@
       "skills": [
         "flutter-performance-jank-optimization",
         "flutter-ui-performance-engineering",
-        "flutter-concurrency-memory-performance"
+        "flutter-memory-leak-engineering"
       ],
       "rules": [
         {
@@ -669,7 +662,7 @@
             "leak",
             "内存"
           ],
-          "prefer": "flutter-concurrency-memory-performance"
+          "prefer": "flutter-memory-leak-engineering"
         },
         {
           "when_any": [
@@ -681,7 +674,7 @@
           "prefer": "flutter-performance-jank-optimization"
         }
       ],
-      "note": "Frame/jank -> flutter-performance-jank-optimization; isolates/memory -> flutter-concurrency-memory-performance."
+      "note": "Frame/jank -> flutter-performance-jank-optimization; memory/leaks -> flutter-memory-leak-engineering."
     }
   ],
   "agents": {

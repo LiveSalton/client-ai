@@ -42,10 +42,10 @@ class WilderModeRouterTests(unittest.TestCase):
         self.assertTrue(all(not r["explicit_only"] for r in res["results"]))
 
     def test_unmounted_skill_returns_canonical_path(self):
-        res = catalog.search_skills(["flutter-drift-persistence-engineering"], limit=3, cwd=Path("/tmp"))
+        res = catalog.search_skills(["flutter-mobile-development"], limit=3, cwd=Path("/tmp"))
         self.assertTrue(res["results"])
         self.assertEqual(
-            str(REPO / "skills/flutter-drift-persistence-engineering/SKILL.md"),
+            str(REPO / "skills/flutter-mobile-development/SKILL.md"),
             res["results"][0]["path"],
         )
 

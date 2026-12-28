@@ -648,6 +648,474 @@
         }
       ],
       "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout e632468 -- skills/wilder-skill-iteration-work-flow skills/wilder-flutter-liquid-glass skills/wilder-aso skills/aso-agent skills/ui-pixel-replication-by-wilder skills/reference-replication skills/wilder-app-develop-work-flow skills/wilder-in-app-purchase-work-flow skills/wilder-store-aso-work-flow skills/wilder-android-performance-diagnosis"
+    },
+    {
+      "id": "del-20261228-073903",
+      "deleted_at": "2026-12-28 07:39 UTC",
+      "git_backup_commit": "c388a41",
+      "count": 51,
+      "skills": [
+        {
+          "name": "dart-flutter-ffi-systems-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 dart:ffi、ffigen 与 @Native 实现、调试和打包 Dart/Flutter 原生互操作。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "figma-to-flutter-expert",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "将 Figma 画板、Auto Layout、令牌或截图精准还原为 Flutter UI 代码。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-animations",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "在 Flutter 中添加、修复和调试隐式/基础动画与交互过渡效果。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-app-hardening-reverse-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "Flutter 防反编译、防篡改、防密钥泄漏与客户端加固指导。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-app-icon-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "配置、生成、替换和校验多平台 Flutter 应用启动图标。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-app-links-deep-link-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 app_links 在 Flutter 中实现安全的跨平台深度链接。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-application-security-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "审计和加固 Flutter 应用安全（认证、存储、网络与发布安全）。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-caching",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "设计和度量跨平台 Flutter/Dart 生产级缓存策略。",
+          "recommendation": "keep",
+          "reason": "近期活跃（1 会话，最近 2026-12-20）",
+          "sessions": 1,
+          "last_used": "2026-12-20"
+        },
+        {
+          "name": "flutter-concurrency-memory-performance",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "诊断和优化 Flutter/Dart 并发、Isolate、异步流程与内存生命周期。",
+          "recommendation": "review",
+          "reason": "0 次使用 · 通用/特定场景技能，可按需决定去留",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-dart-package-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "创建、测试、文档化和发布 Dart/Flutter 包或插件工程。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-design-system-from-design-md",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "将 DESIGN.md 规范转化为生产级自定义 Flutter 设计系统。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-dio-cache-interceptor-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "在 Dio 客户端配置、调试和调优 dio_cache_interceptor 缓存策略。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-dio-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "用 Dio 5.x 构建、加固、重构和优化生产级 Flutter 网络层。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-doc-scanner",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "集成和调试 flutter_doc_scanner 插件（ML Kit 文档扫描）。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-drift-persistence-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 Drift/SQLite 实现、迁移和优化 Flutter 本地关系型数据库。",
+          "recommendation": "keep",
+          "reason": "近期活跃（1 会话，最近 2026-12-28）",
+          "sessions": 1,
+          "last_used": "2026-12-28"
+        },
+        {
+          "name": "flutter-expert-tips",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "汇总常见 Flutter/Dart 实战技巧与现代化避坑指南。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-firebase-analytics",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "在 Flutter 中接入、校验和调试 Firebase Analytics 埋点。",
+          "recommendation": "keep",
+          "reason": "近期活跃（1 会话，最近 2026-12-26）",
+          "sessions": 1,
+          "last_used": "2026-12-26"
+        },
+        {
+          "name": "flutter-firebase-core-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "搭建、加固和迁移 Flutter 的 Firebase Core 基础配置。",
+          "recommendation": "keep",
+          "reason": "近期活跃（1 会话，最近 2026-12-26）",
+          "sessions": 1,
+          "last_used": "2026-12-26"
+        },
+        {
+          "name": "flutter-firebase-messaging",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "在 Flutter 中接入、调试和优化 FCM 消息推送。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-get-it-injectable-dependency-injection",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 get_it 与 injectable 实现和重构 Flutter 依赖注入。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-hive-persistence-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 Hive/Hive CE 实现、迁移和优化 Flutter 本地键值存储。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-image-performance",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "诊断和优化 Flutter 图片加载、解码、缩放、缓存与渲染性能。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-image-picker-production-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 image_picker 实现稳定的 Flutter 选图与拍照流程。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-lints-static-analysis-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "配置和维护 flutter_lints 与 analysis_options.yaml 静态分析规则。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-local-notifications-production-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 flutter_local_notifications 构建可靠的 Flutter 本地通知。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-motion-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "按苹果级连续性与手势响应标准设计和调优 Flutter 动效。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-multi-environment",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "维护 Flutter 开发/测试/生产多环境 Flavor 与配置隔离。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-native-splash-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 flutter_native_splash 生成、调试和校验各端启动页。",
+          "recommendation": "keep",
+          "reason": "近期活跃（1 会话，最近 2026-12-20）",
+          "sessions": 1,
+          "last_used": "2026-12-20"
+        },
+        {
+          "name": "flutter-package-plugin-selection",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "基于证据评估、选型、升级或替换 Flutter/Dart 第三方包。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-path-provider-production-storage",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 path_provider 安全管理 Flutter 各平台本地文件路径与存储。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-permission-handler-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 permission_handler 规范处理 Flutter 运行时权限流程。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-pinput",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 pinput 实现和校验验证码、PIN 码与密码输入框。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-plugin-style-architecture",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "以契约驱动的插件化架构设计和拆分 Flutter 大型应用。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-pro-image-editor-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "集成、定制和优化 pro_image_editor Flutter 图片编辑流程。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-production-logging",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "设计安全可排障的 Flutter 生产日志与错误上报体系。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-secure-storage-security-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 flutter_secure_storage 安全存储密钥与敏感凭证。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-sentry-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "在 Flutter/Dart 中接入、调优和安全配置 Sentry 监控告警。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-share-plus-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 share_plus 实现稳定的跨平台系统分享功能。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-skeletonizer-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 skeletonizer 实现丝滑的 Flutter 骨架屏加载体验。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-squadron-concurrency-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 Squadron 处理 Flutter/Dart 高耗时并发与多线程计算。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-supabase-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "在 Flutter 中安全集成、调试和优化 Supabase 后端服务。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-svg-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 flutter_svg/vector_graphics 优化 SVG 渲染与安全。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-url-launcher-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 url_launcher 安全可靠地拉起外部链接与系统应用。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-video-player-production-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用官方 video_player 插件管理播放器生命周期与视频性能。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "flutter-webview-production-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 webview_flutter 安全集成和调试 Flutter 内嵌网页。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "freezed-production-engineering",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "使用 Freezed 或原生 Dart 规范实现不可变数据模型。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "html-to-flutter",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "把 HTML/CSS/JS 前端界面精准转写成地道生产级 Flutter 代码。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "hydrated-bloc",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "在 Flutter 中接入、调试或迁移 hydrated_bloc 状态持久化。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "lottie-flutter",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "在 Flutter 中实现、调试和性能优化 Lottie 矢量动画。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "persian-number-utility",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "波斯语数字、日期、货币及伊朗本地证件号校验格式化工具。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 波斯语/伊朗证件特定地区工具，无关",
+          "sessions": 0,
+          "last_used": null
+        },
+        {
+          "name": "rive-flutter",
+          "domain": "engineering/flutter-dart",
+          "summary_zh": "在 Flutter 中实现、调试和优化 Rive 矢量状态机动画。",
+          "recommendation": "recommended_remove",
+          "reason": "0 次使用 · 细分 Flutter 第三方包封装，未命中过",
+          "sessions": 0,
+          "last_used": null
+        }
+      ],
+      "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout c388a41 -- skills/dart-flutter-ffi-systems-engineering skills/figma-to-flutter-expert skills/flutter-animations skills/flutter-app-hardening-reverse-engineering skills/flutter-app-icon-engineering skills/flutter-app-links-deep-link-engineering skills/flutter-application-security-engineering skills/flutter-caching skills/flutter-concurrency-memory-performance skills/flutter-dart-package-engineering skills/flutter-design-system-from-design-md skills/flutter-dio-cache-interceptor-engineering skills/flutter-dio-engineering skills/flutter-doc-scanner skills/flutter-drift-persistence-engineering skills/flutter-expert-tips skills/flutter-firebase-analytics skills/flutter-firebase-core-engineering skills/flutter-firebase-messaging skills/flutter-get-it-injectable-dependency-injection skills/flutter-hive-persistence-engineering skills/flutter-image-performance skills/flutter-image-picker-production-engineering skills/flutter-lints-static-analysis-engineering skills/flutter-local-notifications-production-engineering skills/flutter-motion-engineering skills/flutter-multi-environment skills/flutter-native-splash-engineering skills/flutter-package-plugin-selection skills/flutter-path-provider-production-storage skills/flutter-permission-handler-engineering skills/flutter-pinput skills/flutter-plugin-style-architecture skills/flutter-pro-image-editor-engineering skills/flutter-production-logging skills/flutter-secure-storage-security-engineering skills/flutter-sentry-engineering skills/flutter-share-plus-engineering skills/flutter-skeletonizer-engineering skills/flutter-squadron-concurrency-engineering skills/flutter-supabase-engineering skills/flutter-svg-engineering skills/flutter-url-launcher-engineering skills/flutter-video-player-production-engineering skills/flutter-webview-production-engineering skills/freezed-production-engineering skills/html-to-flutter skills/hydrated-bloc skills/lottie-flutter skills/persian-number-utility skills/rive-flutter"
     }
   ]
 }
