@@ -62,6 +62,17 @@ class LinkProfilesTests(unittest.TestCase):
             self.assertTrue((home / ".agents/skills/ui-ux-pro-max").is_symlink())
             self.assertTrue((home / ".agents/skills/impeccable").is_symlink())
 
+    def test_default_global_profile_mounts_all_skills(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / "home"
+            proc = self._run_linker(home, "--scope", "global")
+            self.assertEqual(0, proc.returncode, proc.stdout + proc.stderr)
+            expected = [p.name for p in (REPO / "skills").iterdir() if p.is_dir() and (p / "SKILL.md").is_file()]
+            codex_links = [p.name for p in (home / ".agents/skills").iterdir() if p.is_symlink()]
+            ag_links = [p.name for p in (home / ".gemini/config/skills").iterdir() if p.is_symlink()]
+            self.assertEqual(sorted(expected), sorted(codex_links))
+            self.assertEqual(sorted(expected), sorted(ag_links))
+
 
 if __name__ == "__main__":
     unittest.main()

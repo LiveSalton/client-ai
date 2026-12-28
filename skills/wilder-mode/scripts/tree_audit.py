@@ -18,6 +18,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import lru_eval  # noqa: E402
+
 MODE = Path(__file__).resolve().parents[1]
 REPO_ROOT = MODE.parents[1]
 ROUTING_PATH = MODE / "routing.json"
@@ -234,9 +240,13 @@ def _scan_telemetry(path: Path, known: set[str], stats: dict[str, dict[str, Any]
                 continue
             count += 1
             if ev.get("event") == "route_query":
+                ev_dt = _parse_ts(ev.get("ts"), path.stat().st_mtime) if ev.get("ts") else None
                 for sk in ev.get("hits") or []:
                     if sk in known:
                         stats[sk]["telemetry_hits"] += 1
+                        prev_tel = stats[sk].get("last_telemetry_dt")
+                        if ev_dt is not None and (prev_tel is None or ev_dt > prev_tel):
+                            stats[sk]["last_telemetry_dt"] = ev_dt
     except OSError:
         return count
     return count
@@ -246,6 +256,7 @@ def build_report(
     *,
     active_days: int = 30,
     dormant_days: int = 90,
+    lru_capacity: int = lru_eval.DEFAULT_LRU_CAPACITY,
     ag_dir: Path | None = DEFAULT_AG_DIR,
     codex_dir: Path | None = DEFAULT_CODEX_DIR,
     telemetry_file: Path | None = DEFAULT_TELEMETRY,
@@ -260,7 +271,7 @@ def build_report(
     known = {e["name"] for e in index}
 
     raw_stats: dict[str, dict[str, Any]] = {
-        name: {"antigravity_sessions": 0, "codex_sessions": 0, "telemetry_hits": 0, "last_used_dt": None}
+        name: {"antigravity_sessions": 0, "codex_sessions": 0, "telemetry_hits": 0, "last_used_dt": None, "last_telemetry_dt": None}
         for name in known
     }
     ag_files = _scan_antigravity(ag_dir, known, raw_stats) if ag_dir else 0
@@ -311,6 +322,8 @@ def build_report(
             "telemetry_hits": st["telemetry_hits"],
             "sessions": sessions,
             "last_used": last_dt.strftime("%Y-%m-%d") if last_dt else None,
+            "last_access_ts": max((d for d in (last_dt, st.get("last_telemetry_dt")) if d is not None), default=None).strftime("%Y-%m-%d %H:%M") if (last_dt or st.get("last_telemetry_dt")) else None,
+            "_last_access_epoch": max((d.timestamp() for d in (last_dt, st.get("last_telemetry_dt")) if d is not None), default=None),
             "days_since_used": age_days,
             "status": status,
             "prune_candidate": bool(reasons),
@@ -320,6 +333,7 @@ def build_report(
         row.update({"recommendation": lvl, "recommendation_label": lbl, "recommendation_reason": rsn})
         skills.append(row)
 
+    lru_meta = lru_eval.evaluate_lru(skills, now=current, capacity=lru_capacity, protected_names=PROTECTED_SKILLS)
     skills.sort(key=lambda r: (r["domain"], -r["sessions"], r["name"]))
     summary = {
         "total": len(skills),
@@ -334,6 +348,8 @@ def build_report(
         "review": sum(1 for s in skills if s["recommendation"] == "review"),
         "keep": sum(1 for s in skills if s["recommendation"] == "keep"),
         "protected": sum(1 for s in skills if s["recommendation"] == "protected"),
+        "lru_capacity": lru_meta["capacity"],
+        "lru_evict": lru_meta["evict_count"],
     }
     deleted_doc = _load_json(DELETED_LOG_PATH, {"records": []}) or {"records": []}
     return {
@@ -342,6 +358,7 @@ def build_report(
         "git_backup_commit": _git_head_short(),
         "active_days": active_days,
         "dormant_days": dormant_days,
+        "lru": lru_meta,
         "sources": {"antigravity_files": ag_files, "codex_files": cx_files, "telemetry_events": tel_events},
         "summary": summary,
         "skills": skills,
@@ -401,12 +418,16 @@ def print_terminal(report: dict[str, Any], args: argparse.Namespace) -> None:
         print("\nTop 15 高频使用技能:")
         for sk in top:
             print(f"  {icons[sk['status']]} {sk['name']:<42} {sk['sessions']:>3}会话 (AG:{sk['antigravity_sessions']} CX:{sk['codex_sessions']})  最近 {sk['last_used']}")
+    if getattr(args, "lru", False):
+        print("\n" + lru_eval.format_lru_terminal(report))
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--summary", action="store_true", help="Print domain/subtree rollups and top used skills")
     ap.add_argument("--tree", action="store_true", help="Print indented skill tree")
+    ap.add_argument("--lru", action="store_true", help="Print LRU (Least Recently Used) capacity evaluation and eviction tail")
+    ap.add_argument("--lru-capacity", type=int, default=lru_eval.DEFAULT_LRU_CAPACITY, help="Target LRU skill cache capacity (default: 100)")
     ap.add_argument("--domain", default="", help="Filter to domain or domain/subtree prefix")
     ap.add_argument("--only-used", action="store_true")
     ap.add_argument("--only-unused", action="store_true")
@@ -425,6 +446,7 @@ def main(argv: list[str] | None = None) -> int:
     report = build_report(
         active_days=args.active_days,
         dormant_days=args.dormant_days,
+        lru_capacity=args.lru_capacity,
         ag_dir=None if args.no_history else Path(args.antigravity_dir),
         codex_dir=None if args.no_history else Path(args.codex_dir),
         telemetry_file=None if args.no_history else Path(args.telemetry_file),

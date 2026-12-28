@@ -146,13 +146,36 @@ def delete_skills(
 
     if not skip_relink and (skills_dir / "link-client-skills").is_file():
         subprocess.run(
-            [sys.executable, str(skills_dir / "link-client-skills"), "--scope", "global", "--profile", "pinned", "--prune"],
+            [sys.executable, str(skills_dir / "link-client-skills"), "--scope", "global", "--profile", "all", "--prune"],
             capture_output=True,
             text=True,
             check=False,
         )
+        _sync_secondary_global_dirs(skills_dir)
 
     return {"dry_run": False, "deleted": clean_names, "git_backup_commit": backup_sha, "log_entry": log_entry}
+
+
+def _sync_secondary_global_dirs(skills_dir: Path) -> None:
+    live = sorted(p for p in skills_dir.iterdir() if p.is_dir() and (p / "SKILL.md").is_file())
+    for extra in (Path.home() / ".claude/skills", Path.home() / ".codex/skills"):
+        if not extra.is_dir():
+            continue
+        for item in list(extra.iterdir()):
+            if item.is_symlink():
+                try:
+                    raw_tgt = str(item.readlink())
+                except OSError:
+                    continue
+                if raw_tgt.startswith(str(skills_dir)) and not item.exists():
+                    item.unlink(missing_ok=True)
+        for sk in live:
+            dest = extra / sk.name
+            if not dest.exists() and not dest.is_symlink():
+                try:
+                    dest.symlink_to(sk)
+                except OSError:
+                    pass
 
 
 def _make_handler(csrf_token: str, repo_root: Path):

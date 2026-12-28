@@ -94,6 +94,32 @@ class TreeAuditTests(unittest.TestCase):
         rep = tree_audit.build_report(ag_dir=None, codex_dir=None, telemetry_file=None)
         self.assertTrue(all(sk["summary_zh"] for sk in rep["skills"]))
 
+    def test_lru_capacity_evaluation_orders_mru_to_lru_and_exempts_protected_or_bound(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cx = root / "codex"
+            cx.mkdir()
+            now = datetime(2026, 12, 28, 8, 0, tzinfo=timezone.utc)
+            older = (now - timedelta(days=10)).isoformat()
+            newest = (now - timedelta(hours=1)).isoformat()
+            (cx / "s1.jsonl").write_text(
+                json.dumps({"type": "response_item", "timestamp": older, "payload": {"type": "message", "role": "user", "content": "run $seo-audit"}}) + "\n"
+                + json.dumps({"type": "response_item", "timestamp": newest, "payload": {"type": "message", "role": "user", "content": "run $reframe"}}) + "\n"
+            )
+            rep = tree_audit.build_report(ag_dir=None, codex_dir=cx, telemetry_file=None, lru_capacity=100, now=now)
+            lru = rep["lru"]
+            by_name = {s["name"]: s for s in rep["skills"]}
+            self.assertEqual(100, lru["capacity"])
+            self.assertEqual(max(0, lru["total"] - 100), lru["evict_count"])
+            self.assertEqual(1, by_name["reframe"]["lru_rank"])
+            self.assertEqual(2, by_name["seo-audit"]["lru_rank"])
+            self.assertEqual(10, by_name["seo-audit"]["lru_idle_days"])
+            for s in rep["skills"]:
+                if s["lru_evict"]:
+                    self.assertFalse(s["lru_exempt"], f"exempt skill {s['name']} must never be auto-evicted")
+                    self.assertFalse(s["name"].startswith("wilder-"))
+                    self.assertEqual([], s["agent_roles"])
+
 
 if __name__ == "__main__":
     unittest.main()

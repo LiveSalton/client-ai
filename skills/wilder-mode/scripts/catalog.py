@@ -149,8 +149,6 @@ def score_entry(entry: dict[str, Any], raw_terms: set[str], terms: set[str], boo
             total -= 8
         elif name.startswith("android-") and "android" not in active_platforms:
             total -= 8
-    if entry.get("explicit_only") and name not in raw_terms:
-        total -= 2
     return total
 
 
@@ -248,8 +246,6 @@ def search_skills(
             continue
         effective_req = entry.get("requires_platform") or req_plat
         if effective_req and not (set(effective_req) & active_platforms):
-            continue
-        if entry.get("explicit_only") and not include_explicit and name.casefold() not in raw_terms:
             continue
         if role_allow is not None and name not in role_allow:
             continue

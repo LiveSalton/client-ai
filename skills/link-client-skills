@@ -132,7 +132,7 @@ def parse_args() -> argparse.Namespace:
         choices=("pinned", "compat", "minimal", "all"),
         help=(
             "Named mount profile from wilder-mode/routing.json "
-            "(defaults to 'pinned' on global scope, 'all' on project scope)."
+            "(defaults to 'all' so every remaining skill is visible and invocable)."
         ),
     )
     parser.add_argument(
@@ -907,7 +907,7 @@ def main() -> int:
                 selected_skills = resolve_skills(args.skills, all_skills)
             else:
                 routing = load_routing_config(all_skills)
-                active_profile = args.profile or ("pinned" if scope == "global" and routing else "all")
+                active_profile = args.profile or "all"
                 selected_skills = resolve_profile_skills(active_profile, routing, all_skills)
 
         if args.codex_agents is not None:

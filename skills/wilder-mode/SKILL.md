@@ -5,7 +5,7 @@ description: 使用 Wilder 模式、wilder-mode、按目标托管、自动选择
 
 # Wilder Mode (L0 Tree Router, Audit & Skill Evolution)
 
-在用户当前项目工作。先确认交付物、可验证的完成条件和操作边界。`client-ai` 默认采用「物理扁平 + `routing.json` 逻辑树 + `pinned_global` 全局常驻入口」，所有收录技能均可通过本节点按真源绝对路径直达。
+在用户当前项目工作。先确认交付物、可验证的完成条件和操作边界。`client-ai` 默认采用「物理扁平 + `routing.json` 逻辑树 + **全量全局可见软链（`--profile all`）且全部允许 AI 自动调用与手动 `/技能名` 调用**」，不隐藏任何收录技能。
 
 ## 1. 树状技能检索（L0 → 子树 → 叶子）
 
@@ -17,7 +17,7 @@ python3 ~/.agents/skills/wilder-mode/scripts/catalog.py --domain engineering/flu
 python3 ~/.agents/skills/wilder-mode/scripts/catalog.py --role reviewer --platform android review
 ```
 
-- `catalog.py` 自动探测当前目录技术栈（Flutter / Android / iOS），执行平台门禁与 **`explicit_only` 门禁**，并应用同义词展开与冲突消解规则。
+- `catalog.py` 自动探测当前目录技术栈（Flutter / Android / iOS），执行平台门禁、同义词展开与冲突消解规则（全部收录技能默认可见可检索，无 `explicit_only` 隐藏过滤）。
 - 默认返回真源绝对路径（含 `scripts_dir`），**即使目标技能未软链到全局目录也能直接 `read_file` 并执行脚本**。
 - 仅选择完成任务所需的最少技能；读取选中技能的实际 `SKILL.md` 后执行，并用一句话说明采用哪些技能、各解决什么问题。
 - 若存在 `evolution/operator-habits.json`，按当前域加载相关习惯偏好（上限 25 条，零项目机密）。
@@ -26,7 +26,7 @@ python3 ~/.agents/skills/wilder-mode/scripts/catalog.py --role reviewer --platfo
 
 - 逐项遵循选中技能的方法与项目规则；写入、发布、提审前须获用户确认。修改前建立基线，完成后用真实命令/画面/数据验收，区分已验证结果、证据位置与待验证项。
 - 角色权限变更统一改 `routing.json` 后运行 `scripts/compile_agents.py --write`（`--check` 防漂移）。
-- **技能热度盘点与看板**：运行 `python3 ~/.agents/skills/wilder-mode/scripts/tree_audit.py --summary --tree` 或 `--html`，面向操作者默认提供中文用途说明与明确去留建议；批量清理前先做本地 git checkpoint（不自动 push），未绑定技能优先通过 `prune_skills.py`（留痕可恢复）清理。
+- **技能热度盘点、LRU 容量评估与看板**：运行 `python3 ~/.agents/skills/wilder-mode/scripts/tree_audit.py --summary --lru --lru-capacity 100` 或 `--html`（及 `prune_skills.py --serve --port 18765`），按 **LRU（最近最少使用）算法**融合 Antigravity、Codex 与路由遥测最后访问时间戳排出 `Rank 1(MRU)..N(LRU)`，对核心/角色绑定技能免自动淘汰并顺延标出超出容量上限（默认 `100`）的队尾淘汰候选；批量清理前先做本地 git checkpoint（不自动 push），删除后自动以 `--profile all` 同步全端软链保持剩余技能 100% 可见。
 - **退役已绑定角色或耦合配置的技能**：按 `routing.json` → `agents/templates` → `compile_agents.py --write` → 刷新索引与全端软链（含 `~/.claude/skills`、`~/.codex/skills`）→ 跑单测与 `audit_skill.py` 闭环执行。
 
 ## 3. 阶段边界自我进化反射（Phase-Boundary Reflex）
