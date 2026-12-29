@@ -66,12 +66,23 @@
       ],
       "companions": [
         "design-system-patterns",
+        "design-md",
+        "frontend-design",
+        "taste-quality-gate",
         "ui-ux-pro-max",
         "impeccable",
         "apple-design",
         "onboarding-optimization",
         "app-icon-optimization",
         "app-clips"
+      ],
+      "subtrees": [
+        "design/systems-tokens",
+        "engineering/architecture-design",
+        "engineering/code-quality-review",
+        "engineering/android",
+        "engineering/ios",
+        "engineering/flutter-dart"
       ]
     },
     {
@@ -133,7 +144,8 @@
         "attribution-setup",
         "app-analytics",
         "referral-program",
-        "press-and-pr"
+        "press-and-pr",
+        "image"
       ]
     },
     {
@@ -149,6 +161,11 @@
         "review-management",
         "rating-prompt-strategy",
         "retention-optimization"
+      ],
+      "subtrees": [
+        "engineering/android",
+        "engineering/ios",
+        "engineering/flutter-dart"
       ]
     }
   ],
@@ -731,6 +748,20 @@
       "wilder-store-aso",
       "metadata-optimization",
       "keyword"
+    ],
+    "液态玻璃": [
+      "wilder-app-dev",
+      "liquid-glass"
+    ],
+    "app store connect": [
+      "asc-metrics",
+      "wilder-iap",
+      "wilder-store-aso"
+    ],
+    "下载量": [
+      "asc-metrics",
+      "wilder-store-aso",
+      "downloads"
     ]
   },
   "conflicts": [

@@ -28,10 +28,10 @@ python3 ~/.agents/skills/wilder-mode/scripts/catalog.py --role reviewer --platfo
 `client-ai` 以移动 App 为核心，按「**L1 实证主干引擎**（负责真实脚本、状态门禁与回读；`wilder-*` 系列豁免“一件事一种做法”，可并行编排多个 L2 独立视角交叉审计）引用 **L2 移动专精战术卡**」串起研发到商业化全链路（单一机读真相源位于 `routing.json#lifecycle_stages`，完整矩阵与复合编排链见 [App 研发与营收全生命周期闭环手册](references/app-lifecycle-playbook.md)）：
 
 1. **立项调研与定位**：`wilder-market-research` → `before-you-build`、`app-marketing-context`、`category-positioning`、`competitor-analysis`/`tracking`、`market-movers`/`pulse`
-2. **设计先行与多端研发**：`wilder-app-dev` / `wilder-replication` → `onboarding-optimization`、`app-icon-optimization`、`app-clips`
+2. **设计先行与多端研发**：`wilder-app-dev` / `wilder-replication` → 设计（`design-system-patterns`、`design-md`、`frontend-design`、`taste-quality-gate`、`ui-ux-pro-max`、`impeccable`、`apple-design`、`onboarding-optimization`、`app-icon-optimization`、`app-clips`）+ 研发子树（`engineering/{architecture-design,code-quality-review,android,ios,flutter-dart}`）
 3. **内购定价与订阅漏斗**：`wilder-iap` → `monetization-strategy`、`paywall-optimization`、`subscription-lifecycle`、`web-to-app-funnel`、`asc-metrics`
 4. **合规提审与新包首发**：`app-store-compliance` / `project-release` → `app-launch`、`app-rejection-recovery`
-5. **ASO、买量与全球化增长**：`wilder-store-aso` → `aso-audit`、`keyword-research`、`metadata-optimization`、`android-aso`、`localization`、`seasonal-aso`、`screenshot-optimization`、`app-preview-video`、`ab-test-store-listing`、`custom-product-pages`、`in-app-events`、`app-store-featured`、`apple-search-ads`、`ua-campaign`、`creator-ugc-marketing`、`attribution-setup`、`app-analytics`、`referral-program`、`press-and-pr`
+5. **ASO、买量与全球化增长**：`wilder-store-aso` → `aso`、`aso-audit`、`app-store-optimization`、`keyword-research`、`metadata-optimization`、`android-aso`、`localization`、`seasonal-aso`、`screenshot-optimization`、`app-preview-video`、`ab-test-store-listing`、`custom-product-pages`、`in-app-events`、`app-store-featured`、`image`、`apple-search-ads`、`ua-campaign`、`creator-ugc-marketing`、`attribution-setup`、`app-analytics`、`referral-program`、`press-and-pr`
 6. **线上稳定性 × 商店评分联动与留存**：`wilder-android-perf` ↔ `crash-analytics` ↔ `wilder-store-aso`（版本崩溃/ANR 与 1★ 差评交叉归因 → `>0.2%` 灰度熔断 → 真机修复 → `review-management` 定点回复 → 稳定 48–72h 后 `rating-prompt-strategy` 评分回血）+ `retention-optimization` → 阶段结束回流第 3/4 节沉淀进化。
 
 ## 2. 执行、盘点与安全退役

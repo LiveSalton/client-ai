@@ -214,12 +214,20 @@ def run_strict_check(routing: dict[str, Any]) -> int:
         if len(hits) == 0:
             missing.append(sk)
     dupes = {sk: c for sk, c in counts.items() if c > 1}
+    valid_subtrees = {
+        f"{d}/{s}"
+        for d, subs in (routing.get("domains") or {}).items()
+        for s in subs.keys()
+    }
     broken_lifecycle = []
     for st in routing.get("lifecycle_stages") or []:
         sid = st.get("id") or st.get("stage")
         for sk in (st.get("owners") or []) + (st.get("companions") or []):
             if sk not in direct_set:
                 broken_lifecycle.append(f"{sid}:{sk}")
+        for sub in st.get("subtrees") or []:
+            if sub not in valid_subtrees:
+                broken_lifecycle.append(f"{sid}:subtree:{sub}")
     print(
         json.dumps(
             {"total": len(direct), "missing": missing, "duplicates": dupes, "broken_lifecycle": broken_lifecycle},
@@ -342,6 +350,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Stage {s['stage']} [{s['id']}] {s['title_zh']}")
             print("  L1 owners    : " + ", ".join(s.get("owners") or []))
             print("  L2 companions: " + ", ".join(s.get("companions") or []))
+            if s.get("subtrees"):
+                print("  subtrees     : " + ", ".join(s["subtrees"]))
         return 0
     if args.path:
         hit = next((e for e in index if e["name"] == args.path), None)

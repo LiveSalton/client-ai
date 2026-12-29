@@ -98,6 +98,82 @@ class ArchitectureContractTests(unittest.TestCase):
         self.assertTrue(ok, errors)
         self.assertEqual([], changed)
 
+    def test_four_pillar_lifecycle_coverage_and_playbook_sync(self):
+        routing = json.loads((SKILLS / "wilder-mode/routing.json").read_text(encoding="utf-8"))
+        stages = routing.get("lifecycle_stages") or []
+        valid_subtrees = {
+            f"{d}/{s}"
+            for d, subs in (routing.get("domains") or {}).items()
+            for s in subs.keys()
+        }
+        stage_skills = set()
+        stage_subtrees = set()
+        for st in stages:
+            stage_skills.update(st.get("owners") or [])
+            stage_skills.update(st.get("companions") or [])
+            for sub in st.get("subtrees") or []:
+                self.assertIn(sub, valid_subtrees, f"Unknown subtree in stage {st['id']}: {sub}")
+                stage_subtrees.add(sub)
+        # Design & engineering pillars must be structurally wired via lifecycle_stages
+        for req_sub in (
+            "design/systems-tokens",
+            "engineering/architecture-design",
+            "engineering/code-quality-review",
+            "engineering/android",
+            "engineering/ios",
+            "engineering/flutter-dart",
+        ):
+            self.assertIn(req_sub, stage_subtrees, f"Missing R&D/Design subtree in lifecycle_stages: {req_sub}")
+        # Every design/systems-tokens skill and every App growth skill (except generic writing meta-skills) must be covered
+        meta_writing = {"technical-writing", "writing-for-agents"}
+        for dom in ("design", "growth"):
+            for sub, cfg in routing["domains"][dom].items():
+                for sk in cfg.get("skills") or []:
+                    if sk in meta_writing:
+                        continue
+                    self.assertIn(sk, stage_skills, f"App {dom}/{sub} skill not mapped in lifecycle_stages: {sk}")
+        # Playbook markdown must stay in sync with routing.json#lifecycle_stages
+        playbook = (SKILLS / "wilder-mode/references/app-lifecycle-playbook.md").read_text(encoding="utf-8")
+        pb_tokens = set(re.findall(r"`([a-z][a-z0-9_/-]+)`", playbook))
+        missing_in_playbook = sorted(stage_skills - pb_tokens)
+        self.assertEqual([], missing_in_playbook, f"Skills in routing.json missing from playbook: {missing_in_playbook}")
+        # strict-check must also reject an unknown subtree in lifecycle_stages
+        broken = json.loads(json.dumps(routing))
+        broken["lifecycle_stages"][1].setdefault("subtrees", []).append("engineering/nonexistent")
+        self.assertNotEqual(0, catalog.run_strict_check(broken))
+
+    def test_zero_broken_cross_skill_script_or_ref_paths(self):
+        path_re = re.compile(
+            r"(?:~/\.agents/skills|~/\.gemini/config/skills|\.\.)/([a-z0-9_-]+)/(scripts|references|reference|assets|templates)/([a-zA-Z0-9_./-]+)"
+        )
+        missing = []
+        for md in sorted(SKILLS.glob("*/SKILL.md")):
+            body = md.read_text(encoding="utf-8", errors="ignore")
+            for m in path_re.finditer(body):
+                target_sk, sub, rel = m.group(1), m.group(2), m.group(3).rstrip(".,);:`'\"")
+                if any(ch in rel for ch in ("<", "{", "*")):
+                    continue
+                if not (SKILLS / target_sk / sub / rel).exists():
+                    missing.append(f"{md.parent.name}/SKILL.md -> {target_sk}/{sub}/{rel}")
+        self.assertEqual([], missing, f"Broken cross-skill script/ref paths: {missing}")
+
+    def test_four_pillar_adversarial_routing_regression(self):
+        cases = [
+            (["Flutter", "液态玻璃", "动效"], "flutter", {"wilder-app-dev"}),
+            (["App Store Connect", "下载量", "订阅数", "收入"], "", {"asc-metrics"}),
+            (["首屏", "视觉", "质感", "审美", "设计评审"], "", {"taste-quality-gate", "ui-ux-pro-max", "frontend-design"}),
+            (["架构", "模块", "拆分"], "", {"architect", "arena"}),
+            (["商店", "截图", "预览视频"], "", {"screenshot-optimization", "app-preview-video"}),
+            (["Web to App", "Stripe", "网页先付"], "", {"web-to-app-funnel"}),
+            (["Apple", "订单", "退款原因"], "", {"wilder-iap"}),
+            (["新App", "首发", "上线清单"], "", {"app-launch"}),
+        ]
+        for q, plat, expected_any in cases:
+            with self.subTest(query=q, platform=plat):
+                res = catalog.search_skills(q, platform=plat, limit=6, cwd=Path("/tmp"))
+                got = [r["name"] for r in res["results"]]
+                self.assertTrue(expected_any & set(got), f"query={q} plat={plat} expected_any={expected_any} got={got}")
+
 
 if __name__ == "__main__":
     unittest.main()
