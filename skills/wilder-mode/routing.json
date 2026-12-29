@@ -196,12 +196,16 @@
           "内存泄漏",
           "卡顿"
         ],
-        "patterns": [
-          "android-*"
-        ],
         "skills": [
+          "android-debugging",
+          "android-emulator-qa",
+          "android-performance",
+          "android-performance-anr-and-jank-prevention",
+          "android-performance-memory-leak-prevention",
+          "android-reverse-engineering",
           "android_ui_verification",
           "apm-experience-metrics",
+          "crash-analytics",
           "mobile-app-shrinking-and-release-optimization",
           "wilder-android-perf"
         ]
@@ -269,7 +273,11 @@
         ],
         "skills": [
           "before-you-build",
+          "competitor-analysis",
           "competitor-profiling",
+          "competitor-tracking",
+          "market-movers",
+          "market-pulse",
           "reverse-engineer-marketing",
           "wilder-market-research"
         ]
@@ -291,12 +299,33 @@
           "发布"
         ],
         "skills": [
+          "ab-test-store-listing",
+          "android-aso",
+          "app-clips",
+          "app-icon-optimization",
+          "app-launch",
+          "app-preview-video",
+          "app-rejection-recovery",
           "app-store-compliance",
+          "app-store-featured",
           "app-store-optimization",
           "app-store-review-compliance",
+          "asc-metrics",
           "aso",
+          "aso-audit",
+          "aso-router",
+          "category-positioning",
+          "custom-product-pages",
           "google-play-aso-stack",
+          "in-app-events",
+          "keyword-research",
+          "localization",
+          "metadata-optimization",
           "project-release",
+          "rating-prompt-strategy",
+          "review-management",
+          "screenshot-optimization",
+          "seasonal-aso",
           "touch-release",
           "wilder-store-aso"
         ]
@@ -324,12 +353,19 @@
         "skills": [
           "ab-testing",
           "analytics",
+          "app-analytics",
           "attribution",
+          "attribution-setup",
           "churn-prevention",
+          "monetization-strategy",
           "onboarding",
+          "onboarding-optimization",
+          "paywall-optimization",
           "paywalls",
           "popups",
           "pricing",
+          "retention-optimization",
+          "subscription-lifecycle",
           "wilder-iap"
         ]
       },
@@ -356,12 +392,19 @@
         "skills": [
           "ads",
           "ai-seo",
+          "app-marketing-context",
+          "apple-search-ads",
+          "creator-ugc-marketing",
           "image",
           "marketing-council",
           "marketing-plan",
+          "press-and-pr",
           "product-marketing",
+          "referral-program",
           "seo-audit",
-          "technical-writing"
+          "technical-writing",
+          "ua-campaign",
+          "web-to-app-funnel"
         ]
       }
     }

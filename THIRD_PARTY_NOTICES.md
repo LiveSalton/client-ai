@@ -18,6 +18,7 @@
 | DietrichGebert/ponytail (version `5.3.3`, commit `ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10`) | `ponytail` and adapted Antigravity rule | `skills/ponytail/LICENSE` (MIT) |
 | pbakaus/impeccable (version `4.6.0`, commit `5bf0a069dc857e1b5f4b090e004d9d5b231416ca`) | `impeccable` | `skills/impeccable/LICENSE` (Apache-2.0), `skills/impeccable/NOTICE.md` (includes platform reference attribution) |
 | mattpocock/skills (commit `5863806dd4e15c63174bee4e7515a4256792ecfa`) | selected engineering and productivity Skills | `skills/mattpocock-skills/LICENSE` (MIT) |
+| [appeeky/aso-skills](https://github.com/appeeky/aso-skills/tree/ed3ede48e242866a85b9bb88c5bcdb1771cbc655/plugin/skills) (commit `ed3ede48e242866a85b9bb88c5bcdb1771cbc655`) | 40 ASO & App Growth Skills | `skills/appeeky-aso-skills/LICENSE` (MIT) |
 
 These notices cover the redistributed upstream Skill snapshots only. Local
 role routing, repository documentation, and installation behavior are
