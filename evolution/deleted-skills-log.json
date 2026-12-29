@@ -1998,6 +1998,24 @@
         }
       ],
       "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout 4224f09 -- skills/analytics skills/attribution skills/ads skills/pricing skills/paywalls skills/onboarding skills/churn-prevention skills/product-marketing skills/competitor-profiling skills/reverse-engineer-marketing skills/popups skills/ab-testing skills/seo-audit skills/ai-seo skills/marketing-plan skills/marketing-council skills/aso-router"
+    },
+    {
+      "id": "del-20261229-122919",
+      "deleted_at": "2026-12-29 12:29 UTC",
+      "git_backup_commit": "e529f8a",
+      "count": 1,
+      "skills": [
+        {
+          "name": "google-play-aso-stack",
+          "domain": "growth/aso-store-release",
+          "summary_zh": "串联 Google Play ASO 审计、选词、元数据、截图与商店实验流程。",
+          "recommendation": "keep",
+          "reason": "近期活跃（14 会话，最近 2026-12-29）",
+          "sessions": 14,
+          "last_used": "2026-12-29"
+        }
+      ],
+      "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout e529f8a -- skills/google-play-aso-stack"
     }
   ]
 }

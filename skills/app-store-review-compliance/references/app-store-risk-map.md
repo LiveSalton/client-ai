@@ -1,12 +1,12 @@
 # App Store 风险映射
 
-本文件把 Apple 官方指南、Wefun 历史拒审和扫描报告经验压缩成审计索引。具体条款以 Apple 官方页面为准：`https://developer.apple.com/cn/app-store/review/guidelines/`。
+本文件把 Apple 官方指南、高频社交/订阅类历史拒审和 IPA 扫描经验压缩成审计索引。具体条款以 Apple 官方页面为准：`https://developer.apple.com/cn/app-store/review/guidelines/`。
 
-完整条款中文速查见 [apple-guideline-index-cn.md](apple-guideline-index-cn.md)。本文件只保留 HiYa/Wefun 高相关风险映射。
+完整条款中文速查见 [apple-guideline-index-cn.md](apple-guideline-index-cn.md)。本文件保留高相关风险映射。
 
 ## 官方条款索引
 
-| 条款 | 审计关注点 | HiYa/Wefun 线索 |
+| 条款 | 审计关注点 | 典型代码/业务线索 |
 | --- | --- | --- |
 | 1.1 不良内容 | App、UGC、宣传图、截图、元数据是否包含色情擦边、攻击性、误导或低俗内容 | 直播间、房间标题、用户资料、菜单文案、宣传图 |
 | 1.2 用户生成内容 | 过滤、举报、处置、封禁、联系信息是否完整；随机/匿名聊天、威胁、欺凌、NSFW 是否可控 | IM、动态、直播、公会/房间、头像昵称 |
@@ -54,7 +54,7 @@
 
 ## 扫描报告经验沉淀
 
-来自 `Wefun_152937966599187660001ZrGC64fC.md` 的高风险模式：
+来自典型 IPA 静态扫描报告的高风险模式：
 
 - `AlipaySDK`、支付宝 URL Scheme、`callAlipay*`、支付宝网关、支付宝订单模型：按 3.1.1 最高优先级审计。
 - `LSApplicationCategoryType = utilities` 但实际为社交/语音直播：按 2.3/4.3 审计类别伪装风险。

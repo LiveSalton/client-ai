@@ -52,6 +52,10 @@ def _clean_routing(routing: dict[str, Any], remove_set: set[str]) -> None:
         for cfg in subs.values():
             if isinstance(cfg.get("skills"), list):
                 cfg["skills"] = [x for x in cfg["skills"] if x not in remove_set]
+    for st in routing.get("lifecycle_stages") or []:
+        for field in ("owners", "companions"):
+            if isinstance(st.get(field), list):
+                st[field] = [x for x in st[field] if x not in remove_set]
     for conf in routing.get("conflicts") or []:
         if isinstance(conf.get("skills"), list):
             conf["skills"] = [x for x in conf["skills"] if x not in remove_set]

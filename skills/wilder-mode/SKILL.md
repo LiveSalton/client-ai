@@ -13,18 +13,19 @@ description: 使用 Wilder 模式、wilder-mode、按目标托管、自动选择
 
 ```bash
 python3 ~/.agents/skills/wilder-mode/scripts/catalog.py 赛道 市场调研
+python3 ~/.agents/skills/wilder-mode/scripts/catalog.py --stage all
 python3 ~/.agents/skills/wilder-mode/scripts/catalog.py --domain engineering/flutter-dart jank 掉帧
 python3 ~/.agents/skills/wilder-mode/scripts/catalog.py --role reviewer --platform android review
 ```
 
-- `catalog.py` 自动探测当前目录技术栈（Flutter / Android / iOS），执行平台门禁、同义词展开与冲突消解规则（全部收录技能默认可见可检索，无 `explicit_only` 隐藏过滤）。
+- `catalog.py` 自动探测当前目录技术栈（Flutter / Android / iOS），原生融合 `skill-summaries-zh.json` 中文摘要与 `routing.json` `lifecycle_stages` 机读真相源执行检索、平台门禁与冲突消解（全部收录技能默认可见可检索，无 `explicit_only` 隐藏过滤）。
 - 默认返回真源绝对路径（含 `scripts_dir`），**即使目标技能未软链到全局目录也能直接 `read_file` 并执行脚本**。
 - 仅选择完成任务所需的最少技能；读取选中技能的实际 `SKILL.md` 后执行，并用一句话说明采用哪些技能、各解决什么问题。
 - 若存在 `evolution/operator-habits.json`，按当前域加载相关习惯偏好（上限 25 条，零项目机密）。
 
 ## 1.5 App 研发与营收 6 阶段闭环编排（L0 → L1 主干 → L2 移动专精）
 
-`client-ai` 以移动 App 为核心，按「**L1 实证主干引擎**（负责真实脚本、状态门禁与回读）引用 **L2 移动专精战术卡**」串起研发到商业化全链路（完整矩阵与跨阶段复合编排链见 [App 研发与营收全生命周期闭环手册](references/app-lifecycle-playbook.md)）：
+`client-ai` 以移动 App 为核心，按「**L1 实证主干引擎**（负责真实脚本、状态门禁与回读；`wilder-*` 系列豁免“一件事一种做法”，可并行编排多个 L2 独立视角交叉审计）引用 **L2 移动专精战术卡**」串起研发到商业化全链路（单一机读真相源位于 `routing.json#lifecycle_stages`，完整矩阵与复合编排链见 [App 研发与营收全生命周期闭环手册](references/app-lifecycle-playbook.md)）：
 
 1. **立项调研与定位**：`wilder-market-research` → `before-you-build`、`app-marketing-context`、`category-positioning`、`competitor-analysis`/`tracking`、`market-movers`/`pulse`
 2. **设计先行与多端研发**：`wilder-app-dev` / `wilder-replication` → `onboarding-optimization`、`app-icon-optimization`、`app-clips`

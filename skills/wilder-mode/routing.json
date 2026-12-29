@@ -38,6 +38,120 @@
     "test-android-apps:android-emulator-qa",
     "test-android-apps:android-performance"
   ],
+  "lifecycle_stages": [
+    {
+      "stage": 1,
+      "id": "discover",
+      "title_zh": "立项调研与赛道定位",
+      "owners": [
+        "wilder-market-research"
+      ],
+      "companions": [
+        "before-you-build",
+        "app-marketing-context",
+        "category-positioning",
+        "competitor-analysis",
+        "competitor-tracking",
+        "market-movers",
+        "market-pulse"
+      ]
+    },
+    {
+      "stage": 2,
+      "id": "build",
+      "title_zh": "设计先行与多端研发",
+      "owners": [
+        "wilder-app-dev",
+        "wilder-replication"
+      ],
+      "companions": [
+        "design-system-patterns",
+        "ui-ux-pro-max",
+        "impeccable",
+        "apple-design",
+        "onboarding-optimization",
+        "app-icon-optimization",
+        "app-clips"
+      ]
+    },
+    {
+      "stage": 3,
+      "id": "monetize",
+      "title_zh": "内购定价与订阅漏斗",
+      "owners": [
+        "wilder-iap"
+      ],
+      "companions": [
+        "monetization-strategy",
+        "paywall-optimization",
+        "subscription-lifecycle",
+        "web-to-app-funnel",
+        "asc-metrics"
+      ]
+    },
+    {
+      "stage": 4,
+      "id": "launch",
+      "title_zh": "合规提审与新包首发",
+      "owners": [
+        "app-store-compliance",
+        "project-release"
+      ],
+      "companions": [
+        "app-store-review-compliance",
+        "touch-release",
+        "app-launch",
+        "app-rejection-recovery",
+        "funup-work-flow"
+      ]
+    },
+    {
+      "stage": 5,
+      "id": "grow",
+      "title_zh": "商店增长、买量与出海",
+      "owners": [
+        "wilder-store-aso"
+      ],
+      "companions": [
+        "aso",
+        "aso-audit",
+        "app-store-optimization",
+        "keyword-research",
+        "metadata-optimization",
+        "android-aso",
+        "localization",
+        "seasonal-aso",
+        "screenshot-optimization",
+        "app-preview-video",
+        "ab-test-store-listing",
+        "custom-product-pages",
+        "in-app-events",
+        "app-store-featured",
+        "apple-search-ads",
+        "ua-campaign",
+        "creator-ugc-marketing",
+        "attribution-setup",
+        "app-analytics",
+        "referral-program",
+        "press-and-pr"
+      ]
+    },
+    {
+      "stage": 6,
+      "id": "stabilize",
+      "title_zh": "稳定性×评分联动与留存进化",
+      "owners": [
+        "wilder-android-perf",
+        "wilder-store-aso"
+      ],
+      "companions": [
+        "crash-analytics",
+        "review-management",
+        "rating-prompt-strategy",
+        "retention-optimization"
+      ]
+    }
+  ],
   "domains": {
     "core": {
       "orchestration": {
@@ -79,7 +193,10 @@
           "需求",
           "复盘",
           "反哺",
-          "方案"
+          "方案",
+          "开发",
+          "功能",
+          "客户端"
         ],
         "skills": [
           "bro",
@@ -313,7 +430,6 @@
           "aso-audit",
           "category-positioning",
           "custom-product-pages",
-          "google-play-aso-stack",
           "in-app-events",
           "keyword-research",
           "localization",
@@ -551,6 +667,70 @@
       "subscription-lifecycle",
       "retention-optimization",
       "churn"
+    ],
+    "订阅": [
+      "subscription-lifecycle",
+      "monetization-strategy",
+      "wilder-iap",
+      "subscription"
+    ],
+    "流失": [
+      "retention-optimization",
+      "subscription-lifecycle",
+      "churn"
+    ],
+    "出海": [
+      "localization",
+      "international",
+      "multi-locale"
+    ],
+    "本地化": [
+      "localization",
+      "translate",
+      "locale"
+    ],
+    "提审": [
+      "app-store-compliance",
+      "app-store-review-compliance",
+      "compliance",
+      "submission"
+    ],
+    "合规": [
+      "app-store-compliance",
+      "app-store-review-compliance",
+      "compliance",
+      "guidelines"
+    ],
+    "开发": [
+      "wilder-app-dev",
+      "feature",
+      "client"
+    ],
+    "功能": [
+      "wilder-app-dev",
+      "feature"
+    ],
+    "截图": [
+      "screenshot-optimization",
+      "screenshots",
+      "wilder-replication"
+    ],
+    "图标": [
+      "app-icon-optimization",
+      "icon",
+      "wilder-app-dev"
+    ],
+    "差评": [
+      "review-management",
+      "wilder-store-aso",
+      "rating-prompt-strategy",
+      "review"
+    ],
+    "关键词": [
+      "keyword-research",
+      "wilder-store-aso",
+      "metadata-optimization",
+      "keyword"
     ]
   },
   "conflicts": [
@@ -561,8 +741,7 @@
         "wilder-store-aso",
         "aso",
         "aso-audit",
-        "app-store-optimization",
-        "google-play-aso-stack"
+        "app-store-optimization"
       ],
       "rules": [
         {
@@ -605,12 +784,14 @@
           "when_any": [
             "批量诊断",
             "实验复盘",
-            "multi-app"
+            "multi-app",
+            "关键词",
+            "aso"
           ],
           "prefer": "wilder-store-aso"
         }
       ],
-      "note": "Pre-build dual-store sizing -> wilder-market-research; daily ops/GA4/reviews/multi-app retro -> wilder-store-aso; single-listing audit -> aso-audit."
+      "note": "Pre-build dual-store sizing -> wilder-market-research; daily ops/GA4/reviews/multi-app retro/ASO execution -> wilder-store-aso (wilder-* exempt from single-way rule; co-select L2 specialists)."
     },
     {
       "id": "iap-vs-tactical",
@@ -754,10 +935,13 @@
         "before-you-build",
         "app-marketing-context",
         "competitor-analysis",
+        "category-positioning",
+        "monetization-strategy",
+        "aso-audit",
+        "app-store-compliance",
         "page-route-book",
         "reverse-doc-skill",
         "app-store-optimization",
-        "google-play-aso-stack",
         "project-release",
         "touch-release"
       ],
@@ -781,7 +965,10 @@
         "taste-quality-gate",
         "design-md",
         "wilder-replication",
-        "apple-design"
+        "apple-design",
+        "screenshot-optimization",
+        "app-icon-optimization",
+        "paywall-optimization"
       ],
       "exclude_skills": [],
       "conditional_platform_domains": [],
@@ -805,6 +992,7 @@
       "include_skills": [
         "wilder-app-dev",
         "wilder-iap",
+        "wilder-android-perf",
         "code-simplifier",
         "android-reverse-engineering",
         "error-handling-patterns",
@@ -839,13 +1027,16 @@
       "include_skills": [
         "wilder-app-dev",
         "wilder-iap",
+        "wilder-android-perf",
         "code-review",
         "android_ui_verification",
         "android-emulator-qa",
         "android-performance",
+        "crash-analytics",
+        "app-store-compliance",
+        "app-store-review-compliance",
         "reverse-doc-skill",
         "app-store-optimization",
-        "google-play-aso-stack",
         "project-release",
         "touch-release",
         "apple-design",

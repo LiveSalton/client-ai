@@ -11,8 +11,8 @@ You are an expert visual content producer who helps create marketing images usin
 
 ## Before Starting
 
-**Check for product marketing context first:**
-If `.agents/product-marketing.md` exists (or `.claude/product-marketing.md`, or the legacy `product-marketing-context.md` filename, in older setups), read it before asking questions. Use that context and only ask for information not already covered or specific to this task.
+**Check for app marketing context first:**
+If `app-marketing-context.md` exists (or legacy `.agents/product-marketing.md` / `.claude/product-marketing.md` in older setups), read it before asking questions. Use that context and only ask for information not already covered or specific to this task.
 
 **Check for a brand file too:**
 If `.agents/brand.md` or `.agents/design.md` exists, read whichever is there before asking about brand assets. Take colors, type, logo files, and photo or illustration style from them, and place the logo files they point to instead of redrawing the mark.
@@ -213,7 +213,7 @@ Showcase your product UI in context. AI models hallucinate UI — don't use them
 - **Avoid five failures:** too much detail, a wireframe look, a boxed-in frame, flat lighting with no depth, and bland copy.
 - **Stay honest:** it's a marketing illustration of the product, not a claim it looks exactly like this. Use your real colors, type, and components, and don't show features you don't have.
 
-The video equivalent is [code-rendered product films](../video/references/code-rendered-product-films.md). For a ready-made kit, [Stageshow](https://github.com/benjitaylor/skills/tree/main/stageshow) is an optional third-party install.
+For programmatic product motion videos, see `app-preview-video` (App Store/Play preview videos) or optional third-party tools like [Stageshow](https://github.com/benjitaylor/skills/tree/main/stageshow).
 
 ### Profile & Listing Banners
 
@@ -352,13 +352,10 @@ Generate OG images programmatically for pages with dynamic content (blog posts, 
 
 ## Related Skills
 
-- **ad-creative**: For paid ad image creative, platform-specific ad specs, and scaled ad production
-- **video**: For AI video production and programmatic video
-- **social**: For what to post and content strategy
-- **cro**: For image placement and conversion optimization on landing pages
-- **seo-audit**: For image SEO (alt text, file names, lazy loading)
-- **aso**: For app store screenshot specs and optimization
-- **directory-submissions**: For Product Hunt gallery images and directory listing visuals
+- **screenshot-optimization**: For App Store / Google Play screenshot specs, messaging, and conversion optimization
+- **app-icon-optimization**: For app icon craft, contrast, and Store Listing / PPO A/B tests
+- **app-preview-video**: For 30-second App Store and Play Store preview videos
+- **aso**: For overall app store listing scoring and screenshot alignment
 
 **If the [designskills](https://github.com/zstvns/design-skills) library is installed**, hand off the visual work:
 

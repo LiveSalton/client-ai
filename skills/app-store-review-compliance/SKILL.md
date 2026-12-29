@@ -1,11 +1,11 @@
 ---
 name: app-store-review-compliance
-description: 审阅 HiYa/Wefun iOS 代码、IPA 扫描报告、Info.plist、资源、App Store Connect/fastlane 元数据、登录/IAP/订阅/UGC/小游戏/隐私实现、entitlements、私有 API/未公开接口使用是否存在 App Store Review 拒审风险。触发词包括 Apple 审核、App Store 合规、拒审风险、提审 preflight、Guideline、Spam/4.3、IAP/3.1.1、订阅/3.1.2、Apple ID 登录、UGC 内容安全、隐私清单、小游戏披露、第三方支付、赌博/抽奖、私有接口、Private API、审核规避、ASC 元数据。
+description: 审阅 iOS 代码、IPA 扫描报告、Info.plist、资源、App Store Connect/fastlane 元数据、登录/IAP/订阅/UGC/小游戏/隐私实现、entitlements、私有 API/未公开接口使用是否存在 App Store Review 拒审风险。触发词包括 Apple 审核、App Store 合规、拒审风险、提审 preflight、Guideline、Spam/4.3、IAP/3.1.1、订阅/3.1.2、Apple ID 登录、UGC 内容安全、隐私清单、小游戏披露、第三方支付、赌博/抽奖、私有接口、Private API、审核规避、ASC 元数据。
 ---
 
 # App Store Review Compliance
 
-用于在 HiYa/Wefun iOS 项目中做 Apple 审核合规审计。目标不是保证过审，而是用代码和材料证据提前标出拒审风险、置信度和整改路径。
+用于在 iOS 客户端项目中做 Apple 审核合规代码与 IPA 深度审计。目标不是保证过审，而是用代码和材料证据提前标出拒审风险、置信度和整改路径。双端通用合规定位与规则脚本扫描可配合 `../app-store-compliance/SKILL.md`；已拒审申诉恢复见 `../app-rejection-recovery/SKILL.md`。
 
 ## 核心原则
 
@@ -40,7 +40,7 @@ description: 审阅 HiYa/Wefun iOS 代码、IPA 扫描报告、Info.plist、资�
 
 缺少 App Store Connect 元数据或审核备注时，明确标为`待人工核对`，不要用源码替代材料结论。
 
-HiYa/Wefun 默认 app 类型组合：`all_apps` + `social_ugc` + `subscription_iap` + `games`。如任务涉及 AI、VPN、金融、儿童等额外场景，再补充对应清单。
+社交/内容类 iOS 应用常见默认组合：`all_apps` + `social_ugc` + `subscription_iap`（如含小游戏再叠加 `games`；纯工具/订阅应用则按需裁剪）。如任务涉及 AI、VPN、金融、儿童等额外场景，再补充对应清单。
 
 ### 2. 先看高危链路
 

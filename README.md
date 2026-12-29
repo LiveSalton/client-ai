@@ -45,11 +45,9 @@ client-ai/
     ├── frontend-design/
     ├── impeccable/
     ├── page-route-book/
-    ├── google-play-aso-stack/
     ├── project-release/
     ├── reverse-doc-skill/
     ├── skill-writer/
-    ├── find-skills/
     ├── touch-release/
     └── ui-ux-pro-max/
 ```
@@ -204,7 +202,7 @@ python3 skills/link-client-skills --scope both --skills wilder-app-dev --codex-a
 
 ### 内购支付与商店页面一体化
 
-`wilder-iap` 覆盖 Google Play Billing、StoreKit 和 Flutter 内购的商品报价、优惠阶段、购买/恢复、完成交易与会员权益，以及商店页面布局和交互。复用现有支付所有者；新建或重做页面时衔接 Web 先行流程，纯支付修复不强制重做设计。`paywalls` 继续负责转化建议。
+`wilder-iap` 覆盖 Google Play Billing、StoreKit 和 Flutter 内购的商品报价、优惠阶段、购买/恢复、完成交易与会员权益，以及商店页面布局和交互。复用现有支付所有者；新建或重做页面时衔接 Web 先行流程，纯支付修复不强制重做设计。付费墙转化与订阅生命周期可协同 `paywall-optimization` 与 `subscription-lifecycle`。
 
 可直接调用 `$wilder-iap`。随包提供接入清单、平台规则、验收矩阵和脱敏报价校验器；校验器只做静态一致性检查，不验证真实商店来源、不授权支付。Product/Designer/Coder/Reviewer 已按各自职责接入，未改变角色创建规则。
 
@@ -347,27 +345,28 @@ python3 "$INSTALLER" --repo addyosmani/agent-skills --ref e270415226899ad9c6947e
 | `android_ui_verification` | 旧版兼容入口，Reviewer 默认优先使用 `android-emulator-qa`。 |
 | `android-reverse-engineering` | 对 APK、XAPK、JAR 或 AAR 做反编译、接口提取和调用链分析。 |
 | `app-store-optimization` | App Store 和 Google Play 的 ASO 研究、优化与跟踪。 |
-| `google-play-aso-stack` | Google Play 商店元数据、素材、实验、本地化和评价策略专项。 |
 | `wilder-store-aso` | 跨项目通用的应用商店日常数据分析、多 App 批量 ASO 与实验复盘、多源关键词挖掘与文案校验（`aso_agent.py`）、GA4 漏斗诊断、评论回复与可视化报告生成。 |
 | `project-release` | 按项目事实编排版本检查、构建、发布和发布后验证。 |
 | `touch-release` | 移动端发布流水线、Fastlane、签名、CI 和 beta 分发。 |
 
-### 营销与增长专项
+### 移动 App 增长、ASO 与商业化专项
 
-已纳入 [coreyhaines31/marketingskills 的 53 个技能](https://github.com/coreyhaines31/marketingskills/tree/913b9028f33948979784d5fe012f604d42eb9b7c/skills)，保留各技能随附的参考、素材、脚本、评测和 [MIT 许可](skills/marketingskills/LICENSE)。
+以移动 App 研发与营收为核心，当前采用「L0 `wilder-mode` 6 阶段总控 → L1 `wilder-*` 实证主干引擎 → L2 移动专精战术卡」架构（机读真相源见 `skills/wilder-mode/routing.json#lifecycle_stages`，完整编排见 [app-lifecycle-playbook.md](skills/wilder-mode/references/app-lifecycle-playbook.md)）。
+
+已纳入 [appeeky/aso-skills](https://github.com/appeeky/aso-skills/tree/ed3ede48e242866a85b9bb88c5bcdb1771cbc655/plugin/skills) 经去付费 MCP 改造后的 39 个移动端专项技能（[MIT 许可](skills/appeeky-aso-skills/LICENSE)），并保留 [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/913b9028f33948979784d5fe012f604d42eb9b7c/skills) 中与移动端直接相关的 `aso` 与 `image`（[MIT 许可](skills/marketingskills/LICENSE)）：
 
 | 能力组 | Skill |
 | --- | --- |
-| 产品与策略 | `product-marketing`, `marketing-plan`, `marketing-ideas`, `marketing-council`, `marketing-psychology`, `customer-research`, `content-strategy`, `offers` |
-| 转化与生命周期 | `cro`, `ab-testing`, `signup`, `onboarding`, `popups`, `paywalls`, `pricing`, `churn-prevention` |
-| SEO 与发现 | `seo-audit`, `ai-seo`, `site-architecture`, `schema`, `programmatic-seo`, `competitors`, `competitor-profiling`, `directory-submissions`, `link-building`, `reverse-engineer-marketing` |
-| 内容与分发 | `copywriting`, `copy-editing`, `emails`, `cold-email`, `social`, `sms`, `video`, `image`, `ad-creative`, `ads`, `public-relations`, `events`, `influencer-marketing` |
-| 增长执行 | `launch`, `lead-magnets`, `free-tools`, `referrals`, `co-marketing`, `community-marketing`, `marketing-loops` |
-| 销售与度量 | `analytics`, `attribution`, `aso`, `prospecting`, `sales-enablement`, `revops`, `conversion-tracking` |
+| 定位与市场情报 | `app-marketing-context`, `category-positioning`, `competitor-analysis`, `competitor-tracking`, `market-movers`, `market-pulse` |
+| ASO 元数据与多语言 | `aso`, `aso-audit`, `android-aso`, `keyword-research`, `metadata-optimization`, `localization`, `seasonal-aso` |
+| 商店视觉与实验 | `screenshot-optimization`, `app-icon-optimization`, `app-preview-video`, `ab-test-store-listing`, `custom-product-pages`, `in-app-events`, `app-store-featured`, `app-clips`, `image` |
+| 变现、留存与生命周期 | `monetization-strategy`, `paywall-optimization`, `onboarding-optimization`, `retention-optimization`, `subscription-lifecycle`, `web-to-app-funnel` |
+| 买量、归因与一手数据 | `apple-search-ads`, `ua-campaign`, `creator-ugc-marketing`, `attribution-setup`, `app-analytics`, `asc-metrics`, `referral-program`, `press-and-pr` |
+| 首发、拒审与崩溃×评分 | `app-launch`, `app-rejection-recovery`, `review-management`, `rating-prompt-strategy`, `crash-analytics` |
 
 #### 多个 App 共用一套 ASO 流程
 
-用 [wilder-store-aso](skills/wilder-store-aso/SKILL.md) 统一流程。每个项目单独维护产品定位 `.agents/product-marketing.md` 和分析配置 `docs/aso/store-analytics.json`。同仓多品牌可用 `.agents/brands/<target>/product-marketing.md`。每个版本单独核对包名、商店与 GA4 数据流。
+用 [wilder-store-aso](skills/wilder-store-aso/SKILL.md) 统一流程。每个项目单独维护应用定位 `app-marketing-context.md`（向下兼容历史 `.agents/product-marketing.md`）和分析配置 `docs/aso/store-analytics.json`。同仓多品牌可用 `.agents/brands/<target>/app-marketing-context.md`。每个版本单独核对包名、商店与 GA4 数据流。
 
 | 场景 | Codex 示例，Antigravity 将开头的 `$` 改成 `/` |
 | --- | --- |

@@ -17,6 +17,7 @@ MODE = Path(__file__).resolve().parents[1]
 SKILLS_ROOT = MODE.parent
 ROUTING_PATH = MODE / "routing.json"
 INDEX_PATH = MODE / "skills-index.json"
+ZH_SUMMARIES_PATH = MODE / "skill-summaries-zh.json"
 TELEMETRY_PATH = Path(
     os.environ.get("CLIENT_AI_STATE_DIR", str(Path.home() / ".local/state/client-ai"))
 ) / "telemetry" / "events.jsonl"
@@ -125,6 +126,7 @@ def score_entry(entry: dict[str, Any], raw_terms: set[str], terms: set[str], boo
     name = entry["name"].casefold()
     words = re.split(r"[-_]", name)
     desc = (entry.get("description") or "").casefold()
+    zh = (entry.get("summary_zh") or "").casefold()
     tags = [t.casefold() for t in (entry.get("tags") or [])]
     total = 0
     for term in terms:
@@ -134,6 +136,8 @@ def score_entry(entry: dict[str, Any], raw_terms: set[str], terms: set[str], boo
             total += 6
         elif term in tags:
             total += 5
+        elif not term.isascii() and zh and term in zh:
+            total += 5 if term in raw_terms else 3
         elif term.isascii() and len(term) <= 3:
             if re.search(r"(?<![a-z0-9])" + re.escape(term) + r"(?![a-z0-9])", desc):
                 total += 2
@@ -191,6 +195,7 @@ def apply_conflicts(ranked: list[tuple[int, dict[str, Any]]], terms: set[str], r
 
 def run_strict_check(routing: dict[str, Any]) -> int:
     direct = sorted(p.name for p in SKILLS_ROOT.iterdir() if p.is_dir() and (p / "SKILL.md").is_file())
+    direct_set = set(direct)
     seen: dict[str, list[str]] = {}
     for sk in direct:
         dom, _, _ = classify_skill(sk, routing)
@@ -209,8 +214,20 @@ def run_strict_check(routing: dict[str, Any]) -> int:
         if len(hits) == 0:
             missing.append(sk)
     dupes = {sk: c for sk, c in counts.items() if c > 1}
-    print(json.dumps({"total": len(direct), "missing": missing, "duplicates": dupes}, ensure_ascii=False, indent=2))
-    return 0 if not missing and not dupes else 1
+    broken_lifecycle = []
+    for st in routing.get("lifecycle_stages") or []:
+        sid = st.get("id") or st.get("stage")
+        for sk in (st.get("owners") or []) + (st.get("companions") or []):
+            if sk not in direct_set:
+                broken_lifecycle.append(f"{sid}:{sk}")
+    print(
+        json.dumps(
+            {"total": len(direct), "missing": missing, "duplicates": dupes, "broken_lifecycle": broken_lifecycle},
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    return 0 if not missing and not dupes and not broken_lifecycle else 1
 
 
 def search_skills(
@@ -225,6 +242,7 @@ def search_skills(
 ) -> dict[str, Any]:
     routing = load_json(ROUTING_PATH, {}) or {}
     index = load_json(INDEX_PATH, []) or []
+    zh_summaries = load_json(ZH_SUMMARIES_PATH, {}) or {}
     raw_terms, terms = expand_terms(raw_keywords, routing)
 
     if platform:
@@ -252,9 +270,10 @@ def search_skills(
         skill_md = SKILLS_ROOT / entry["path"]
         if not skill_md.is_file():
             continue
-        sc = score_entry({**entry, "domain": entry_domain}, raw_terms, terms, boosts, active_platforms)
+        enriched = {**entry, "domain": entry_domain, "summary_zh": zh_summaries.get(name, "")}
+        sc = score_entry(enriched, raw_terms, terms, boosts, active_platforms)
         if sc > 0:
-            candidates.append((sc, {**entry, "domain": entry_domain}))
+            candidates.append((sc, enriched))
 
     candidates.sort(key=lambda item: (-item[0], item[1]["name"]))
     candidates, notes = apply_conflicts(candidates, terms, routing)
@@ -283,6 +302,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("terms", nargs="*", help="Short keywords or exact skill names")
     ap.add_argument("--list", action="store_true", help="List every indexed name")
     ap.add_argument("--domains", action="store_true", help="List logical domains and counts")
+    ap.add_argument("--stage", default="", help="Show App lifecycle stage (1-6 or stage id, or 'all')")
     ap.add_argument("--path", default="", help="Print canonical absolute path for a skill")
     ap.add_argument("--strict-check", action="store_true", help="Verify full taxonomy coverage")
     ap.add_argument("--domain", default="", help="Restrict to domain or domain/subtree")
@@ -307,6 +327,21 @@ def main(argv: list[str] | None = None) -> int:
     if args.domains:
         for d, subs in (routing.get("domains") or {}).items():
             print(f"{d}: " + ", ".join(subs.keys()))
+        return 0
+    if args.stage:
+        stages = routing.get("lifecycle_stages") or []
+        q = args.stage.strip().casefold()
+        matched = stages if q == "all" else [s for s in stages if str(s.get("stage")) == q or str(s.get("id", "")).casefold() == q]
+        if not matched:
+            print(f"error: unknown stage '{args.stage}'", file=sys.stderr)
+            return 1
+        if args.json:
+            print(json.dumps(matched, ensure_ascii=False, indent=2))
+            return 0
+        for s in matched:
+            print(f"Stage {s['stage']} [{s['id']}] {s['title_zh']}")
+            print("  L1 owners    : " + ", ".join(s.get("owners") or []))
+            print("  L2 companions: " + ", ".join(s.get("companions") or []))
         return 0
     if args.path:
         hit = next((e for e in index if e["name"] == args.path), None)

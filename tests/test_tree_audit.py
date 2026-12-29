@@ -48,7 +48,7 @@ class TreeAuditTests(unittest.TestCase):
             old = now - timedelta(days=120)
             lines = [
                 {"type": "USER_INPUT", "created_at": now.isoformat(), "content": "<SKILL> /Users/x/skills/reframe/SKILL.md </SKILL>"},
-                {"type": "PLANNER_RESPONSE", "created_at": old.isoformat(), "tool_calls": [{"Path": "/Users/x/skills/aso-audit/SKILL.md"}]},
+                {"type": "PLANNER_RESPONSE", "created_at": old.isoformat(), "tool_calls": [{"Path": "/Users/x/skills/seasonal-aso/SKILL.md"}]},
                 {"type": "GENERIC", "created_at": now.isoformat(), "content": "skills/tdd/SKILL.md"},
             ]
             log.write_text("\n".join(json.dumps(x) for x in lines) + "\n")
@@ -57,8 +57,8 @@ class TreeAuditTests(unittest.TestCase):
             self.assertEqual(1, by_name["reframe"]["antigravity_sessions"])
             self.assertEqual("active", by_name["reframe"]["status"])
             self.assertFalse(by_name["reframe"]["prune_candidate"])
-            self.assertEqual("dormant", by_name["aso-audit"]["status"])
-            self.assertTrue(by_name["aso-audit"]["prune_candidate"])
+            self.assertEqual("dormant", by_name["seasonal-aso"]["status"])
+            self.assertTrue(by_name["seasonal-aso"]["prune_candidate"])
             self.assertEqual(0, by_name["tdd"]["antigravity_sessions"])
 
     def test_pinned_and_agent_bound_never_prune_candidates(self):
