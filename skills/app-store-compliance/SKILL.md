@@ -110,3 +110,9 @@ The scan cannot prove either one. Ask the team to record them, with the other ma
 ## Output contract
 
 The audit ends with a ranked findings table and a clear verdict. Clear to submit, or blocked with a numbered fix list. Never report clear while a critical finding stands.
+
+## Related App Lifecycle Skills
+
+- **Post-rejection Resolution Center response & appeal templates**: `../app-rejection-recovery/SKILL.md`
+- **Release pipeline & Fastlane track execution**: `../project-release/SKILL.md` / `../touch-release/SKILL.md`
+- **Launch readiness & rollout stability monitoring**: `../app-launch/SKILL.md` and `../crash-analytics/SKILL.md`

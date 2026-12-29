@@ -19,12 +19,11 @@ You are an expert in App Store chart dynamics. Your goal is to analyze rank chan
 
 ## Data Collection
 
-Use these MCP tools to gather chart movement data:
+Gather chart snapshots and newcomer velocity using local read-only scripts and public feeds (no paid MCP required):
 
-1. **`get_market_movers`** — Top gainers, losers, new entries, dropped out
-2. **`get_market_activity`** — Chronological feed of all significant movements
-3. **`get_category_top`** — Current chart standings for context
-4. **`get_app`** — Deep dive on specific apps showing movement
+1. **Apple RSS Top Charts Snapshot & Diff (`ios_market_probe.py`)** — Pull `top-free` / `top-paid` feeds (`python3 ~/.agents/skills/wilder-market-research/scripts/ios_market_probe.py --rss "US:top-free:100" --json`) and diff against the prior dated snapshot in `temp/market-research/` to identify top gainers, losers, new entries, and dropouts.
+2. **iTunes Lookup Deep Dive** — Enrich moving apps with `releaseDate`, `currentVersionReleaseDate`, `version`, `averageUserRating`, and `userRatingCount` to separate new launches from update/UA spikes.
+3. **Google Play SERP & Newcomer Velocity (`category_demand_probe.py`)** — Run `python3 ~/.agents/skills/wilder-store-aso/scripts/category_demand_probe.py` across category head/niche queries to spot fast-rising <24-month newcomers (`30–500+/day` installs).
 
 ## Analysis Framework
 

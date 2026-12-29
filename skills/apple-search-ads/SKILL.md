@@ -79,10 +79,9 @@ Account
 - High-volume generic terms: "meditation app", "habit tracker", "budget planner"
 - Long-tail terms: "meditation app for anxiety", "daily habit tracker free"
 
-Use Appeeky to validate volume and difficulty:
+Validate search volume and competition using **Apple Search Ads Search Popularity** (1–100 index in ASA campaign keyword picker), `wilder-store-aso/scripts/asoworld_keyword_intel.py`, and Discovery Search Match data:
 ```bash
-GET /v1/keywords/metrics?keywords=meditation+app,mindfulness,sleep+sounds&country=us
-GET /v1/keywords/suggestions?term=meditation&country=us
+python3 ~/.agents/skills/wilder-store-aso/scripts/asoworld_keyword_intel.py rank --app-id <app_id> --region US --words "meditation app,mindfulness,sleep sounds"
 ```
 
 ### Negative Keywords

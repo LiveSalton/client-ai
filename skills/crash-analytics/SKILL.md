@@ -11,23 +11,21 @@ You help triage, prioritize, and reduce app crashes — and understand how crash
 
 ## Why Crash Rate Is an ASO Signal
 
-- **App Store ranking** — Apple's algorithm penalizes apps with high crash rates
-- **App Store featuring** — High crash rate disqualifies editorial consideration
-- **Ratings** — Crashes are the #1 cause of 1-star reviews
-- **Retention** — A crash in the first session destroys Day 1 retention
+- **App Store ranking & Play Bad Behavior threshold** — Apple's algorithm penalizes high crash rates; Google Play suppresses visibility when User-perceived Crash Rate reaches **`>= 1.09%`** or User-perceived ANR Rate reaches **`>= 0.47%`** (or `>= 8%` on a specific device model)
+- **App Store featuring** — High crash rate (`> 2%` or unstable latest build) disqualifies editorial consideration
+- **Ratings** — Crashes and ANRs are the #1 cause of version-clustered 1-star reviews
+- **Retention** — A crash in the first session or on the paywall destroys Day 1 retention and paid conversion
 
-**Target:** crash-free sessions > 99.5% | crash-free users > 99%
+**Target:** crash-free sessions `> 99.5%` | crash-free users `> 99.0%` | Play user-perceived crash `< 1.09%`, ANR `< 0.47%`
 
-## Tools
+## Tools & Local CLI Integration (`client-ai`)
 
-| Tool | What it provides | Setup |
+| Tool / Local Script | What it provides | How to run / access |
 |------|-----------------|-------|
-| **Firebase Crashlytics** | Real-time crashes, ANRs, symbolicated stack traces | Add `FirebaseCrashlytics` pod/SPM package |
-| **App Store Connect** | Crash rate trend, crashes per session | Built-in, no code needed |
-| **Xcode Organizer** | Aggregated crash logs from TestFlight + App Store | Xcode → Window → Organizer → Crashes |
-| **MetricKit** | On-device diagnostics, hang rate, launch time | iOS 13+, automatic |
-
-**Recommended:** Crashlytics (real-time alerts + search) + App Store Connect (trend validation)
+| **Google Play Android Vitals CLI (`wilder-android-perf`)** | Official Play Vitals ANR/Crash clusters, stack traces, affected versions, and daily rate trends | `python3 ~/.agents/skills/wilder-android-perf/scripts/export_play_vitals.py --package <pkg> --credentials <sa.json>` |
+| **Dual-Store Review Correlation (`wilder-store-aso`)** | Raw user reviews tagged by `appVersionName`, rating, locale, and timestamp to match crash spikes with 1★ complaints | `uv run ~/.agents/skills/wilder-store-aso/scripts/reviews_sync.py --export-raw temp/reviews_raw.json` (or `play_reviews.py`) |
+| **Firebase Crashlytics** | Real-time crashes, ANRs, symbolicated stack traces, velocity alerts | Add `FirebaseCrashlytics` SDK (iOS/Android/Flutter) |
+| **App Store Connect & Xcode Organizer** | iOS crash rate per version, hangs, MetricKit diagnostics | App Store Connect → App Analytics → Crashes / Xcode Organizer |
 
 ## Crashlytics Setup
 
@@ -138,12 +136,20 @@ Use phased releases to catch crashes before full rollout:
 
 **Rule:** Monitor Crashlytics for 24 hours at each phase. If crash rate increases >0.2%, pause rollout.
 
-## Responding to Crash-Driven 1-Star Reviews
+## Closed-Loop Crash × Store Rating Linkage (Triage → Hotfix → Reply → Rating Recovery)
 
-1. Identify the app version where crash-related 1-stars appeared
-2. Fix the crash
-3. Reply to each crash-related review: "Fixed in version X.X — please update"
-4. After update ships, use `rating-prompt-strategy` to recover rating
+Never analyze crash metrics and store ratings in isolation. Execute the 4-step closed loop whenever a crash spike or sudden rating drop occurs:
+
+1. **Correlate Version Crash Spikes with 1–2★ Reviews**:
+   - Pull per-version crash/ANR rates (`export_play_vitals.py` on Android; ASC Crashes / Crashlytics on iOS) alongside raw store reviews (`wilder-store-aso/scripts/reviews_sync.py --export-raw` or `play_reviews.py`).
+   - Filter 1–2★ reviews on the offending `appVersionName` / release date for crash/freeze symptoms (`crash`, `freeze`, `stuck`, `black screen`, `won't open`, `闪退`, `卡死`, `黑屏`) to quantify exact rating damage (`N` 1-star reviews attributable to Crash Cluster #1).
+   - If the issue is an Android ANR, jank freeze, or `OutOfMemoryError`, hand off to `../wilder-android-perf/SKILL.md` (`analyze_jank.py` / `analyze_hprof.py`) for on-device root-cause proof before patching.
+2. **Enforce Phased Rollout Halt Gate**:
+   - Pause staged rollout immediately if crash/ANR rate rises `> 0.2%` vs. prior stable version, crosses Play Bad Behavior (`1.09%` crash / `0.47%` ANR), or generates clustered 1★ crash reviews within 24h.
+3. **Ship Hotfix & Publish Targeted Review Replies**:
+   - After verifying the fix and shipping `vX.Y`, use `../wilder-store-aso/SKILL.md` (`reviews_sync.py` / `play_reviews.py`) + `../review-management/SKILL.md` to reply to each crash-driven 1–2★ review (`"Fixed in version X.Y — please update and let us know!"`, `<= 350` chars on Google Play, archived locally to `docs/comment/comment.txt` and published only after explicit user confirmation) so affected users update and revise their 1★ rating.
+4. **Gate Rating Prompts on Post-Hotfix Stability**:
+   - Wait **48–72 hours** on `vX.Y` until `crash-free sessions >= 99.5%` is confirmed, then activate `../rating-prompt-strategy/SKILL.md` at positive completion moments to dilute historical 1-stars. **Never trigger in-app rating prompts on an unstable build.**
 
 ## Output Format
 
@@ -174,8 +180,10 @@ Action Plan:
 
 ## Related Skills
 
-- `app-analytics` — Full analytics stack; Crashlytics is one piece
-- `rating-prompt-strategy` — Recover rating after fixing crash-driven 1-stars
-- `review-management` — Respond to crash-related reviews
+- `wilder-android-perf` — Export Google Play Android Vitals ANR/Crash traces and run on-device FPS jank (`gfxinfo`/`atrace`) & HPROF memory-leak diagnosis
+- `wilder-store-aso` — Pull version-tagged dual-store reviews (`reviews_sync.py` / `play_reviews.py`), archive `docs/comment/comment.txt`, and publish confirmed replies
+- `review-management` — Craft localized, non-defensive replies to crash-related 1-star reviews
+- `rating-prompt-strategy` — Recover store rating after confirming 48–72h post-hotfix stability (`>= 99.5%` crash-free)
+- `app-analytics` — Full mobile analytics stack; Crashlytics is one piece
 - `retention-optimization` — Crashes on Day 1 destroy retention metrics
 - `app-store-featured` — Crash rate > 2% disqualifies editorial featuring

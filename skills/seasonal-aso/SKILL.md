@@ -39,12 +39,10 @@ You help the user identify and act on seasonal keyword opportunities and listing
 
 ### Step 2 — Research Seasonal Keywords
 
-Use Appeeky to find volume on seasonal terms:
+Validate seasonal search surges using Google Trends, Apple Search Ads Search Popularity, and local keyword history (`wilder-store-aso`):
 
 ```bash
-GET /v1/keywords/metrics?keywords=christmas+planner,holiday+tracker
-GET /v1/keywords/suggestions?term=christmas&country=us
-GET /v1/keywords/trending?country=us&days=7
+python3 ~/.agents/skills/wilder-store-aso/scripts/asoworld_keyword_intel.py history --app-id <app_id> --region US --words "christmas planner,holiday tracker"
 ```
 
 **Filter by:**
@@ -128,7 +126,7 @@ Timeline:
 ## Trending Moments (Non-Calendar)
 
 For viral/trending moments (news events, viral content, app store trends):
-1. Use `GET /v1/keywords/trending?country=us&days=3` to spot emerging terms
+1. Spot emerging terms via Google Trends (past 7 days), App Store search autocomplete, and Apple RSS chart movers (`ios_market_probe.py --rss`)
 2. Act within 24–48 hours (trending windows are short)
 3. Only update promotional text (instant, no review)
 4. Revert after the trend fades (typically 3–7 days)

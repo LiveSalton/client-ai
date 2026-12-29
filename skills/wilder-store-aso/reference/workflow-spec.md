@@ -117,7 +117,7 @@ python3 "$SKILL/scripts/check_listing.py" --metadata-dir docs/fastlane/metadata/
   4. **Mandatory 24-bit RGB PNG / Sharp 4:4:4 JPEG Asset Encoding Gate**: Export and verify base/CSL PNGs as true **24-bit RGB (`mode=RGB`, `bit_depth=8`, `color_type=2`)** (never `quantize()` or 8-bit paletted `mode=P`, `color_type=3`). When compressing bulk multi-locale Google Play store graphics for upload efficiency while preserving crisp text OCR for ASO, convert to non-alpha **sRGB `4:4:4` JPEG (`quality=90`)** rather than `4:2:0` or 8-bit PNG. Never mutate default store listing image directories without explicit approval.
 
 ### Dimension D: Monetization & Compliance Gate
-- **Transparent Billing**: Ensure onboarding and paywall copy 100% matches actual Google Play / App Store billing terms. Check trial availability, actual charges and refunds independently, aligning timezone boundaries across `Play Sales` (UTC), `App Store Sales` (`America/Los_Angeles`), and GA4 property days. An empty voids response cannot confirm billing accuracy.
+- **Transparent Billing**: Ensure `onboarding-optimization` and `paywall-optimization` copy 100% matches actual Google Play / App Store billing terms. Check trial availability, actual charges and refunds independently, aligning timezone boundaries across `Play Sales` (UTC), `App Store Sales` (`America/Los_Angeles`), and GA4 property days. An empty voids response cannot confirm billing accuracy.
 - **PPP Alignment**: Keep emerging markets (`IN`, `BR`, `PK`, `ID`) aligned to local purchasing power (typical Lifetime / Yearly ratio `1.3x ~ 2.0x`).
 
 ### Dimension E: DAU, New Users & Cohort Retention Standard
@@ -127,9 +127,9 @@ python3 "$SKILL/scripts/check_listing.py" --metadata-dir docs/fastlane/metadata/
 ### Dimension F: Mandatory Four-Skill Pre-Submit Audit Gate
 Before any store metadata update (`title`, `short_description`, `full_description`) is presented as ready or pushed to Google Play / App Store, execute all four complementary audits in sequence and resolve findings locally first:
 1. **`aso-agent`**: execute `aso_agent.py check-copy` on all modified locales, check competitor-brand leakage and policy triggers, and explicitly separate verified network channels from unconfigured providers. When invoking `check-copy` per locale, supply a single-locale `variants` payload matching `context.target.language` with `platform="android"`, `store="google_play"`, and an ISO-2 `country` code (mapping regional tags like `es-419 -> MX`).
-2. **`seo-audit`**: scan against `ai-writing-detection.md` (replace AI-tell em-dashes `—` with native punctuation and strip filler words), check multilingual translation quality, and flag single-word over-repetition in non-English locales.
-3. **`app-store-optimization`**: benchmark character utilization (`<=30` / `<=80` / `<=4000`), verify high-volume competitor keyword coverage, and cross-check live review sentiment against listing promises.
-4. **`aso`**: run the 6-dimension scorecard (Title/Short 20%, Description 15%, Visual Assets 25%, Ratings/Reviews 20%, Metadata & Freshness 10%, Conversion Signals 10% including live IAP price-range hygiene).
+2. **`metadata-optimization` + `pstack-unslop`**: eliminate internal word/stem cannibalization across `title` and `subtitle` / `short_description`, strip non-Latin English noise and AI writing tells (replace AI-tell em-dashes `—` with native punctuation and strip filler words), check multilingual translation fluency, and flag single-word over-repetition in non-English locales.
+3. **`app-store-optimization` + `android-aso`**: benchmark character utilization (`<=30` / `<=80` / `<=4000` on Play; `<=30` / `<=30` / `<=100` Unicode chars on iOS), verify high-volume competitor keyword coverage, and cross-check live review sentiment against listing promises.
+4. **`aso` + `aso-audit`**: run the multi-dimension evidence-cited ASO health scorecard (Title/Short, Description, Visual Assets, Ratings/Reviews, Metadata & Freshness, Conversion Signals including live IAP price-range hygiene).
 Always deliver local copy diffs + the consolidated four-skill audit report for user review before invoking any store upload script.
 
 ### App Store Connect (iOS / iPadOS) ASO & Submission Rules

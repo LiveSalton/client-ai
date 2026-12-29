@@ -20,20 +20,20 @@ class TreeAuditTests(unittest.TestCase):
             now_iso = datetime.now(timezone.utc).isoformat()
             lines = [
                 # MUST BE IGNORED (system prompt catalog dumps)
-                {"type": "world_state", "timestamp": now_iso, "payload": {"skills": "skills/ads/SKILL.md skills/pricing/SKILL.md"}},
-                {"type": "response_item", "timestamp": now_iso, "payload": {"type": "message", "role": "developer", "content": "skills/ab-testing/SKILL.md"}},
+                {"type": "world_state", "timestamp": now_iso, "payload": {"skills": "skills/ua-campaign/SKILL.md skills/monetization-strategy/SKILL.md"}},
+                {"type": "response_item", "timestamp": now_iso, "payload": {"type": "message", "role": "developer", "content": "skills/ab-test-store-listing/SKILL.md"}},
                 # MUST BE COUNTED (tool read + user $invocation, deduped per session)
                 {"type": "response_item", "timestamp": now_iso, "payload": {"type": "custom_tool_call", "name": "exec", "input": "cat skills/wilder-market-research/SKILL.md"}},
                 {"type": "response_item", "timestamp": now_iso, "payload": {"type": "function_call", "name": "read", "arguments": "skills/wilder-market-research/scripts/ios_market_probe.py"}},
                 {"type": "response_item", "timestamp": now_iso, "payload": {"type": "message", "role": "user", "content": "use $tdd here"}},
-                {"type": "response_item", "timestamp": now_iso, "payload": {"type": "message", "role": "user", "content": "<skill>\n<name>poteto-help</name>\n| Row | `/bro` `/pricing` |\n</skill>"}},
+                {"type": "response_item", "timestamp": now_iso, "payload": {"type": "message", "role": "user", "content": "<skill>\n<name>poteto-help</name>\n| Row | `/bro` `/monetization-strategy` |\n</skill>"}},
             ]
             (cx / "s1.jsonl").write_text("\n".join(json.dumps(x) for x in lines) + "\n")
             rep = tree_audit.build_report(ag_dir=None, codex_dir=cx, telemetry_file=None)
             by_name = {s["name"]: s for s in rep["skills"]}
-            self.assertEqual(0, by_name["ads"]["codex_sessions"])
-            self.assertEqual(0, by_name["pricing"]["codex_sessions"])
-            self.assertEqual(0, by_name["ab-testing"]["codex_sessions"])
+            self.assertEqual(0, by_name["ua-campaign"]["codex_sessions"])
+            self.assertEqual(0, by_name["monetization-strategy"]["codex_sessions"])
+            self.assertEqual(0, by_name["ab-test-store-listing"]["codex_sessions"])
             self.assertEqual(1, by_name["poteto-help"]["codex_sessions"])
             self.assertEqual(0, by_name["bro"]["codex_sessions"])
             self.assertEqual(1, by_name["wilder-market-research"]["codex_sessions"])
@@ -48,7 +48,7 @@ class TreeAuditTests(unittest.TestCase):
             old = now - timedelta(days=120)
             lines = [
                 {"type": "USER_INPUT", "created_at": now.isoformat(), "content": "<SKILL> /Users/x/skills/reframe/SKILL.md </SKILL>"},
-                {"type": "PLANNER_RESPONSE", "created_at": old.isoformat(), "tool_calls": [{"Path": "/Users/x/skills/seo-audit/SKILL.md"}]},
+                {"type": "PLANNER_RESPONSE", "created_at": old.isoformat(), "tool_calls": [{"Path": "/Users/x/skills/aso-audit/SKILL.md"}]},
                 {"type": "GENERIC", "created_at": now.isoformat(), "content": "skills/tdd/SKILL.md"},
             ]
             log.write_text("\n".join(json.dumps(x) for x in lines) + "\n")
@@ -57,8 +57,8 @@ class TreeAuditTests(unittest.TestCase):
             self.assertEqual(1, by_name["reframe"]["antigravity_sessions"])
             self.assertEqual("active", by_name["reframe"]["status"])
             self.assertFalse(by_name["reframe"]["prune_candidate"])
-            self.assertEqual("dormant", by_name["seo-audit"]["status"])
-            self.assertTrue(by_name["seo-audit"]["prune_candidate"])
+            self.assertEqual("dormant", by_name["aso-audit"]["status"])
+            self.assertTrue(by_name["aso-audit"]["prune_candidate"])
             self.assertEqual(0, by_name["tdd"]["antigravity_sessions"])
 
     def test_pinned_and_agent_bound_never_prune_candidates(self):
@@ -103,7 +103,7 @@ class TreeAuditTests(unittest.TestCase):
             older = (now - timedelta(days=10)).isoformat()
             newest = (now - timedelta(hours=1)).isoformat()
             (cx / "s1.jsonl").write_text(
-                json.dumps({"type": "response_item", "timestamp": older, "payload": {"type": "message", "role": "user", "content": "run $seo-audit"}}) + "\n"
+                json.dumps({"type": "response_item", "timestamp": older, "payload": {"type": "message", "role": "user", "content": "run $aso-audit"}}) + "\n"
                 + json.dumps({"type": "response_item", "timestamp": newest, "payload": {"type": "message", "role": "user", "content": "run $reframe"}}) + "\n"
             )
             rep = tree_audit.build_report(ag_dir=None, codex_dir=cx, telemetry_file=None, lru_capacity=100, now=now)
@@ -112,8 +112,8 @@ class TreeAuditTests(unittest.TestCase):
             self.assertEqual(100, lru["capacity"])
             self.assertEqual(max(0, lru["total"] - 100), lru["evict_count"])
             self.assertEqual(1, by_name["reframe"]["lru_rank"])
-            self.assertEqual(2, by_name["seo-audit"]["lru_rank"])
-            self.assertEqual(10, by_name["seo-audit"]["lru_idle_days"])
+            self.assertEqual(2, by_name["aso-audit"]["lru_rank"])
+            self.assertEqual(10, by_name["aso-audit"]["lru_idle_days"])
             for s in rep["skills"]:
                 if s["lru_evict"]:
                     self.assertFalse(s["lru_exempt"], f"exempt skill {s['name']} must never be auto-evicted")

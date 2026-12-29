@@ -25,20 +25,19 @@ You set up and run ongoing competitor surveillance — catching metadata changes
 3. Ask: **How often do you want to review?** (weekly recommended)
 4. Ask: **What are you most concerned about?** (keywords, ratings, creative, pricing)
 
-Use Appeeky to identify competitors if unknown:
+Discover competitors via local read-only probes if unknown:
 ```bash
-GET /v1/keywords/ranks?keyword=meditation&country=us&limit=10
-GET /v1/apps/:id/intelligence  # check competitors array
+# iOS SERP + RSS competitors
+python3 ~/.agents/skills/wilder-market-research/scripts/ios_market_probe.py --queries "core keyword:US" --top 10 --json
+# Google Play SERP + daily download velocity competitors
+python3 ~/.agents/skills/wilder-store-aso/scripts/category_demand_probe.py --queries "core keyword:US:en_US" --top 10 --json
 ```
 
 ## What to Track
 
 ### Metadata Changes
 
-Check weekly using Appeeky:
-```bash
-GET /v1/apps/:id  # title, subtitle, description
-```
+Check weekly by saving dated JSON snapshots from `ios_market_probe.py` (iTunes Lookup API) and `category_demand_probe.py` (Google Play):
 
 Watch for:
 - **Title changes** — new keyword being targeted, repositioning
@@ -49,8 +48,8 @@ Watch for:
 ### Keyword Ranking Changes
 
 ```bash
-GET /v1/apps/:id/keywords  # their ranking keywords
-GET /v1/keywords/ranks?keyword=[shared keyword]  # who's ranking where
+python3 ~/.agents/skills/wilder-store-aso/scripts/asoworld_keyword_intel.py recommend --app-id <pkg_or_id> --region US
+python3 ~/.agents/skills/wilder-store-aso/scripts/asoworld_keyword_intel.py rank --app-id <pkg_or_id> --region US --words "kw1,kw2"
 ```
 
 Watch for:
@@ -60,10 +59,7 @@ Watch for:
 
 ### Ratings and Reviews
 
-```bash
-GET /v1/apps/:id/reviews?sort=recent&limit=20
-GET /v1/apps/:id  # current rating
-```
+Inspect recent review themes and rating velocity via `ios_market_probe.py` (iOS rating counts / iTunes RSS customer reviews) and `category_demand_probe.py` / Play SERP snapshots:
 
 Watch for:
 - Rating drop (they shipped a bad update — opportunity to highlight your stability)
@@ -73,8 +69,7 @@ Watch for:
 ### Chart Positions
 
 ```bash
-GET /v1/market/movers?genre=[genre_id]&country=us
-GET /v1/categories/:id/top?country=us&limit=25
+python3 ~/.agents/skills/wilder-market-research/scripts/ios_market_probe.py --rss "US:top-free:50,US:top-paid:50" --json
 ```
 
 Watch for:
@@ -135,35 +130,27 @@ Run a full `competitor-analysis` when:
 
 ### Manual (recommended for small teams)
 
-Set a calendar reminder. Run the Appeeky API calls above. Fill the template.
+Set a calendar reminder, run the local probe scripts above into `temp/competitor-tracking/<YYYY-MM-DD>/`, and fill the weekly delta template.
 
-### Semi-automated
+### Semi-automated (Zero-Cost Public Store Snapshots)
 
-Build a script that calls Appeeky weekly and diffs results:
+Store weekly iTunes Lookup / Play probe snapshots and diff against the previous week:
 
 ```bash
 #!/bin/bash
-APPS=("6759740679" "987654321" "111222333")
-KEY="apk_your_key"
-
-for APP_ID in "${APPS[@]}"; do
-  echo "=== $APP_ID ==="
-  curl -s "https://api.appeeky.com/v1/apps/$APP_ID" \
-    -H "X-API-Key: $KEY" | jq '.data | {title, subtitle, rating, reviewCount}'
+DATE=$(date +%F)
+OUT="temp/competitor-tracking/$DATE"
+mkdir -p "$OUT"
+for APP_ID in 6504548974 6753807741; do
+  curl -sL "https://itunes.apple.com/lookup?id=$APP_ID&country=us" \
+    | jq '.results[0] | {trackId, trackName, version, currentVersionReleaseDate, averageUserRating, userRatingCount}' \
+    >> "$OUT/ios_watchlist.jsonl"
 done
 ```
 
-Store results weekly and diff with the previous week's output.
+### Agent-Driven Weekly Diff
 
-### Appeeky MCP (in Claude/Cursor)
-
-Ask your agent each Monday:
-```
-"Run a competitor check on apps [ID1], [ID2], [ID3] and 
-compare their metadata and top keywords to last week."
-```
-
-The agent will use `get_app`, `get_app_keywords`, `get_app_reviews` to produce the report.
+Ask the agent each Monday to run `ios_market_probe.py` and `category_demand_probe.py` against your watchlist IDs, diff against last week's JSON snapshot in `temp/competitor-tracking/`, and output the report template above.
 
 ## Competitive Response Playbook
 

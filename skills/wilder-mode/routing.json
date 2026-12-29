@@ -274,11 +274,9 @@
         "skills": [
           "before-you-build",
           "competitor-analysis",
-          "competitor-profiling",
           "competitor-tracking",
           "market-movers",
           "market-pulse",
-          "reverse-engineer-marketing",
           "wilder-market-research"
         ]
       },
@@ -313,7 +311,6 @@
           "asc-metrics",
           "aso",
           "aso-audit",
-          "aso-router",
           "category-positioning",
           "custom-product-pages",
           "google-play-aso-stack",
@@ -351,19 +348,11 @@
           "退款"
         ],
         "skills": [
-          "ab-testing",
-          "analytics",
           "app-analytics",
-          "attribution",
           "attribution-setup",
-          "churn-prevention",
           "monetization-strategy",
-          "onboarding",
           "onboarding-optimization",
           "paywall-optimization",
-          "paywalls",
-          "popups",
-          "pricing",
           "retention-optimization",
           "subscription-lifecycle",
           "wilder-iap"
@@ -390,18 +379,12 @@
           "writing-*"
         ],
         "skills": [
-          "ads",
-          "ai-seo",
           "app-marketing-context",
           "apple-search-ads",
           "creator-ugc-marketing",
           "image",
-          "marketing-council",
-          "marketing-plan",
           "press-and-pr",
-          "product-marketing",
           "referral-program",
-          "seo-audit",
           "technical-writing",
           "ua-campaign",
           "web-to-app-funnel"
@@ -452,7 +435,8 @@
     ],
     "竞品": [
       "competitor",
-      "competitor-profiling",
+      "competitor-analysis",
+      "competitor-tracking",
       "market-research"
     ],
     "内购": [
@@ -500,15 +484,73 @@
       "rollout"
     ],
     "买量": [
-      "ads",
+      "ua-campaign",
+      "apple-search-ads",
       "google ads",
       "banner",
       "ua"
     ],
     "投放": [
-      "ads",
+      "ua-campaign",
+      "apple-search-ads",
       "google ads",
-      "ad-creative"
+      "creator-ugc-marketing"
+    ],
+    "归因": [
+      "attribution-setup",
+      "skadnetwork",
+      "appsflyer",
+      "adjust"
+    ],
+    "闪退": [
+      "crash-analytics",
+      "wilder-android-perf",
+      "crash",
+      "anr",
+      "vitals"
+    ],
+    "崩溃": [
+      "crash-analytics",
+      "wilder-android-perf",
+      "crash",
+      "vitals"
+    ],
+    "掉分": [
+      "crash-analytics",
+      "wilder-store-aso",
+      "rating-prompt-strategy",
+      "review-management"
+    ],
+    "评分下降": [
+      "crash-analytics",
+      "wilder-store-aso",
+      "rating-prompt-strategy",
+      "review-management"
+    ],
+    "被拒": [
+      "app-rejection-recovery",
+      "app-store-compliance",
+      "rejection"
+    ],
+    "拒审": [
+      "app-rejection-recovery",
+      "app-store-compliance",
+      "rejection"
+    ],
+    "首发": [
+      "app-launch",
+      "project-release",
+      "app-store-compliance"
+    ],
+    "付费墙": [
+      "wilder-iap",
+      "paywall-optimization",
+      "paywall"
+    ],
+    "订阅流失": [
+      "subscription-lifecycle",
+      "retention-optimization",
+      "churn"
     ]
   },
   "conflicts": [
@@ -518,6 +560,7 @@
         "wilder-market-research",
         "wilder-store-aso",
         "aso",
+        "aso-audit",
         "app-store-optimization",
         "google-play-aso-stack"
       ],
@@ -537,6 +580,7 @@
           "prefer": "wilder-market-research",
           "suppress": [
             "aso",
+            "aso-audit",
             "app-store-optimization"
           ]
         },
@@ -566,7 +610,65 @@
           "prefer": "wilder-store-aso"
         }
       ],
-      "note": "Pre-build dual-store sizing -> wilder-market-research; daily ops/GA4/reviews/multi-app retro -> wilder-store-aso."
+      "note": "Pre-build dual-store sizing -> wilder-market-research; daily ops/GA4/reviews/multi-app retro -> wilder-store-aso; single-listing audit -> aso-audit."
+    },
+    {
+      "id": "iap-vs-tactical",
+      "skills": [
+        "wilder-iap",
+        "monetization-strategy",
+        "paywall-optimization",
+        "subscription-lifecycle"
+      ],
+      "rules": [
+        {
+          "when_any": [
+            "storekit",
+            "billing",
+            "192",
+            "地区调价",
+            "内购接入",
+            "退款查询",
+            "幂等",
+            "报价契约"
+          ],
+          "prefer": "wilder-iap"
+        }
+      ],
+      "note": "Engineering billing, global region pricing & Apple refund lookup -> wilder-iap; pure strategy/paywall CRO/churn -> tactical L2 companions."
+    },
+    {
+      "id": "crash-rating-loop",
+      "skills": [
+        "wilder-android-perf",
+        "crash-analytics",
+        "wilder-store-aso",
+        "rating-prompt-strategy"
+      ],
+      "rules": [
+        {
+          "when_any": [
+            "掉分",
+            "评分下降",
+            "1星",
+            "闪退差评",
+            "crash rate"
+          ],
+          "prefer": "crash-analytics",
+          "allow_co_select": true
+        },
+        {
+          "when_any": [
+            "vitals",
+            "anr",
+            "hprof",
+            "gfxinfo"
+          ],
+          "prefer": "wilder-android-perf",
+          "allow_co_select": true
+        }
+      ],
+      "note": "Correlate crash/ANR spikes with version 1-star reviews across crash-analytics, wilder-android-perf, and wilder-store-aso."
     },
     {
       "id": "tdd-dup",
@@ -650,7 +752,8 @@
         "wilder-market-research",
         "wilder-store-aso",
         "before-you-build",
-        "competitor-profiling",
+        "app-marketing-context",
+        "competitor-analysis",
         "page-route-book",
         "reverse-doc-skill",
         "app-store-optimization",

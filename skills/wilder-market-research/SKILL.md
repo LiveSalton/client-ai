@@ -68,11 +68,13 @@ python3 ~/.agents/skills/wilder-store-aso/scripts/asoworld_keyword_intel.py rank
 - 结合 Google Play 新包日均阈值（`< 1–5/天` 假蓝海、`10–25/天` 浅天花板、`30–500+/天` 高天花板可切入）与 iOS 商业化/留存信号，给出双端分平台判型。
 - 输出 **核心风险假设**、**先切哪一端（Android 优先 / iOS 优先 / 双端 / 放弃）**、**2–4 周最小 MVP 验证动作与止损标准**。
 
-## 跨技能协作路由
+## 跨技能协作路由（L1 主干 → L2 专精战术卡）
 
 - **Google Play 实测脚本与异常过滤规则**：复用 `../wilder-store-aso/scripts/category_demand_probe.py` 与 `../wilder-store-aso/reference/category-demand-sizing.md`。
-- **深度单品竞品建档（网站/定价/SEO）**：联动 `../competitor-profiling/SKILL.md`。
-- **完整商业计划市场测算细则**：遵循 `../marketing-plan/references/market-sizing.md` 的三角验证与置信度规则。
+- **App 定位与基础上下文建档（`app-marketing-context.md`）**：联动 `../app-marketing-context/SKILL.md`。
+- **商店主/副类目选择与冲榜日均门槛**：联动 `../category-positioning/SKILL.md`。
+- **竞品元数据/关键词缺口深拆与周度异动监控**：单次深拆走 `../competitor-analysis/SKILL.md`，周期追踪走 `../competitor-tracking/SKILL.md`。
+- **榜单升降异动与日常市场脉搏简报**：联动 `../market-movers/SKILL.md` 与 `../market-pulse/SKILL.md`。
 - **立项前风险预演（Pre-mortem）**：联动 `../before-you-build/SKILL.md`。
 - **上线后日常查数与 ASO 执行**：转交 `../wilder-store-aso/SKILL.md`。
 

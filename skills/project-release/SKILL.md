@@ -405,3 +405,10 @@ rg -n "Fastfile|Matchfile|TestFlight|firebase_app_distribution|deliver|supply|bu
 ```
 
 摘要优先保持简洁；如果项目配置指定报告模板、制品路径或更严格的 CLI 输出限制，按项目配置执行。
+
+### 8. 跨技能协同索引
+
+- **提审前双端政策与隐私合规静态扫描**：`../app-store-compliance/SKILL.md` / `../app-store-review-compliance/SKILL.md`
+- **新包首发或大版本上线节奏清单（Pre-launch → Launch Day → Post-launch）**：`../app-launch/SKILL.md`
+- **审核被拒（Guideline 4.3 / 5.1.1 / 2.1 / Play 政策）申诉与修复恢复**：`../app-rejection-recovery/SKILL.md`
+- **分阶段灰度放量崩溃率监控与熔断红线**：`../crash-analytics/SKILL.md` 与 `../wilder-android-perf/SKILL.md`

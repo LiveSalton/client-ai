@@ -86,11 +86,11 @@ Google Play indexes descriptions per language. Each locale is a fresh keyword op
 
 ## Keyword Research for Play Store
 
-Use Appeeky keyword tools, then adapt for Play:
+Use local multi-channel Play keyword research tools (`wilder-store-aso`):
 
 ```bash
-GET /v1/keywords/metrics?keywords=meditation,mindfulness,sleep sounds&country=us
-GET /v1/keywords/suggestions?term=meditation&country=us
+python3 ~/.agents/skills/wilder-store-aso/scripts/asoworld_keyword_intel.py recommend --app-id <package_name> --region US
+python3 ~/.agents/skills/wilder-store-aso/scripts/aso_agent.py research --query "meditation" --country US
 ```
 
 **Play-specific considerations:**

@@ -13,7 +13,7 @@ metadata:
 
 ## 商店图标任务
 
-仅制作或更新商店图标时，目标按商店、应用条目和产品变体确定，按[商店图标制作](references/theme-and-icons.md#商店图标制作)完成预览、确认、导出与校验。在项目现有设计回执或资源清单记录证据。下文三端实施门禁适用于同时涉及客户端改动的部分。
+仅制作或更新商店图标时，目标按商店、应用条目和产品变体确定，按[商店图标制作](references/theme-and-icons.md#商店图标制作)完成预览、确认、导出与校验（图标视觉辨识度评分与单变量 TTR 实验设计可联动 `../app-icon-optimization/SKILL.md`）。在项目现有设计回执或资源清单记录证据。下文三端实施门禁适用于同时涉及客户端改动的部分。
 
 ## 先读事实
 
@@ -71,7 +71,7 @@ python3 <skill>/scripts/feature_flow.py check --root <project> --manifest <recei
 - **Flutter 液态玻璃组件移植与高刷真机验收**（USB Camera 同款 Apple 风格胶囊、分段滑动到位扫光、套餐 `borderBeam` 流光、浮动弹层 `showAppBottomSheetSurface`）：先检索工程现有 `LiquidGlassActionCapsule` / `LiquidGlassSelectionContainer`，首次接入按需取用随包无第三方依赖源码（[liquid_glass_selection_pill.dart](assets/flutter/liquid_glass_selection_pill.dart)、[app_bottom_sheet.dart](assets/flutter/app_bottom_sheet.dart)、[app_popup_size.dart](assets/flutter/app_popup_size.dart)、[app_pip_popup_observer.dart](assets/flutter/app_pip_popup_observer.dart)），排查提前闪光/双层白边/掉帧见 [Flutter 液态玻璃实现手册](references/flutter-liquid-glass-implementation.md)，60/90/120 Hz 呈现帧采样（`scripts/capture_present.py`、`scripts/frame_report.py`）见 [Flutter 液态玻璃性能验收](references/flutter-liquid-glass-performance.md)。
 - 模板：[功能回执](assets/feature-flow.template.json)、[设计契约](assets/design-contract.template.json)。空模板不能通过门禁。
 
-按需配合真实可用的 `design-system-patterns`、`impeccable`/`ui-ux-pro-max`、平台实现与设计 QA 技能；不强制安装依赖或复制原生插件。
+按需配合真实可用的 `design-system-patterns`、`impeccable`/`ui-ux-pro-max`、平台实现与设计 QA 技能，以及移动端专精技能（首日激活与系统权限时机 `../onboarding-optimization/SKILL.md`、内购闭环与付费墙转化 `../wilder-iap/SKILL.md` + `../paywall-optimization/SKILL.md`、iOS 免安装即时体验 `../app-clips/SKILL.md`、提审前合规扫描 `../app-store-compliance/SKILL.md`）；不强制安装依赖或复制原生插件。
 
 ## Agent职责与真实性
 

@@ -1,54 +1,36 @@
 ---
 name: asc-metrics
-description: When the user wants to analyze their own app's actual performance data from App Store Connect — real downloads, revenue, IAP, subscriptions, trials, or country breakdowns synced via Appeeky Connect. Use when the user asks about "my downloads", "my revenue", "how is my app performing", "ASC data", "sales and trends", "my subscription numbers", "App Store Connect metrics", or wants to compare periods or top markets. For third-party app estimates, see app-analytics. For subscription analytics depth, see monetization-strategy.
+description: When the user wants to analyze their own app's actual performance data from App Store Connect — real downloads, revenue, IAP, subscriptions, trials, refunds, or country breakdowns from official App Store Connect reports and local read-only scripts. Use when the user asks about "my downloads", "my revenue", "how is my app performing", "ASC data", "sales and trends", "my subscription numbers", "App Store Connect metrics", or wants to compare periods or top markets. For tracking setup, see app-analytics. For subscription analytics depth, see monetization-strategy.
 metadata:
   version: 1.0.0
 ---
 
 # ASC Metrics
 
-You analyze the user's **official App Store Connect data** synced into Appeeky — exact downloads, revenue, IAP, subscriptions, and trials. This is first-party data, not estimates.
+You analyze the user's **official App Store Connect first-party data** — exact downloads, proceeds/revenue, IAP, subscriptions, trials, and refunds — using local read-only scripts or exported ASC CSV/TSV reports (not third-party estimates).
 
-## Prerequisites
+## Data Sources & Local Scripts
 
-- Appeeky account with ASC connected (Settings → Integrations → App Store Connect)
-- Indie plan or higher (2 credits per request)
-- Data syncs nightly; up to 90 days of history available
+Use the project's configured official credentials or exported App Store Connect reports (never require any paid third-party SaaS login):
 
-If ASC is not connected, prompt the user to connect it at [appeeky.com/settings](https://appeeky.com) and return.
+1. **Daily Sales, IAP & Refund Summary (App Store Connect `SALES/SUMMARY`)**:
+   ```bash
+   python3 ~/.agents/skills/wilder-iap/scripts/query_apple_orders.py --mode sales --days 30
+   ```
+   *(Note: official ASC `SALES/SUMMARY` daily reports typically have a 1–2 day reporting lag; `Units < 0` rows represent refunds.)*
+2. **iOS GA4 Retention, Funnel & Stream Metrics**:
+   ```bash
+   ~/.agents/skills/wilder-store-aso/scripts/run.sh --mode funnel --platform ios --days 30
+   ```
+3. **App Store Connect Exports (App Analytics / Sales and Trends CSV)**:
+   - If API keys (`ISSUER_ID`, `KEY_ID`, `.p8`) are not configured locally, read the user-provided CSV/TSV exported from **App Store Connect → App Analytics** or **Sales and Trends** (`Units`, `Proceeds`, `Active Subscriptions`, `Trials`, `Territories`).
 
 ## Initial Assessment
 
-1. Check for `app-marketing-context.md` — read it for app context
-2. Ask: **What do you want to analyze?** (downloads, revenue, subscriptions, country breakdown, trend comparison)
-3. Ask: **Which time period?** (default: last 30 days)
-4. Ask: **Specific app or all apps?**
-
-## Fetching Data
-
-### Step 1 — List available apps
-
-```bash
-GET /v1/connect/metrics/apps
-```
-
-Match the user's app to an `app_apple_id` if not already known.
-
-### Step 2 — Get overview (portfolio)
-
-```bash
-GET /v1/connect/metrics?from=YYYY-MM-DD&to=YYYY-MM-DD
-```
-
-### Step 3 — Get app detail (single app)
-
-```bash
-GET /v1/connect/metrics/apps/:appId?from=YYYY-MM-DD&to=YYYY-MM-DD
-```
-
-Response includes: `daily[]`, `countries[]`, `totals`.
-
-See full API reference: [appeeky-connect.md](https://github.com/appeeky/aso-skills/blob/main/tools/integrations/appeeky-connect.md)
+1. Check for `app-marketing-context.md` (or `docs/aso/store-analytics.json`) — read it for app context
+2. Confirm: **What do you want to analyze?** (downloads, revenue/refunds, subscriptions, country breakdown, trend comparison)
+3. Confirm: **Which time period?** (default: last 30 complete days, accounting for ASC 1–2 day lag)
+4. Confirm: **Specific app or portfolio?**
 
 ## Analysis Frameworks
 

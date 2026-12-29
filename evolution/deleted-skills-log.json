@@ -1836,6 +1836,168 @@
         }
       ],
       "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout 9cb699f -- skills/funup-image-request-sizing"
+    },
+    {
+      "id": "del-20261229-120220",
+      "deleted_at": "2026-12-29 12:02 UTC",
+      "git_backup_commit": "4224f09",
+      "count": 17,
+      "skills": [
+        {
+          "name": "analytics",
+          "domain": "growth/monetization-retention",
+          "summary_zh": "设计与审计埋点方案（GA4、GTM、Mixpanel、PostHog、UTM），核对指标计算口径。",
+          "recommendation": "keep",
+          "reason": "近期活跃（13 会话，最近 2026-12-26）",
+          "sessions": 13,
+          "last_used": "2026-12-26"
+        },
+        {
+          "name": "attribution",
+          "domain": "growth/monetization-retention",
+          "summary_zh": "分析哪个营销渠道真正带来营收、哪些数据可信以及跨渠道归因口径。",
+          "recommendation": "keep",
+          "reason": "近期活跃（1 会话，最近 2026-12-26）",
+          "sessions": 1,
+          "last_used": "2026-12-26"
+        },
+        {
+          "name": "ads",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "规划、投放和诊断付费广告（渠道预算分配、CPA 上涨排查、止损或保留活动）。",
+          "recommendation": "keep",
+          "reason": "近期活跃（1 会话，最近 2026-12-26）",
+          "sessions": 1,
+          "last_used": "2026-12-26"
+        },
+        {
+          "name": "pricing",
+          "domain": "growth/monetization-retention",
+          "summary_zh": "制定定价与套餐分层（价值指标、涨价策略与老用户迁移）。",
+          "recommendation": "keep",
+          "reason": "近期活跃（6 会话，最近 2026-12-29）",
+          "sessions": 6,
+          "last_used": "2026-12-29"
+        },
+        {
+          "name": "paywalls",
+          "domain": "growth/monetization-retention",
+          "summary_zh": "设计付费墙与升级时机，提升免费转付费转化率。",
+          "recommendation": "keep",
+          "reason": "近期活跃（3 会话，最近 2026-12-29）",
+          "sessions": 3,
+          "last_used": "2026-12-29"
+        },
+        {
+          "name": "onboarding",
+          "domain": "growth/monetization-retention",
+          "summary_zh": "提升新用户首屏引导与激活率，设计直达核心价值的首会话体验。",
+          "recommendation": "keep",
+          "reason": "近期活跃（2 会话，最近 2026-12-27）",
+          "sessions": 2,
+          "last_used": "2026-12-27"
+        },
+        {
+          "name": "churn-prevention",
+          "domain": "growth/monetization-retention",
+          "summary_zh": "降低订阅流失，设计取消流程、挽留弹窗、离开调研与扣款失败挽回。",
+          "recommendation": "keep",
+          "reason": "近期活跃（1 会话，最近 2026-12-22）",
+          "sessions": 1,
+          "last_used": "2026-12-22"
+        },
+        {
+          "name": "product-marketing",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "创建或维护项目产品营销定位文档（.agents/product-marketing.md）。",
+          "recommendation": "keep",
+          "reason": "近期活跃（14 会话，最近 2026-12-25）",
+          "sessions": 14,
+          "last_used": "2026-12-25"
+        },
+        {
+          "name": "competitor-profiling",
+          "domain": "growth/market-intelligence",
+          "summary_zh": "对竞品做带日期的深度建档（定位、定价、功能、评论、SEO），区分事实与推断。",
+          "recommendation": "keep",
+          "reason": "近期活跃（2 会话，最近 2026-12-26）",
+          "sessions": 2,
+          "last_used": "2026-12-26"
+        },
+        {
+          "name": "reverse-engineer-marketing",
+          "domain": "growth/market-intelligence",
+          "summary_zh": "按时间线拆解竞品的增长动作与流量拐点，提炼可借鉴打法。",
+          "recommendation": "keep",
+          "reason": "近期活跃（1 会话，最近 2026-12-17）",
+          "sessions": 1,
+          "last_used": "2026-12-17"
+        },
+        {
+          "name": "popups",
+          "domain": "growth/monetization-retention",
+          "summary_zh": "设计和评估弹窗、浮层、底部条与退出挽留条，避免过度打扰用户。",
+          "recommendation": "keep",
+          "reason": "近期活跃（1 会话，最近 2026-12-28）",
+          "sessions": 1,
+          "last_used": "2026-12-28"
+        },
+        {
+          "name": "ab-testing",
+          "domain": "growth/monetization-retention",
+          "summary_zh": "规划、执行和解读 A/B 实验，判断样本量、显著性、是否可提前停止以及哪个版本胜出。",
+          "recommendation": "keep",
+          "reason": "近期活跃（4 会话，最近 2026-12-27）",
+          "sessions": 4,
+          "last_used": "2026-12-27"
+        },
+        {
+          "name": "seo-audit",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "审计和诊断站点 SEO（收录、流量下滑、canonical、hreflang、重定向）。",
+          "recommendation": "keep",
+          "reason": "近期活跃（3 会话，最近 2026-12-10）",
+          "sessions": 3,
+          "last_used": "2026-12-10"
+        },
+        {
+          "name": "ai-seo",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "优化内容在 ChatGPT、Perplexity 等 AI 回答中的引用与推荐可见度（GEO/AEO）。",
+          "recommendation": "keep",
+          "reason": "近期活跃（2 会话，最近 2026-12-25）",
+          "sessions": 2,
+          "last_used": "2026-12-25"
+        },
+        {
+          "name": "marketing-plan",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "制定完整的市场与 GTM 推广计划（含多方法市场规模测算三角校验）。",
+          "recommendation": "keep",
+          "reason": "近期活跃（3 会话，最近 2026-12-17）",
+          "sessions": 3,
+          "last_used": "2026-12-17"
+        },
+        {
+          "name": "marketing-council",
+          "domain": "growth/acquisition-seo-content",
+          "summary_zh": "模拟多位营销大师视角，对营销决策做多维度圆桌点评。",
+          "recommendation": "keep",
+          "reason": "近期活跃（1 会话，最近 2026-12-17）",
+          "sessions": 1,
+          "last_used": "2026-12-17"
+        },
+        {
+          "name": "aso-router",
+          "domain": "growth/aso-store-release",
+          "summary_zh": "Appeeky ASO 技能集路由导航，按问题类型指引对应 ASO/增长子技能。",
+          "recommendation": "keep",
+          "reason": "近期活跃（1 会话，最近 2026-12-29）",
+          "sessions": 1,
+          "last_used": "2026-12-29"
+        }
+      ],
+      "restore_cmd": "git -C \"/Users/salton/codeGit/client-ai\" checkout 4224f09 -- skills/analytics skills/attribution skills/ads skills/pricing skills/paywalls skills/onboarding skills/churn-prevention skills/product-marketing skills/competitor-profiling skills/reverse-engineer-marketing skills/popups skills/ab-testing skills/seo-audit skills/ai-seo skills/marketing-plan skills/marketing-council skills/aso-router"
     }
   ]
 }

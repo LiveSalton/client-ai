@@ -11,11 +11,11 @@ description: Use when exporting Google Play Android Vitals ANR/Crash stack trace
 
 | 症状 / 线索 | 优先主线 | 叠加核查 |
 | --- | --- | --- |
-| 需拉取线上 Google Play Android Vitals ANR / Crash 堆栈、受影响版本与每日异常率趋势 | **流程 0（线上 Vitals 导出分流）** | 拿到 Top 堆栈或 OOM/主线程卡死热点后，转入流程 A 或流程 B 真机复现闭环 |
+| 需拉取线上 Google Play Android Vitals ANR / Crash 堆栈、受影响版本、每日异常率趋势，或排查**发版后商店评分骤降 / 1星闪退卡死差评激增** | **流程 0（线上 Vitals × 商店评分联动分流）** | 交叉核对异常版本号与 1–2★ 差评高频场景，触发灰度熔断评估，拿到 Top 堆栈后转入流程 A / B 真机复现闭环 |
 | APM 掉帧评分高、平均 FPS 低、进页首屏卡死或列表滑动掉帧 | **流程 A（FPS / 掉帧实证流）** | 进退 2~5 轮跑 `dumpsys meminfo` / `am dumpheap -g` 排除泄漏叠加 GC 抖动 |
 | `OutOfMemoryError`（`<1% free after GC`）、`InflateException OOM`、`Views`/`Java Heap` 持续上涨 | **流程 B（内存泄漏 / OOM 实证流）** | 若伴随掉帧，泄漏归零后再按流程 A 测帧率 |
 
-> **流程 0（线上 Play Vitals 导出）**：按 [Android Vitals 导出手册](references/android-vitals-export.md) 运行 `python3 <this-skill>/scripts/export_play_vitals.py --package <pkg> --credentials <sa.json>` 拉取线上 ANR / Crash / Non-fatal 聚类、堆栈与日趋势。
+> **流程 0（线上 Play Vitals × 商店评分联动导出）**：按 [Android Vitals 导出手册](references/android-vitals-export.md) 运行 `python3 <this-skill>/scripts/export_play_vitals.py --package <pkg> --credentials <sa.json>` 拉取线上 ANR / Crash / Non-fatal 聚类、受影响版本号、堆栈与日趋势，并按文末「线上崩溃/ANR × 商店评分与 1 星差评联动闭环」与商店版本差评交叉归因。
 
 1. **先证据后改码**：未经真机 `gfxinfo + atrace`（以及必要时的 ART `--streaming` 方法级 Trace）不猜卡顿瓶颈、不急着给外围补丁方案；未经强制 GC 后 HPROF 实锤 GC Root 不下泄漏结论。
 2. **区分“案发现场”与“真凶”**：短停留列表页单帧首屏卡死 >100 ms 即可拉垮整页 APM 评分；4~8 KB 小对象 OOM 崩溃栈只是受害者，不能直接认定该类是真凶。
@@ -151,3 +151,19 @@ python3 <this-skill>/scripts/analyze_hprof.py --hprof "$OUT_DIR/mem_diag.hprof" 
 1. **ELI5 讲清漏点**：说清“做什么操作 → 谁被谁拴住 → 每次多留多少对象 → 如何推爆堆”。
 2. **最小修复**：仅聚焦已实锤 GC Root 断链（解绑 adapter、移除本实例 Fragment、清回调、删冗余强引用、拦截迟到异步回调）。
 3. **复抓 HPROF 闭环**：同设备同轮次重跑 Step B1~B4，确认目标离屏死树与泄漏 Activity 归零、GC 后 `Views` 与 `Java Heap` 回归基线。
+
+---
+
+## 线上崩溃/ANR × 商店评分与 1 星差评联动闭环
+
+线上稳定性指标直接决定 Google Play / App Store 搜索权重、编辑推荐资格与商店评分。涉及线上版本异常或评分异动时，必须协同 `../crash-analytics/SKILL.md`、`../wilder-store-aso/SKILL.md`、`../review-management/SKILL.md` 与 `../rating-prompt-strategy/SKILL.md` 走完四步闭环：
+
+1. **版本级双源交叉归因（Vitals / Crashlytics ↔ 1–2★ 差评）**：
+   - 运行 `scripts/export_play_vitals.py` 核对各 `versionCode` 的 User-perceived Crash Rate（Google Play Bad Behavior 惩罚红线 **`1.09%`**，单设备阈值 `8%`）与 User-perceived ANR Rate（惩罚红线 **`0.47%`**，单设备阈值 `8%`）；双端目标均为 `crash-free sessions > 99.5%`、`crash-free users > 99.0%`。
+   - 同步运行 `../wilder-store-aso/scripts/reviews_sync.py --export-raw`（或 `play_reviews.py`）按**同一受影响版本号与发版窗口**筛选 `1–2★` 差评（匹配闪退、卡死、黑屏、打不开、支付完崩溃等描述），用「受影响独立用户数 × 核心路径权重（启动/付费墙/主功能） × 关联 1★ 差评数」排定 `P0 / P1` 修复序。
+2. **分阶段灰度熔断门禁（Staged Rollout Halt Gate）**：
+   - 新版本灰度放量期间，若 24h 内崩溃/ANR 率较上一稳定版恶化 **`> 0.2%`**、逼近 Play Bad Behavior 红线或连续冒出同源 1★ 闪退差评，立即建议暂停灰度扩量（Pause Rollout），严禁带病全量。
+3. **真机实证修复 → 定点差评回复挽回**：
+   - 按流程 A / B 在真机完成根因断链与复测闭环并发布热修版 `vX.Y` 后，联动 `../wilder-store-aso/SKILL.md` 与 `../review-management/SKILL.md` 对该版本崩溃关联的 1–2★ 评论逐条草拟本地化回复（明确告知 `"已在 vX.Y 修复该问题，欢迎更新体验"`，Android 严格 `<= 350` 字符，归档 `<project>/docs/comment/comment.txt` 获用户确认后发布），促使用户更新并改评。
+4. **稳定达标后再启动好评回血**：
+   - 热修版上线观察 **48–72 小时**，确认 `crash-free sessions >= 99.5%` 且无新回归差评后，再联动 `../rating-prompt-strategy/SKILL.md` 在核心正向完成节点触发原生好评引导修复均分（**严禁在崩溃率未达标时弹好评框，否则会加速制造 1 星差评**）。

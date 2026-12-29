@@ -17,15 +17,15 @@ python3 ~/.agents/skills/wilder-store-aso/scripts/inventory.py --parent ~/codeGi
 
 ## 2. 确定核心用户与 7 日基线
 
-- 读取项目 `.agents/brands/<target>/product-marketing.md` 或 `.agents/product-marketing.md`（仅在用户要求建档/更新时写回）；对比同地区同意图直接竞品。
+- 读取项目 `app-marketing-context.md`（或兼容历史 `.agents/brands/<target>/product-marketing.md` / `.agents/product-marketing.md`，仅在用户要求建档/更新时通过 `app-marketing-context` 写回）；对比同地区同意图直接竞品。
 - 评估品类用户量或新包增速时运行 `scripts/category_demand_probe.py`（遵循 `reference/category-demand-sizing.md`）。
 - 默认对比最近 7 个完整自然日与前 7 日，明确标注时区、数据滞后与缺测。
 
 ## 3. 锁定单一首要瓶颈
 
 - **曝光不足**：按地区筛选核心词、场景词与长尾词；Google Play 多源挖词运行 `scripts/aso_agent.py`（见 `reference/aso-agent-workflow.md`）与 `scripts/asoworld_keyword_intel.py`；iOS 独立核对对应市场搜索与元数据证据，区分实际排名、第三方估算和待验证词。
-- **访问多但安装少**：核对搜索意图、标题与前 3 张截图能否传达同一核心价值。
-- **安装多但首次成功少**：检查商店承诺与真实首屏体验是否断层，结合 `onboarding` 排查首次使用阻力并注明各环节分母。
+- **访问多但安装少**：核对搜索意图、标题与前 3 张截图能否传达同一核心价值（协同 `screenshot-optimization`、`app-icon-optimization` 与 `ab-test-store-listing`）。
+- **安装多但首次成功少**：检查商店承诺与真实首屏体验是否断层，结合 `onboarding-optimization` 排查首次使用与权限弹窗阻力并注明各环节分母。
 
 ## 4. 本地交付、单变量实验与复盘
 

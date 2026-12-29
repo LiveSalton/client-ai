@@ -21,23 +21,17 @@ Two rules govern the whole audit:
 
 ## Data Collection
 
-If the Appeeky MCP or API is available, call these. Pass `country` on every call, and `platform: "google"` for Android.
+Collect real observed store metadata, rankings, reviews, and competitor gaps using local read-only scripts (no paid third-party MCP required):
 
-| Tool | What it gives you |
+| Source / Local Script | What it gives you |
 |------|-------------------|
-| `get_app` | Title, description, release notes, version and update date, rating and rating count, languages, screenshot URLs |
-| `get_app_keywords` with `include_weak: true` | Tracked keywords with rank, volume, difficulty and 7-day change. Without `include_weak` you only get ranks 1-20 and miss the keywords closest to page one |
-| `get_app_reviews` | The 50 most recent reviews (rating, title, text) |
-| `get_app_screenshots` | Screenshot URLs per device, and the count |
-| `get_app_similar` | Competitors with rating and rating count |
-| `get_keyword_gap` with the top 3 competitor IDs | Keywords competitors rank for and this app does not (iOS, 4 credits) |
-| `aso_full_audit` | Appeeky's automated score and breakdown |
+| `wilder-market-research/scripts/ios_market_probe.py` (iOS) | Live iTunes Lookup/Search metadata (`trackName`, `description`, `releaseNotes`, `version`, `currentVersionReleaseDate`, `averageUserRating`, `userRatingCount`, screenshot URLs) + Apple RSS Top Charts |
+| `wilder-store-aso/scripts/run.sh --mode rank` & `category_demand_probe.py` (Android) | Live Google Play multi-locale SERP ranks, competitor install velocity, title/description metadata, ratings |
+| `wilder-store-aso/scripts/asoworld_keyword_intel.py` & `aso_agent.py` | Tracked keyword ranks, 30-day rank history, Top-10 SERP competitor keyword gaps, and `check-copy` validation |
+| `wilder-store-aso/scripts/reviews_sync.py --export-raw` (or `play_reviews.py`) | Recent dual-store user reviews (rating, version, locale, text) |
+| Local `fastlane/metadata/` (when auditing the user's own repo) | Exact live/staged `subtitle.txt`, `keywords.txt` (100 chars), `short_description.txt`, `full_description.txt`, and screenshots |
 
-Cross-check `get_keyword_gap` against `get_app_keywords`: drop any "gap" the app already ranks for, and if most of the list fails that check, say so and leave the tool's output out.
-
-`aso_full_audit` returns a score from a different, automated model that rewards metadata being present. Report it as a second opinion in one line. Do not use it as your score, and do not copy its sub-scores into your scorecard.
-
-If the tools are not available, ask the user to paste their current metadata.
+Cross-check competitor keyword gaps against the app's existing metadata and tracked rankings: drop any "gap" the app already targets or ranks for. If auditing an external app without local `fastlane/metadata/`, ask the user to paste any private fields (such as iOS `keywords` if not inferable).
 
 ### What the tools do not return
 
@@ -214,7 +208,6 @@ Two sentences: how healthy the listing is and the single biggest opportunity. Th
 
 ```
 Overall ASO Score: [X]/100  (based on [N] of 10 factors, [W]% of the weight)
-Appeeky automated score: [Y]/100
 
 Title:              [X]/10  ████████░░
 Subtitle:           Not assessed (text not available)

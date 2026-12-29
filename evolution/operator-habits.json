@@ -36,6 +36,20 @@
       "rule": "Keep all cataloged skills globally symlinked (--profile all) and allow both manual and AI auto-invocation; do not hide skills behind disable-model-invocation: true.",
       "source": "reflect + operator preference",
       "last_verified": "2026-12-28"
+    },
+    {
+      "id": "h-app-centric-no-paid-mcp-lockin",
+      "scope": "core/orchestration",
+      "rule": "Keep the skill tree centered on mobile App R&D and monetization (L1 wilder-* engines referencing L2 mobile specialist skills); retire generic Web/SaaS marketing overlap and strip proprietary paid third-party MCP/API lock-in from imported skills in favor of local read-only scripts and official store sources.",
+      "source": "reflect + learn + operator decision",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": "h-crash-rating-closed-loop",
+      "scope": "engineering/android",
+      "rule": "Always correlate version-level Crash/ANR spikes with store 1-2 star reviews and rating drops across wilder-android-perf, crash-analytics, and wilder-store-aso; halt staged rollouts on >0.2% crash regressions, reply to affected reviews after shipping the hotfix, and gate rating prompts on >=99.5% crash-free stability.",
+      "source": "reflect + learn + operator decision",
+      "last_verified": "2026-12-29"
     }
   ]
 }

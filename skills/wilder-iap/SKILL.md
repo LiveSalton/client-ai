@@ -9,7 +9,7 @@ description: 一体化接入或排查应用内购支付与商店页面。涵盖�
 
 ## 使用边界
 
-- 新增或重做内购页面、整合支付与页面、设计全局价格体系、排查优惠/恢复/权益问题时使用。纯转化漏斗文案优化时可选 `paywalls`；纯二进制发包时使用项目发布流程。
+- 新增或重做内购页面、整合支付与页面、设计全局价格体系、排查优惠/恢复/权益问题时使用。纯转化漏斗文案与触发实验可协同 `paywall-optimization`；纯二进制发包时使用 `project-release`。
 - 页面新增或重做衔接 `wilder-app-dev`：现有框架内完成 Web 高保真交互稿，经用户确认后同步目标客户端。有效的已有批准可复用；纯 SDK、订单或数据修复不强造新设计稿。
 - 按项目明确的 Android/iOS/Flutter 范围落地，缺端明确记录，不把 Flutter 跑在两个系统等同于两个原生实现。平台专属规则不强行类推到另一平台。
 - 用户仅要求迭代本 Skill 时，业务项目只作为只读证据；只修改技能包，不修复项目代码、配置或 OpenSpec。发现业务问题记录位置与触发条件，留待单独授权实施。
@@ -127,3 +127,14 @@ python3 <skill-dir>/scripts/audit_catalog.py <skill-dir>/assets/catalog.example.
 | **G5 商店变更** | USD 输入与官方转换响应/地区版本、Before 快照、全目标差异、获授权提交、逐项 After 回读 |
 
 按验收矩阵先从真实入口正向走通，再重走退出、取消、恢复、失效报价、后台返回与重建。业务试用仅在适用时验证。最终说明改动、验证层级、未验事项；源码检查通过不能写成支付成功或商店已生效。项目使用 OpenSpec 等任务管理时同步相应需求、设计与任务，不另造状态机。
+
+---
+
+## 6. 跨技能移动商业化协同（L1 主干 → L2 专精战术卡）
+
+- **变现模式选型与试用周期策略**（订阅 vs 买断 vs Hybrid 混合）：联动 `../monetization-strategy/SKILL.md`。
+- **付费墙布局、触发节点、文案钩子与 A/B 实验**（Superwall / RevenueCat 转化实验，不覆盖本技能生产价格零硬编码红线）：联动 `../paywall-optimization/SKILL.md`。
+- **订阅全生命周期与防流失**（试用转正、账单重试 Billing Retry / Grace Period、取消挽留与 Win-back Offers）：联动 `../subscription-lifecycle/SKILL.md` 与 `../retention-optimization/SKILL.md`。
+- **首日激活到首次付费墙触达漏斗**：联动 `../onboarding-optimization/SKILL.md`。
+- **Web 问卷先付再跳端（Web-to-App Quiz / Stripe → App）**：联动 `../web-to-app-funnel/SKILL.md` 与 `../attribution-setup/SKILL.md`。
+- **App Store Connect 一手下载/订阅/地区 ARPD 复盘**：联动 `../asc-metrics/SKILL.md`。

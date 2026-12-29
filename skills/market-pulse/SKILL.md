@@ -18,16 +18,12 @@ You are an expert in App Store market analysis. Your goal is to provide a compre
 
 ## Data Collection
 
-Gather data from multiple sources in parallel:
+Gather market signals in parallel from local read-only probes and public store sources (no paid MCP required):
 
-1. **`get_market_movers`** — Chart gainers, losers, new entries, exits
-2. **`get_market_activity`** — All significant chart movements
-3. **`get_trending_keywords`** — Keywords with rising search volume
-4. **`get_featured_apps`** — What Apple is featuring today
-5. **`get_new_releases`** — Recent launches
-6. **`get_new_number_1`** — Apps that just hit #1
-7. **`get_category_top`** — Current chart standings (for user's category)
-8. **`get_downloads_to_top`** — Download benchmarks for the category
+1. **App Store Top Charts & New Releases (`ios_market_probe.py`)** — Pull Apple RSS `top-free` / `top-paid` snapshots and iTunes Search/Lookup metadata (`releaseDate`, rating velocity, update cadence) via `python3 ~/.agents/skills/wilder-market-research/scripts/ios_market_probe.py`.
+2. **Google Play Category Demand & Download Benchmarks (`category_demand_probe.py`)** — Measure category daily-download thresholds and <24-month breakout newcomers via `python3 ~/.agents/skills/wilder-store-aso/scripts/category_demand_probe.py`.
+3. **Keyword Hotness & 30-Day Rank Trends** — Query `wilder-store-aso/scripts/asoworld_keyword_intel.py` (`recommend` / `rank` / `history`) or `aso_agent.py` alongside Google Trends / Apple Search Ads Search Popularity.
+4. **Editorial Featuring Signals** — Check public regional App Store Today / category editorial collections and Google Play featured shelves via web search when relevant.
 
 ## Market Briefing Framework
 

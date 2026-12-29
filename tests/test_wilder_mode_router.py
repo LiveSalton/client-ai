@@ -53,6 +53,21 @@ class WilderModeRouterTests(unittest.TestCase):
             res["results"][0]["path"],
         )
 
+    def test_no_appeeky_paid_mcp_lockin_in_skills(self):
+        import re
+        banned = re.compile(r"appeeky|aso_full_audit|get_downloads_to_top|get_market_movers|/v1/connect/metrics", re.I)
+        leaks = []
+        for md in sorted((REPO / "skills").glob("*/SKILL.md")):
+            if banned.search(md.read_text(encoding="utf-8")):
+                leaks.append(md.parent.name)
+        self.assertEqual([], leaks, f"Paid Appeeky MCP/API lock-in remained in: {leaks}")
+
+    def test_crash_and_rating_drop_routes_to_closed_loop_skills(self):
+        res = catalog.search_skills(["掉分", "闪退"], limit=5, cwd=Path("/tmp"))
+        names = [r["name"] for r in res["results"]]
+        self.assertIn("crash-analytics", names)
+        self.assertTrue({"wilder-android-perf", "wilder-store-aso"} & set(names), names)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -9,12 +9,17 @@ CONFIGS = ("docs/aso/store-analytics.json", ".store-analytics.json")
 
 
 def context_path(root, target, multiple):
+    names = ("app-marketing-context.md", "product-marketing.md", "product-marketing-context.md")
     if multiple and target and Path(target).name == target and target != "..":
         for parent in (".agents/brands", "brands"):
-            path = root / parent / target / "product-marketing.md"
-            if path.is_file():
-                return str(path.relative_to(root))
-    for name in ("product-marketing.md", "product-marketing-context.md"):
+            for name in names:
+                path = root / parent / target / name
+                if path.is_file():
+                    return str(path.relative_to(root))
+    for name in names:
+        direct = root / name
+        if direct.is_file():
+            return str(direct.relative_to(root))
         for parent in (".agents", ".claude"):
             path = root / parent / name
             if path.is_file():
