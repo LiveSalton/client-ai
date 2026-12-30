@@ -13,6 +13,7 @@ import io
 import json
 import os
 import re
+import time
 import urllib.parse
 import urllib.request
 import warnings
@@ -30,8 +31,9 @@ ASOWORLD_BASE_URL = "https://asoworld.com/openApi"
 SERP_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
-    )
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept-Language": "en-US,en;q=0.9",
 }
 
 
@@ -80,12 +82,20 @@ def _fetch_serp_single(query: str, hl: str, gl: str, timeout: int = 12) -> list[
     if not query:
         return []
     url = f"https://play.google.com/store/search?q={urllib.parse.quote(query)}&c=apps&hl={hl}&gl={gl}"
-    req = urllib.request.Request(url, headers=SERP_HEADERS)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            content = resp.read().decode("utf-8", errors="ignore")
-    except Exception:
-        return []
+    headers = {**SERP_HEADERS, "Accept-Language": f"{hl.replace('_', '-')},en;q=0.8"}
+    content = ""
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout) as resp:
+                content = resp.read().decode("utf-8", errors="ignore")
+            if content:
+                break
+        except Exception as exc:
+            if attempt == 0:
+                time.sleep(0.6)
+            else:
+                print(f"[SERP] {gl}/{hl} '{query}' failed: {type(exc).__name__}: {exc}", flush=True)
+                return []
 
     parts = content.split("/store/apps/details?id=")
     results: list[dict[str, str]] = []

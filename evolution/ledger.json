@@ -1,4 +1,29 @@
 {
   "schema_version": 1,
-  "entries": []
+  "entries": [
+    {
+      "id": "ev-20261230-001",
+      "fingerprint": "sha256:2f49a57d1e7d5945",
+      "kind": "habit",
+      "target": "skills/wilder-store-aso/scripts/store_assets_webp.py",
+      "status": "accepted",
+      "ts": "2026-12-30T08:31:32.657426+00:00"
+    },
+    {
+      "id": "ev-20261230-002",
+      "fingerprint": "sha256:3e323bde32eeecd8",
+      "kind": "user_correction",
+      "target": "skills/wilder-store-aso/reference/workflow-spec.md#dimension-c",
+      "status": "accepted",
+      "ts": "2026-12-30T08:31:32.793515+00:00"
+    },
+    {
+      "id": "ev-20261230-003",
+      "fingerprint": "sha256:63a91521e66244e3",
+      "kind": "skill_gap",
+      "target": "skills/project-release/SKILL.md#preflight-and-upload",
+      "status": "accepted",
+      "ts": "2026-12-30T08:31:32.929216+00:00"
+    }
+  ]
 }

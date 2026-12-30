@@ -47,7 +47,27 @@ class ReportTests(unittest.TestCase):
         self.assertNotIn("subprocess", runner_src)
         self.assertNotIn("_launch_browser", runner_src)
         self.assertNotIn("_open_store_hub_site", runner_src)
-        self.assertIn('--export-formats", default="json,xlsx,svg"', runner_src)
+        self.assertIn('--export-formats", default="md,json,xlsx"', runner_src)
+
+    def test_multi_stream_splits_tables_and_renders_hot_features(self):
+        b = self.fixture()
+        b["ga4"]["stream_id"] = ""
+        b["report_details"]["queries"].update({
+            "stream_daily_core": {"status": "ok", "rows": [
+                {"streamId": "1", "streamName": "app-main", "date": "20261214", "activeUsers": 10, "newUsers": 8, "userEngagementDuration": 120.0, "eventCount": 50},
+                {"streamId": "2", "streamName": "app-lite", "date": "20261214", "activeUsers": 5, "newUsers": 4, "userEngagementDuration": 60.0, "eventCount": 25},
+            ]},
+            "hot_features": {"status": "ok", "rows": [
+                {"streamName": "app-main", "contentType": "feature_card", "contentId": "risk_scan", "activeUsers": 6, "eventCount": 14},
+                {"streamName": "app-main", "contentType": "feature_card", "contentId": "(not set)", "activeUsers": 9, "eventCount": 20},
+            ]},
+        })
+        report = render_standard_report(b)
+        self.assertIn("### app-main（stream `1`）独立核心趋势", report)
+        self.assertIn("### app-lite（stream `2`）独立核心趋势", report)
+        self.assertIn("### 热点功能分布（按流拆分）", report)
+        self.assertIn("`risk_scan`", report)
+        self.assertNotIn("`(not set)`", report)
 
 
 if __name__ == "__main__":

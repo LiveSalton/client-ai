@@ -178,7 +178,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--end-date", default="")
     p.add_argument("--baseline", default="")
     p.add_argument("--from-bundle", default="")
-    p.add_argument("--export-formats", default="json,xlsx,svg")
+    p.add_argument("--export-formats", default="md,json,xlsx")
     p.add_argument("--output-dir", default="")
     p.add_argument("--store-hub", default="", help="Shared multi-app data archive directory (defaults to WILDER_STORE_HUB or ~/codeGit/store-hub)")
     p.add_argument("--no-snapshot-update", action="store_true")
@@ -334,14 +334,19 @@ def main() -> None:
 
     bundle["artifacts"] = {}
     verified_report = render_standard_report(bundle)
-    svgs = {
-        "us_keywords": render_report_svg(verified_report, "搜索排名"),
-        "dau_trend": render_daily_plot(bundle),
-        "funnel": render_payment_plot(bundle),
-        "global_locales": render_report_svg(verified_report, "搜索排名", "各语种排名"),
-    }
+
+    if "md" in formats:
+        md_path = out_dir / "daily-report.md"
+        md_path.write_text(verified_report, encoding="utf-8")
+        bundle["artifacts"]["markdown_report"] = str(md_path)
 
     if "svg" in formats:
+        svgs = {
+            "us_keywords": render_report_svg(verified_report, "搜索排名"),
+            "dau_trend": render_daily_plot(bundle),
+            "funnel": render_payment_plot(bundle),
+            "global_locales": render_report_svg(verified_report, "搜索排名", "各语种排名"),
+        }
         charts_dir = out_dir / "charts"
         charts_dir.mkdir(parents=True, exist_ok=True)
         svg_files = {

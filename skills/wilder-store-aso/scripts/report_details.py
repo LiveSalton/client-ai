@@ -47,13 +47,17 @@ def collect_details(cfg, ga4):
             "status": "ok" if registered_dims is not None else "unavailable",
             "registered": [d for d in configured_optional if d not in unregistered],
             "unregistered": unregistered,
+            "all_registered": sorted(d for d in (registered_dims or set()) if d.startswith("customEvent:")),
             "rows": [],
         }
     }
     specs = {
         "daily_engagement": (["date"], ["activeUsers", "newUsers", "userEngagementDuration"]),
         "daily_returning": (["date", "newVsReturning"], ["activeUsers"]),
-        "countries": (["country"], ["activeUsers", "newUsers"]),
+        "stream_daily_core": (["streamId", "streamName", "date"], ["activeUsers", "newUsers", "userEngagementDuration", "eventCount"]),
+        "hot_features": (["streamName", "contentType", "contentId"], ["activeUsers", "eventCount"]),
+        "hot_screens": (["streamName", "unifiedScreenName"], ["activeUsers", "screenPageViews"]),
+        "countries": (["countryId", "country"], ["activeUsers", "newUsers"]),
         "devices": (["deviceCategory"], ["activeUsers"]),
         "models": (["deviceModel"], ["activeUsers"]),
         "systems": (["operatingSystemVersion"], ["activeUsers"]),
@@ -91,8 +95,11 @@ def collect_details(cfg, ga4):
                 ev_name = event_filters[name]
                 event_filter = FilterExpression(filter=Filter(field_name="eventName", string_filter=Filter.StringFilter(value=ev_name)))
                 query_filter = FilterExpression(and_group=FilterExpressionList(expressions=[scope, event_filter])) if scope else event_filter
+            elif name == "hot_features":
+                event_filter = FilterExpression(filter=Filter(field_name="eventName", string_filter=Filter.StringFilter(value="select_content")))
+                query_filter = FilterExpression(and_group=FilterExpressionList(expressions=[scope, event_filter])) if scope else event_filter
             elif name == "country_events":
-                events = list(dict.fromkeys(cfg.event_mapping.get(k, "") for k in ("paywall_impression", "purchase_cta", "purchase_start") if cfg.event_mapping.get(k)))
+                events = list(dict.fromkeys(cfg.event_mapping.get(k, "") for k in ("core_action", "paywall_impression", "purchase_cta", "purchase_start") if cfg.event_mapping.get(k)))
                 if not events:
                     queries[name] = {"status": "unconfigured", "rows": []}
                     continue

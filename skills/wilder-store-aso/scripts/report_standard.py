@@ -2,6 +2,89 @@
 import html
 from datetime import date as calendar_date, timedelta
 
+_BILLING_RESTRICTED_REGIONS = frozenset({"RU", "IR", "AF", "SY", "CU", "SD", "KP"})
+
+
+def _render_region_priority_section(out, queries, sales, mapping):
+    out.extend(["### 地区用户分布与重点关注分级", ""])
+    c_query = queries.get("countries", {})
+    c_rows = c_query.get("rows", []) if c_query.get("status") == "ok" else []
+    if not c_rows:
+        out.extend(["| 地区 | 活跃人数 |", "| --- | ---: |", f"| {c_query.get('status', '未查询')} | — |", ""])
+        return
+    total_active = sum(int(r.get("activeUsers", 0)) for r in c_rows)
+    ev_by_country = {}
+    ce_query = queries.get("country_events", {})
+    if ce_query.get("status") == "ok":
+        for row in ce_query.get("rows", []):
+            ev_by_country.setdefault(row.get("country", ""), {})[row.get("eventName", "")] = int(row.get("totalUsers", 0))
+    res_by_country = {}
+    pr_query = queries.get("purchase_results", {})
+    res_dim = mapping.get("purchase_success_dim", "")
+    if pr_query.get("status") == "ok" and res_dim:
+        for row in pr_query.get("rows", []):
+            c = row.get("country", "")
+            rv = str(row.get(res_dim, "")).lower()
+            rec = res_by_country.setdefault(c, {"cancel": 0, "error": 0})
+            if rv in ("canceled", "cancelled"):
+                rec["cancel"] += int(row.get("eventCount", 0))
+            elif rv in ("error", "unavailable"):
+                rec["error"] += int(row.get("eventCount", 0))
+    sales_by_cc = {}
+    for item in sales.get("rows", []) if sales.get("status") in ("ok", "partial") else []:
+        cc = str(item.get("country", "")).strip().upper()
+        if not cc:
+            continue
+        rec = sales_by_cc.setdefault(cc, {"charged": 0, "refund": 0})
+        if item.get("status") == "Refund":
+            rec["refund"] += 1
+        elif item.get("status") == "Charged":
+            rec["charged"] += 1
+    core_ev = mapping.get("core_action", "")
+    pw_ev = mapping.get("paywall_impression", "")
+    st_ev = mapping.get("purchase_start", "")
+    sorted_rows = sorted(c_rows, key=lambda r: int(r.get("activeUsers", 0)), reverse=True)
+    top20 = sorted_rows[:20]
+    out.extend([
+        "| 分级 | 国家/地区 | 活跃（占比） | 新增 | 核心完成（率） | 进内购 | 触发 | 商店实付 / 退款 | 取消 / 错误 |",
+        "| :---: | :--- | ---: | ---: | ---: | ---: | ---: | :---: | :---: |",
+    ])
+    top20_ccs = set()
+    for idx, item in enumerate(top20):
+        cname = str(item.get("country", "—")).replace("|", " ")
+        cc = str(item.get("countryId", "")).strip().upper()
+        if cc:
+            top20_ccs.add(cc)
+        label = f"{cname} ({cc})" if cc else cname
+        au = int(item.get("activeUsers", 0))
+        nu = int(item.get("newUsers", 0))
+        share = f"{au / total_active * 100:.1f}%" if total_active else "—"
+        ev_map = ev_by_country.get(cname, {})
+        core_u = ev_map.get(core_ev, 0) if core_ev else None
+        core_cell = f"{core_u}（{core_u / au * 100:.1f}%）" if core_u is not None and au else ("0" if core_u == 0 else "—")
+        pw_u = ev_map.get(pw_ev, 0) if pw_ev else "—"
+        st_u = ev_map.get(st_ev, 0) if st_ev else "—"
+        sr = sales_by_cc.get(cc, {"charged": 0, "refund": 0}) if cc else None
+        paid_cell = f"{sr['charged']} / {sr['refund']}" if sr is not None and sales.get("status") in ("ok", "partial") else "待核"
+        rr = res_by_country.get(cname, {"cancel": 0, "error": 0})
+        ce_cell = f"{rr['cancel']} / {rr['error']}" if pr_query.get("status") == "ok" else "—"
+        charged = sr["charged"] if sr else 0
+        if cc in _BILLING_RESTRICTED_REGIONS and charged == 0:
+            tier = "受限"
+        elif charged >= 2 or (charged >= 1 and au >= 100):
+            tier = "S 重点"
+        elif charged == 0 and (idx < 15 or au >= 50):
+            tier = "A 待攻"
+        else:
+            tier = "B 观察"
+        out.append(f"| {tier} | {label} | {au}（{share}） | {nu} | {core_cell} | {pw_u} | {st_u} | {paid_cell} | {ce_cell} |")
+    extras = [(cc, v) for cc, v in sorted(sales_by_cc.items(), key=lambda kv: -kv[1]["charged"]) if cc not in top20_ccs and v["charged"] > 0]
+    if extras:
+        extra_text = "、".join(f"{cc}（实付 {v['charged']} / 退 {v['refund']}）" for cc, v in extras[:10])
+        out.extend(["", f"Top 20 活跃外实付出单国：{extra_text}。"])
+    out.extend(["", "分级口径：`S 重点`=核心出单区，`A 待攻`=高流量零成交可付费区，`受限`=已知商店计费受限区（勿混入全盘付费率），`B 观察`=常规长尾；活跃占比分母为同窗各地区活跃之和。", ""])
+
+
 
 def render_standard_report(bundle):
     meta = bundle["meta"]
@@ -19,27 +102,47 @@ def render_standard_report(bundle):
         out.append(f"最近完整日 {last['date']} 日活 {last.get('active_users', '—')} 人。订单和退款需以商店记录核验。")
     else:
         out.append(f"无可用完整日数据。GA4 状态 {ga4.get('status', '未查询')}。")
-    out += ["", "## 二、活跃与核心功能", "",
-            "| 日期 | 日活 | 新增 | 返访 | 人均互动时长 | 总事件 | 核心操作人数 |",
-            "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
-    eng = queries.get("daily_engagement", {})
-    daily = {v["date"]: v for v in eng.get("rows", [])} if eng.get("status") == "ok" else {}
-    returns = queries.get("daily_returning", {})
-    returning = {v["date"]: v["activeUsers"] for v in returns.get("rows", []) if v.get("newVsReturning") == "returning"} if returns.get("status") == "ok" else {}
-    for row in rows:
-        date = row["date"]
-        e = daily.get(date.replace("-", ""), {})
-        duration = e.get("userEngagementDuration")
-        avg = f"{duration / e['activeUsers']:.1f} 秒" if duration is not None and e.get("activeUsers") else "—"
-        core = row.get("events", {}).get(mapping.get("core_action", ""), {}).get("users", 0) if mapping.get("core_action") else "—"
-        label = date + ("（未完结）" if row.get("is_partial") else "")
-        ret = returning.get(date.replace("-", ""), 0) if returns.get("status") == "ok" else "—"
-        out.append(f"| {label} | {row.get('active_users', '—')} | {e.get('newUsers', '—')} | {ret} | {avg} | {row.get('event_count', '—')} | {core} |")
-    out += ["", "返访采用 GA4 新老用户维度。人均时长为互动时长除以活跃人数。", "",
-            "### 留存", "", "| 首次使用日期 | D0 | D1 | D2 | D3 | D7 |",
+    out += ["", "## 二、活跃与核心功能", ""]
+    partial_days = {row["date"] for row in rows if row.get("is_partial")}
+    stream_core = queries.get("stream_daily_core", {})
+    stream_rows = stream_core.get("rows", []) if stream_core.get("status") == "ok" else []
+    stream_ids = sorted({(r.get("streamId", ""), r.get("streamName", "")) for r in stream_rows if r.get("streamId")})
+    if len(stream_ids) > 1 and not ga4.get("stream_id"):
+        out.append("属性包含多个应用流，以下已按流物理拆表（严禁跨流混列）：")
+        for sid, sname in stream_ids:
+            out += ["", f"### {sname or sid}（stream `{sid}`）独立核心趋势", "",
+                    "| 日期 | 日活 | 新增 | 人均互动时长 | 总事件 |",
+                    "| --- | ---: | ---: | ---: | ---: |"]
+            s_daily = sorted((r for r in stream_rows if r.get("streamId") == sid), key=lambda r: r.get("date", ""))
+            for r in s_daily:
+                raw_d = str(r.get("date", ""))
+                iso_d = f"{raw_d[:4]}-{raw_d[4:6]}-{raw_d[6:8]}" if len(raw_d) == 8 else raw_d
+                label = iso_d + ("（未完结）" if iso_d in partial_days else "")
+                au = int(r.get("activeUsers", 0))
+                dur = r.get("userEngagementDuration")
+                avg = f"{dur / au:.1f} 秒" if dur is not None and au else "—"
+                out.append(f"| {label} | {au} | {r.get('newUsers', '—')} | {avg} | {r.get('eventCount', '—')} |")
+        out.append("")
+    else:
+        out += ["| 日期 | 日活 | 新增 | 返访 | 人均互动时长 | 总事件 | 核心操作人数 |",
+                "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+        eng = queries.get("daily_engagement", {})
+        daily = {v["date"]: v for v in eng.get("rows", [])} if eng.get("status") == "ok" else {}
+        returns = queries.get("daily_returning", {})
+        returning = {v["date"]: v["activeUsers"] for v in returns.get("rows", []) if v.get("newVsReturning") == "returning"} if returns.get("status") == "ok" else {}
+        for row in rows:
+            date = row["date"]
+            e = daily.get(date.replace("-", ""), {})
+            duration = e.get("userEngagementDuration")
+            avg = f"{duration / e['activeUsers']:.1f} 秒" if duration is not None and e.get("activeUsers") else "—"
+            core = row.get("events", {}).get(mapping.get("core_action", ""), {}).get("users", 0) if mapping.get("core_action") else "—"
+            label = date + ("（未完结）" if row.get("is_partial") else "")
+            ret = returning.get(date.replace("-", ""), 0) if returns.get("status") == "ok" else "—"
+            out.append(f"| {label} | {row.get('active_users', '—')} | {e.get('newUsers', '—')} | {ret} | {avg} | {row.get('event_count', '—')} | {core} |")
+        out += ["", "返访采用 GA4 新老用户维度。人均时长为互动时长除以活跃人数。", ""]
+    out += ["### 留存", "", "| 首次使用日期 | D0 | D1 | D2 | D3 | D7 |",
             "| --- | ---: | ---: | ---: | ---: | ---: |"]
     cohorts = ga4.get("retention", {}).get("cohorts", [])
-    partial_days = {row["date"] for row in rows if row.get("is_partial")}
     for cohort in cohorts[-5:]:
         vals = [str(cohort.get("d0", "—"))]
         for key in ("d1", "d2", "d3", "d7"):
@@ -49,6 +152,15 @@ def render_standard_report(bundle):
         out.append("| " + cohort["date"] + " | " + " | ".join(vals) + " |")
     if not cohorts:
         out.append("| 未查询或查询失败 | — | — | — | — | — |")
+    hot_f = queries.get("hot_features", {})
+    hot_rows = [r for r in (hot_f.get("rows", []) if hot_f.get("status") == "ok" else []) if r.get("contentId") not in ("", "(not set)")]
+    if hot_rows:
+        out += ["", "### 热点功能分布（按流拆分）"]
+        for sname in sorted({r.get("streamName", "") for r in hot_rows}):
+            out += ["", f"#### {sname or '默认流'}", "", "| 类型 | 功能标识 | 使用人数 | 点击次数 |", "| --- | --- | ---: | ---: |"]
+            top = sorted((r for r in hot_rows if r.get("streamName", "") == sname), key=lambda r: (-int(r.get("activeUsers", 0)), -int(r.get("eventCount", 0))))[:12]
+            for r in top:
+                out.append(f"| {r.get('contentType', '—')} | `{r.get('contentId', '—')}` | {r.get('activeUsers', '—')} | {r.get('eventCount', '—')} |")
     out += ["", "## 三、付费漏斗与订单", "",
             "| 日期 | 进入内购页 人/次 | 配置点击 人/次 | 触发购买 人/次 | 成功事件 人/次 | 取消次数 | 错误次数 | 商店实付 |",
             "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
@@ -184,7 +296,8 @@ def render_standard_report(bundle):
             out.append(f"- {label}：{item.get('status', '未查询')}。")
     out += ["", "按同一用户事件顺序统计。两组存在交集，无法据此计算看到但未领取的人数或证明体验带来增量。成功事件需商店核验。", "",
             "## 四、地区与设备", ""]
-    for key, title, dim in (("countries", "地区", "country"), ("devices", "设备类型", "deviceCategory"), ("models", "设备型号", "deviceModel"), ("systems", "系统版本", "operatingSystemVersion"), ("versions", "应用版本", "appVersion")):
+    _render_region_priority_section(out, queries, sales, mapping)
+    for key, title, dim in (("devices", "设备类型", "deviceCategory"), ("models", "设备型号", "deviceModel"), ("systems", "系统版本", "operatingSystemVersion"), ("versions", "应用版本", "appVersion")):
         query = queries.get(key, {})
         out.extend([f"### {title}", "", "| 分类 | 活跃人数 |", "| --- | ---: |"])
         valid_rows = query.get("rows", []) if query.get("status") == "ok" else []
@@ -193,14 +306,6 @@ def render_standard_report(bundle):
         if not valid_rows:
             out.append(f"| {query.get('status', '未查询')} | — |")
         out.append("")
-    out += ["### 地区付费行为", "", "| 地区 | 行为事件 | 用户数 | 次数 |", "| --- | --- | ---: | ---: |"]
-    country_events = queries.get("country_events", {})
-    if country_events.get("status") == "ok":
-        for item in sorted(country_events.get("rows", []), key=lambda r: r.get("eventCount", 0), reverse=True)[:15]:
-            out.append(f"| {item.get('country', '—')} | {item.get('eventName', '—')} | {item.get('totalUsers', '—')} | {item.get('eventCount', '—')} |")
-    else:
-        out.append("| 未配置或查询失败 | — | — | — |")
-    out += ["", "表中列事件次数最多的 15 行，完整查询结果见数据包。不同事件的用户数不能直接相减。", ""]
     out += ["## 五、搜索排名", "", "| 关键词 | 当前排名 | 热度 |", "| --- | ---: | ---: |"]
     for item in bundle.get("us_keywords", []):
         out.append(f"| {item.get('keyword', '—')} | {item.get('curr_rank') or '未确认'} | {item.get('hot') or '未确认'} |")

@@ -244,6 +244,7 @@ rg -n "versionName|versionCode|CFBundleShortVersionString|CURRENT_PROJECT_VERSIO
 - 先查找项目现有 metadata 源文档和生成目录；不要把其他项目的文案、包名或能力描述带入当前项目。
 - 维护多语言 metadata 时，必须遵守项目配置中的 locale 列表和字段长度限制。
 - release notes 必须按商店限制裁剪；常见上限为 iOS 4000 字符、Google Play 500 字符，项目配置有更严格限制时以项目配置为准。
+- **商店图片资产 WebP 归档闭环（双端）**：为避免多语种商店 PNG 占用仓库体积，仓库内提审图片默认以 Google `libwebp`（`cwebp -q 75 -m 6`，与 Android Studio 右键 Convert to WebP 同源）压缩为 `.webp` 归档；**发版上传前**运行 `~/.agents/skills/wilder-store-aso/scripts/store_assets_webp.py restore` 还原为经校验的真 24-bit RGB `.png`（满足 `supply` / `deliver` 格式要求），**上传并完成只读回读后**运行 `store_assets_webp.py compress` 重新压回 `.webp` 再提交 Git（可选 `--backup-dir temp/...` 在 gitignored 目录留无损副本）。
 
 #### CI 与测试轨道
 
@@ -284,8 +285,8 @@ rg -n "versionName|versionCode|CFBundleShortVersionString|CURRENT_PROJECT_VERSIO
 构建或上传前，优先运行 preflight 或 status。理想的预检应覆盖：
 
 - 工具链是否可用。
-- 版本源和预期 versionCode/build number。
-- metadata 目录是否完整。
+- 版本源和预期 versionCode/build number；递增前先核对远端**全部轨道**（`production` + `internal`/`alpha`/`beta` / TestFlight）已有最高构建号，防止测试轨道已占用该号导致正式版冲突。
+- metadata 目录是否完整；若提审图片以 `.webp` 归档，执行 `store_assets_webp.py status` 确认状态，并在调用 `supply` / `deliver` 上传图片前先执行 `restore` 还原为 24-bit RGB `.png`。
 - changelog 是否存在、长度是否合规。
 - package id 或 bundle id。
 - 签名配置或 key 是否存在。
@@ -304,6 +305,8 @@ rg -n "versionName|versionCode|CFBundleShortVersionString|CURRENT_PROJECT_VERSIO
 - 项目 production 保护条件未满足，或用户没有明确要求 production 时，不要上传 production。
 - 不得打印原始密钥、keystore 密码、API JSON key 内容、用户 token 或 CI secret。
 - 本地凭据路径只视为本机路径；建议使用前必须确认不会提交到仓库。
+- 涉及 Google Play Console 网页端合规变更（应用类别、18+ 目标受众与未成年人限制、IARC 内容分级、数据安全等）与 `supply` 同步发版时，先在后台保存合规改动，上传按需带 `--changes_not_sent_for_review true` 合并入「发布概览」，核对所有变更已同批合流后再确认进入审核。
+- 商店图片上传与独立只读回读通过后，及时执行 `store_assets_webp.py compress` 将 Fastlane 目录下 `.png` 重新压缩为 `.webp` 归档，避免未压缩大图进入 Git。
 - 任意上传完成后，报告远端改变、轨道/状态、版本、产物路径，以及仍需人工检查的商店后台事项。
 
 ### 8. 文档与提案同步
